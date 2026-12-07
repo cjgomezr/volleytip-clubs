@@ -9,19 +9,19 @@ organización está en plan `free` y el segundo proyecto cuesta 0 al mes.
 
 ## seadragons-dev
 
-- **Ref:** `xcfrpcvomjjmfoztifuo`
-- **URL:** `https://xcfrpcvomjjmfoztifuo.supabase.co`
-- **Región:** `ap-southeast-2` (Sídney)
+- **Ref:** `aapoiqkngtjqpcyzxakp`
+- **URL:** `https://aapoiqkngtjqpcyzxakp.supabase.co`
+- **Región:** `us-east-1` (Virginia del Norte)
 - **Para qué sirve:** desarrollo y tests. Es la base que los tests de RLS
   truncan y resiembran en cada corrida. Nunca debe recibir datos reales de un
   miembro: quedarían mezclados con datos de prueba.
 
 ## seadragons-prod
 
-- **Ref:** `weqhmtpvgewomslpvefu`
-- **URL:** `https://weqhmtpvgewomslpvefu.supabase.co`
-- **Región:** `ap-southeast-2` (Sídney), la misma que desarrollo, por
-  residencia de datos personales en Australia (NFR-011).
+- **Ref:** `zgnniwdivhhlepytzsms`
+- **URL:** `https://zgnniwdivhhlepytzsms.supabase.co`
+- **Región:** `us-east-1` (Virginia del Norte), la misma que desarrollo, por
+  cercanía a los clubes de Colombia.
 - **Creado:** 8 de septiembre de 2026, con el esquema del repositorio aplicado
   (`0001_clubs`, `0002_audit_log`). La única fila que existe es el club
   `victoria-seadragons`, que la propia migración siembra porque Release 1 opera
@@ -47,8 +47,8 @@ preview, visible desde el propio PR. Un build que falla no reemplaza nada: la
 versión anterior sigue sirviendo y el fallo queda en rojo en el commit o en el
 PR.
 
-- **Región de funciones:** `syd1` (Sídney), declarada en `vercel.json` y
-  verificada en la respuesta (`x-vercel-id: syd1::...`). El importador de Vercel
+- **Región de funciones:** `iad1` (Washington D. C.), declarada en `vercel.json` y
+  verificada en la respuesta (`x-vercel-id: iad1::...`). El importador de Vercel
   ya no pregunta la región, así que el primer despliegue salió en Estados Unidos
   y hubo que cambiarla a mano. Está en el repositorio para que no vuelva a
   depender de que alguien se acuerde de mirar el panel.

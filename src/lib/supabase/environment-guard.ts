@@ -1,17 +1,17 @@
 import { SUPABASE_URL_ENV } from "./config";
 
-/** Ref del proyecto de desarrollo (`seadragons-dev`, Sídney). Ver
+/** Ref del proyecto de desarrollo (`seadragons-dev`). Ver
  * `docs/entornos.md`: es el único proyecto de Supabase alojado que la suite
  * de tests tiene permitido alcanzar. El otro destino permitido es el Supabase
  * local de la CLI (`LOCAL_SUPABASE_ORIGINS`). */
-export const DEVELOPMENT_SUPABASE_PROJECT_REF = "xcfrpcvomjjmfoztifuo";
+export const DEVELOPMENT_SUPABASE_PROJECT_REF = "aapoiqkngtjqpcyzxakp";
 
 /** Ref del proyecto de producción (`seadragons-prod`). El guardia lo conoce
  * para poder decir "esto apunta a producción" en vez de "esto apunta a otro
  * sitio": es el error que más caro cuesta y el que antes hay que reconocer.
  * El ref es público, viaja en el host de cada petición del navegador; lo que
  * este mensaje nunca imprime es el valor configurado. */
-export const PRODUCTION_SUPABASE_PROJECT_REF = "weqhmtpvgewomslpvefu";
+export const PRODUCTION_SUPABASE_PROJECT_REF = "zgnniwdivhhlepytzsms";
 
 const DEVELOPMENT_SUPABASE_HOSTNAME = `${DEVELOPMENT_SUPABASE_PROJECT_REF}.supabase.co`;
 const PRODUCTION_SUPABASE_HOSTNAME = `${PRODUCTION_SUPABASE_PROJECT_REF}.supabase.co`;

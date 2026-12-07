@@ -4,10 +4,10 @@ import { z } from "zod";
 
 const VERCEL_CONFIG_PATH = "vercel.json";
 
-/** Sídney. Los dos proyectos de Supabase viven en `ap-southeast-2`, así que
- * cualquier otra región de funciones cruzaría el Pacífico en cada consulta.
+/** Washington D. C. Los dos proyectos de Supabase viven en `us-east-1`, así que
+ * cualquier otra región de funciones alejaría cada consulta de la base.
  * Ver `docs/prd/e16a-entornos-y-despliegue.md`, RF-2. */
-const SYDNEY_FUNCTION_REGION = "syd1";
+const US_EAST_FUNCTION_REGION = "iad1";
 
 const vercelConfigSchema = z.object({
   regions: z.array(z.string()),
@@ -20,8 +20,8 @@ function readVercelConfig(): z.infer<typeof vercelConfigSchema> {
 }
 
 describe("configuración de despliegue", () => {
-  it("declara syd1 como la única región de funciones", () => {
-    expect(readVercelConfig().regions).toEqual([SYDNEY_FUNCTION_REGION]);
+  it("declara iad1 como la única región de funciones", () => {
+    expect(readVercelConfig().regions).toEqual([US_EAST_FUNCTION_REGION]);
   });
 
   // La región se eligió a mano en el panel de Vercel el 9 de septiembre de

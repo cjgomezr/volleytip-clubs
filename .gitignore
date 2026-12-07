@@ -27,3 +27,6 @@ supabase/.temp/
 # que alguien trabaje en un Mac.
 tests/ui.spec.ts-snapshots/*
 !tests/ui.spec.ts-snapshots/*-linux.png
+
+# Vercel CLI: enlace local del proyecto.
+.vercel

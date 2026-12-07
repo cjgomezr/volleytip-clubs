@@ -37,7 +37,7 @@ const KEY_LOOKING_PATTERNS = [
 
 /** Refs de los dos proyectos de Supabase. Son públicos: viajan en la URL de
  * cada petición del navegador. Lo que nunca se versiona son las claves. */
-const PROJECT_REFS = ["xcfrpcvomjjmfoztifuo", "weqhmtpvgewomslpvefu"] as const;
+const PROJECT_REFS = ["aapoiqkngtjqpcyzxakp", "zgnniwdivhhlepytzsms"] as const;
 
 function readEntornosDoc(): string {
   return readFileSync(ENTORNOS_DOC_PATH, "utf-8");
@@ -49,7 +49,7 @@ describe("docs/entornos.md", () => {
 
     expect(doc).toContain("seadragons-dev");
     expect(doc).toContain("seadragons-prod");
-    expect(doc).toContain("ap-southeast-2");
+    expect(doc).toContain("us-east-1");
   });
 
   it("declara un ref concreto para cada proyecto, no un pendiente", () => {

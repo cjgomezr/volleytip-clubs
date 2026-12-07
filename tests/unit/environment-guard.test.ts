@@ -9,7 +9,7 @@ import {
 /** Ref de `seadragons-prod`, escrito a mano y no importado del guardia: si se
  * importara, el test seguiría en verde con la constante equivocada. Es
  * público, viaja en el host de cada petición del navegador. */
-const PRODUCTION_SUPABASE_PROJECT_REF = "weqhmtpvgewomslpvefu";
+const PRODUCTION_SUPABASE_PROJECT_REF = "zgnniwdivhhlepytzsms";
 
 describe("guardia de entorno de tests", () => {
   it("falla cuando la URL de Supabase configurada no es la del proyecto de desarrollo", () => {
