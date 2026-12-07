@@ -79,14 +79,14 @@ instante, 2,99% a 7 días y 2,79% a 14 días. Las paga el club.
 
 ## 5. Lo que sigue abierto
 
-2. **Nombre del producto** en la landing y en los correos: "VolleyTip Clubes"
+1. **Nombre del producto** en la landing y en los correos: "VolleyTip Clubes"
    es el provisional.
-3. **Con qué figura factura VolleyTip en Colombia** y quién firma los términos.
-4. **Vercel y Supabase de pago.** El plan Hobby de Vercel no permite uso
+2. **Con qué figura factura VolleyTip en Colombia** y quién firma los términos.
+3. **Vercel y Supabase de pago.** El plan Hobby de Vercel no permite uso
    comercial y el plan gratis de Supabase pausa los proyectos sin actividad.
    Hay que subirlos antes de abrir la landing.
-5. **GitHub Actions** está apagado en este repositorio y la facturación de la
+4. **GitHub Actions** está apagado en este repositorio y la facturación de la
    cuenta de GitHub está bloqueada. Sin CI la fábrica no tiene red.
-6. **Cuánto y cómo se le cobra al club** después del piloto.
-7. **Qué se hace con el entrenamiento** (rutinas y ciclos, E35 a E38): los
+5. **Cuánto y cómo se le cobra al club** después del piloto.
+6. **Qué se hace con el entrenamiento** (rutinas y ciclos, E35 a E38): los
    ejercicios cargados son de rugby subacuático.
