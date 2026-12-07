@@ -412,3 +412,123 @@ en `docs/preguntas-abiertas.md`, y el plan de la sesión que las cerró en
 Todos los epics están **Pendientes** salvo anotación en contrario. E1 y E16a son
 los primeros en trabajarse por no tener dependencias; E1 es el único con PRD y
 tickets escritos (`docs/prd/e1-fundacion-tecnica.md`).
+
+# Plan maestro: VolleyTip Clubes
+
+Añadido el 7 de diciembre de 2026. Desde aquí este repositorio deja de ser el
+gestor de un club y pasa a ser un producto de VolleyTip para clubes de
+voleibol en Colombia. Fuente: `docs/briefs/volleytip-clubes.md`, que parte de
+`docs/briefs/plataforma-clubes.md`.
+
+Todo lo de arriba (Release 1, E1 a E38) es el historial del código heredado.
+Sus números de issue (`#NNN`) son de `cjgomezr/sea-dragons-web`, no de este
+repositorio. Las épicas de aquí llevan el prefijo **V** para que no se
+confundan con aquellas.
+
+Objetivo de esta entrega: que un club de voleibol llegue a la landing, cree su
+espacio solo, invite a sus socios y les cobre por la app.
+
+## Épicas
+
+| Épica                                          | Alcance                                                                                                                                                                                                                                                                                                                                                                      | Tamaño | Depende de     | Issue |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- | ----- |
+| **V0** · Puesta a punto del repositorio        | CI encendido en este repositorio, con la base desechable de E20. Nombres de los proyectos (`volleytip-clubs-dev` y `-prod`) en el guardia de entornos y en `docs/entornos.md`. Versión de Node igual en Vercel y en `.nvmrc`. Etiquetas de la fábrica creadas. Sin esto ningún ticket posterior tiene red.                                                                   | S      | ninguna        |       |
+| **V1** · Aislamiento demostrado con dos clubes | La suite de integración que siembra dos clubes y ataca cada listado, cada endpoint y cada tabla con un miembro de cada rol (RF-5 del PRD de E25). Cierra la lectura pública de `clubs` y de los textos de entrada (RF-8). Va antes de tocar la frontera: lo que falle es un hallazgo.                                                                                        | M      | V0             |       |
+| **V2** · El club en la ruta                    | Cada club vive en `/<slug>`. El club de la petición se resuelve una vez, en la frontera, y viaja hasta el handler. Marca, manifiesto y metadatos del club de la ruta, con caché por club. Registro, confirmación y recuperación en ese club. Correos con la marca y los enlaces del club de quien los recibe. Pantalla "club no encontrado". Desaparece `DEFAULT_CLUB_SLUG`. | L      | V1             |       |
+| **V3** · Una persona en varios clubes          | Una identidad por persona y una ficha por club: se quita el único de `members.user_id` y todo lo que busca "la ficha de este usuario" pasa a "la ficha de este usuario en el club de la ruta". Pantalla "Mis clubes" y cambio de club sin volver a entrar. Quien no tiene ficha en un club no entra a él. Invitación a alguien que ya tiene cuenta.                          | L      | V2             |       |
+| **V4** · País del club: moneda, hora e idioma  | Moneda por club, con pesos colombianos sin decimales. Zona horaria por club (`America/Bogota` por defecto) en calendario, horas de entrenamiento, tareas programadas y correos. Español como idioma por defecto. Sale `Australia/Melbourne` y AUD del código.                                                                                                                | L      | V0             |       |
+| **V5** · Marca VolleyTip y voleibol            | Colores, nombre y logo de VolleyTip en la entrada, los correos y la app sin club. Sale "Victoria Seadragons" del código, de los catálogos y de la semilla. Posiciones, categorías de evaluación y mínimos por posición de voleibol como valores por defecto de un club nuevo. Decide qué se hace con los ejercicios de entrenamiento heredados.                              | M      | V0             |       |
+| **V6** · Crear club desde la web               | Quien se registra crea su club: nombre, slug, ciudad, logo y colores, y queda como Admin. El club nace con sus valores por defecto (V5) y su país (V4). Slugs reservados y validados. Protección contra abuso (correo confirmado, límite por persona, Turnstile). Enlace de invitación para socios. Aceptación de términos.                                                  | L      | V2, V3, V4, V5 |       |
+| **V7** · Cobros: cuotas y registro de pagos    | El catálogo de lo que el club cobra vive en nuestra base. El club define cuotas y a quién aplican; la app genera el cobro de cada socio en cada periodo. Pantalla de quién pagó y quién debe, pago marcado a mano (efectivo o transferencia), recordatorios y exportación. Funciona sin pasarela. Sustituye las membresías atadas a Stripe.                                  | L      | V2, V4         |       |
+| **V8** · Pagos en línea con Mercado Pago       | El club conecta su cuenta de Mercado Pago desde la app (OAuth). El socio paga sus cobros en línea y el dinero entra a la cuenta del club. Avisos de pago (webhook), conciliación con los cobros de V7, devoluciones y desconexión. La pasarela va detrás de una interfaz para poder sumar otra. Se retira el código de Stripe.                                               | L      | V7             |       |
+| **V9** · Panel de plataforma                   | Rol de VolleyTip por encima de los clubes, en su propia tabla y con doble factor. Lista de clubes, ficha de un club, suspender y reactivar, y métricas básicas. Acceso de soporte con permiso del Admin y registro en la bitácora del club.                                                                                                                                  | M      | V6             |       |
+| **V10** · Landing en volleytip.com             | Página del producto en el sitio de VolleyTip, en español e inglés, con qué es, para quién, capturas y el botón "Crear mi club". Los tickets viven en `cjgomezr/volleytip-web`; aquí queda la fila para ver la dependencia. Incluye apuntar la dirección definitiva a la app.                                                                                                 | M      | V6             |       |
+| **V11** · Legal y salida a producción          | Términos, política de privacidad (Ley 1581 de 2012) y tratamiento de datos de menores. Vercel y Supabase en plan de pago, Resend con el volumen del lanzamiento, copias de seguridad y monitoreo. Lista de comprobación antes de abrir la landing.                                                                                                                           | M      | V6, V8         |       |
+
+Fuera de esta entrega, a propósito:
+
+- **Planes, topes y cobro a los clubes.** El piloto es gratis. Se diseña con
+  uso real.
+- **Cuentas "en prueba" y cola de espera.** Existen para proteger la factura
+  del club, que todavía no hay.
+- **Débito automático de la cuota con tarjeta.** V7 genera el cobro de cada
+  periodo y V8 lo deja pagar en línea; el cobro sin intervención del socio
+  llega después.
+- **Tienda con tallas, stock, pedidos y entregas.** V7 cobra cuotas y cobros
+  sueltos (una inscripción, un uniforme) sin inventario.
+- **Otra pasarela (Wompi) y otros países.**
+- **Subdominio o dominio propio por club.**
+
+## Carriles y orden
+
+```mermaid
+flowchart LR
+  V0 --> V1 --> V2 --> V3 --> V6
+  V0 --> V4 --> V6
+  V0 --> V5 --> V6
+  V2 --> V7 --> V8
+  V4 --> V7
+  V6 --> V9
+  V6 --> V10
+  V6 --> V11
+  V8 --> V11
+```
+
+- **Carril A (varios clubes):** V1, V2, V3. Es el camino crítico y toca la
+  frontera de cada petición, así que no se paraleliza consigo mismo.
+- **Carril B (Colombia y marca):** V4 y V5. No tocan la frontera y pueden ir a
+  la vez que el carril A desde el primer día.
+- **Carril C (cobros):** V7 arranca cuando V2 y V4 cierran, en paralelo con V3
+  y V6. V8 necesita además las credenciales de la aplicación de Mercado Pago.
+- **Cierre:** V6 junta los tres carriles. V9, V10 y V11 van después y entre
+  ellas no se bloquean.
+
+Por qué este orden:
+
+- **V1 antes que V2.** El esquema ya separa por `club_id`, pero nadie lo ha
+  probado con dos clubes. La suite es la red para todo lo que viene.
+- **V2 antes que V3.** Primero la app deja de suponer un solo club; después
+  una persona puede estar en varios. Hacerlo al revés obliga a tocar dos veces
+  cada consulta de "la ficha del usuario".
+- **V7 separada de V8.** Llevar los cobros y marcar pagos a mano ya le quita
+  trabajo al club, no depende de ningún tercero, y deja a Mercado Pago como
+  una forma más de pagar un cobro que ya existe.
+- **V10 al final.** La landing no se abre hasta que crear un club funcione de
+  punta a punta.
+
+## Decisiones técnicas transversales
+
+1. **Dirección de la app: `clubes.volleytip.com/<slug>`.** Decidido el 7 de
+   diciembre de 2026. La landing vive en `volleytip.com/clubes`, dentro de
+   `volleytip-web`, y su botón lleva a la app. Es un subdominio del dominio
+   que ya es de VolleyTip: pide un registro DNS (CNAME a Vercel) y no toca ni
+   el sitio ni Resend. Se descartó `volleytip.com/clubes/<slug>`, porque el
+   sitio tendría que reenviar a Vercel todo el tráfico de los clubes y una
+   caída del sitio tumbaría la app, y `volleytip.net`, porque saca al club del
+   dominio donde llegó y del que salen los correos. El registro DNS se crea en
+   V10; hasta entonces la app responde en `volleytip-clubs.vercel.app`.
+2. **El club se resuelve en la frontera.** `src/proxy.ts` lee el slug de la
+   ruta una vez y lo pasa al handler, como hoy hace con el rol. Ningún
+   endpoint lo calcula por su cuenta. RLS sigue siendo la red de abajo.
+3. **Identidad y ficha son cosas distintas.** La identidad es de Supabase
+   Auth; la ficha (`members`) es por club y lleva rol, estado y todo lo demás.
+   El club no va en el token de sesión.
+4. **Una sola sesión para todos los clubes.** Lo permite el dominio único. Lo
+   que impide ver otro club no es la cookie: es la ficha y RLS.
+5. **Moneda y zona horaria son datos del club**, nunca constantes. Los montos
+   se guardan en la unidad menor de la moneda.
+6. **Los cobros viven en nuestra base.** La pasarela sólo cobra. Un cobro
+   existe aunque el club no tenga pasarela, y un pago en línea y uno marcado a
+   mano cierran el mismo cobro.
+7. **La pasarela va detrás de una interfaz** con una sola implementación,
+   Mercado Pago. No se construye soporte para elegir entre varias hasta que
+   exista la segunda.
+8. **La plata del socio nunca pasa por VolleyTip.** El cobro se crea con el
+   token de la cuenta del club. Los tokens se guardan cifrados y sólo los lee
+   el servidor.
+
+## Estado
+
+Ninguna épica tiene PRD ni issue todavía. El PRD de E25 (en la rama `prd-e25`
+de `sea-dragons-web`) es la base de V1 y V2, con dos cambios: el club va en la
+ruta y no en el subdominio, y una persona puede estar en varios clubes.
