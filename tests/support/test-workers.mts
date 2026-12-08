@@ -29,7 +29,7 @@ const MINIMUM_WORKERS = 1;
  * la fábrica y el Stop hook) leen cada una la misma memoria libre. */
 export const TEST_MAX_WORKERS_ENV = "TEST_MAX_WORKERS";
 
-const POSITIVE_INTEGER_PATTERN = /^[1-9]d*$/;
+const POSITIVE_INTEGER_PATTERN = /^[1-9]\d*$/;
 
 export type MachineResources = {
   readonly cpuCount: number;

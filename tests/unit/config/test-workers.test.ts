@@ -134,7 +134,11 @@ describe("readWorkerCap", () => {
     expect(readWorkerCap({ TEST_MAX_WORKERS: "2" })).toBe(2);
   });
 
-  it.each(["0", "-1", "abc", "", "1.5", "2 "])(
+  it("lee un entero de varias cifras", () => {
+    expect(readWorkerCap({ TEST_MAX_WORKERS: "12" })).toBe(12);
+  });
+
+  it.each(["0", "-1", "abc", "", "1.5", "2 ", "1d", "02"])(
     "rechaza %j nombrando la variable y el valor recibido",
     (value) => {
       expect(() => readWorkerCap({ TEST_MAX_WORKERS: value })).toThrow(
