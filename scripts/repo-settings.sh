@@ -28,7 +28,7 @@ readonly RULESET_NAME="main protegido"
 readonly GITHUB_ACTIONS_APP_ID=15368
 # Rol "Admin" del repositorio cuando actor_type es RepositoryRole. La
 # documentación REST no publica la tabla. Pendiente de comprobar contra el
-# repositorio real con GraphQL (bypassActors.repositoryRoleName), ver PR #2.
+# repositorio real con GraphQL (bypassActors.repositoryRoleName), ver issue #2.
 readonly REPOSITORY_ADMIN_ROLE_ID=5
 
 fail() {
@@ -97,7 +97,7 @@ normalize_ruleset() {
         parameters: {
           strict_required_status_checks_policy: (.parameters.strict_required_status_checks_policy // false),
           do_not_enforce_on_create: (.parameters.do_not_enforce_on_create // false),
-          required_status_checks: ([.parameters.required_status_checks[]
+          required_status_checks: ([(.parameters.required_status_checks // [])[]
             | { context, integration_id }] | sort_by(.context))
         }
       } else {} end
