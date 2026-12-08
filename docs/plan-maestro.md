@@ -428,22 +428,28 @@ confundan con aquellas.
 Objetivo de esta entrega: que un club de voleibol llegue a la landing, cree su
 espacio solo, invite a sus socios y les cobre por la app.
 
+Primer hito, el piloto interno (V0 a V8): el dueño crea un club desde la web,
+define cuotas y productos, entra como socio y paga con las credenciales de
+prueba de Mercado Pago. Todo sobre los planes gratuitos de Vercel y Supabase y
+sin landing, en `volleytip-clubs.vercel.app`. V9, V10 y V11 van después.
+
 ## Épicas
 
-| Épica                                          | Alcance                                                                                                                                                                                                                                                                                                                                                                      | Tamaño | Depende de     | Issue |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------- | ----- |
-| **V0** · Puesta a punto del repositorio        | CI encendido en este repositorio, con la base desechable de E20. Nombres de los proyectos (`volleytip-clubs-dev` y `-prod`) en el guardia de entornos y en `docs/entornos.md`. Versión de Node igual en Vercel y en `.nvmrc`. Etiquetas de la fábrica creadas. Sin esto ningún ticket posterior tiene red.                                                                   | S      | ninguna        |       |
-| **V1** · Aislamiento demostrado con dos clubes | La suite de integración que siembra dos clubes y ataca cada listado, cada endpoint y cada tabla con un miembro de cada rol (RF-5 del PRD de E25). Cierra la lectura pública de `clubs` y de los textos de entrada (RF-8). Va antes de tocar la frontera: lo que falle es un hallazgo.                                                                                        | M      | V0             |       |
-| **V2** · El club en la ruta                    | Cada club vive en `/<slug>`. El club de la petición se resuelve una vez, en la frontera, y viaja hasta el handler. Marca, manifiesto y metadatos del club de la ruta, con caché por club. Registro, confirmación y recuperación en ese club. Correos con la marca y los enlaces del club de quien los recibe. Pantalla "club no encontrado". Desaparece `DEFAULT_CLUB_SLUG`. | L      | V1             |       |
-| **V3** · Una persona en varios clubes          | Una identidad por persona y una ficha por club: se quita el único de `members.user_id` y todo lo que busca "la ficha de este usuario" pasa a "la ficha de este usuario en el club de la ruta". Pantalla "Mis clubes" y cambio de club sin volver a entrar. Quien no tiene ficha en un club no entra a él. Invitación a alguien que ya tiene cuenta.                          | L      | V2             |       |
-| **V4** · País del club: moneda, hora e idioma  | Moneda por club, con pesos colombianos sin decimales. Zona horaria por club (`America/Bogota` por defecto) en calendario, horas de entrenamiento, tareas programadas y correos. Español como idioma por defecto. Sale `Australia/Melbourne` y AUD del código.                                                                                                                | L      | V0             |       |
-| **V5** · Marca VolleyTip y voleibol            | Colores, nombre y logo de VolleyTip en la entrada, los correos y la app sin club. Sale "Victoria Seadragons" del código, de los catálogos y de la semilla. Posiciones, categorías de evaluación y mínimos por posición de voleibol como valores por defecto de un club nuevo. Decide qué se hace con los ejercicios de entrenamiento heredados.                              | M      | V0             |       |
-| **V6** · Crear club desde la web               | Quien se registra crea su club: nombre, slug, ciudad, logo y colores, y queda como Admin. El club nace con sus valores por defecto (V5) y su país (V4). Slugs reservados y validados. Protección contra abuso (correo confirmado, límite por persona, Turnstile). Enlace de invitación para socios. Aceptación de términos.                                                  | L      | V2, V3, V4, V5 |       |
-| **V7** · Cobros: cuotas y registro de pagos    | El catálogo de lo que el club cobra vive en nuestra base. El club define cuotas y a quién aplican; la app genera el cobro de cada socio en cada periodo. Pantalla de quién pagó y quién debe, pago marcado a mano (efectivo o transferencia), recordatorios y exportación. Funciona sin pasarela. Sustituye las membresías atadas a Stripe.                                  | L      | V2, V4         |       |
-| **V8** · Pagos en línea con Mercado Pago       | El club conecta su cuenta de Mercado Pago desde la app (OAuth). El socio paga sus cobros en línea y el dinero entra a la cuenta del club. Avisos de pago (webhook), conciliación con los cobros de V7, devoluciones y desconexión. La pasarela va detrás de una interfaz para poder sumar otra. Se retira el código de Stripe.                                               | L      | V7             |       |
-| **V9** · Panel de plataforma                   | Rol de VolleyTip por encima de los clubes, en su propia tabla y con doble factor. Lista de clubes, ficha de un club, suspender y reactivar, y métricas básicas. Acceso de soporte con permiso del Admin y registro en la bitácora del club.                                                                                                                                  | M      | V6             |       |
-| **V10** · Landing en volleytip.com             | Página del producto en el sitio de VolleyTip, en español e inglés, con qué es, para quién, capturas y el botón "Crear mi club". Los tickets viven en `cjgomezr/volleytip-web`; aquí queda la fila para ver la dependencia. Incluye apuntar la dirección definitiva a la app.                                                                                                 | M      | V6             |       |
-| **V11** · Legal y salida a producción          | Términos, política de privacidad (Ley 1581 de 2012) y tratamiento de datos de menores. Vercel y Supabase en plan de pago, Resend con el volumen del lanzamiento, copias de seguridad y monitoreo. Lista de comprobación antes de abrir la landing.                                                                                                                           | M      | V6, V8         |       |
+| Épica                                          | Alcance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Tamaño | Depende de     | Issue |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | -------------- | ----- |
+| **V0** · Puesta a punto del repositorio        | CI encendido en este repositorio, con la base desechable de E20. Nombres de los proyectos (`volleytip-clubs-dev` y `-prod`) en el guardia de entornos y en `docs/entornos.md`. Versión de Node igual en Vercel y en `.nvmrc`. Etiquetas de la fábrica creadas. Sin esto ningún ticket posterior tiene red.                                                                                                                                                                                                                                                                     | S      | ninguna        |       |
+| **V1** · Aislamiento demostrado con dos clubes | La suite de integración que siembra dos clubes y ataca cada listado, cada endpoint y cada tabla con un miembro de cada rol (RF-5 del PRD de E25). Cierra la lectura pública de `clubs` y de los textos de entrada (RF-8). Va antes de tocar la frontera: lo que falle es un hallazgo.                                                                                                                                                                                                                                                                                          | M      | V0             |       |
+| **V2** · El club en la ruta                    | Cada club vive en `/<slug>`. El club de la petición se resuelve una vez, en la frontera, y viaja hasta el handler. Marca, manifiesto y metadatos del club de la ruta, con caché por club. Registro, confirmación y recuperación en ese club. Correos con la marca y los enlaces del club de quien los recibe. Pantalla "club no encontrado". Desaparece `DEFAULT_CLUB_SLUG`.                                                                                                                                                                                                   | L      | V1             |       |
+| **V3** · Una persona en varios clubes          | Una identidad por persona y una ficha por club: se quita el único de `members.user_id` y todo lo que busca "la ficha de este usuario" pasa a "la ficha de este usuario en el club de la ruta". Pantalla "Mis clubes" y cambio de club sin volver a entrar. Quien no tiene ficha en un club no entra a él. Invitación a alguien que ya tiene cuenta.                                                                                                                                                                                                                            | L      | V2             |       |
+| **V4** · País del club: moneda, hora e idioma  | Moneda por club, con pesos colombianos sin decimales. Zona horaria por club (`America/Bogota` por defecto) en calendario, horas de entrenamiento, tareas programadas y correos. Español como idioma por defecto. Sale `Australia/Melbourne` y AUD del código.                                                                                                                                                                                                                                                                                                                  | L      | V0             |       |
+| **V5** · Marca VolleyTip y voleibol            | Colores, nombre y logo de VolleyTip en la entrada, los correos y la app sin club. Sale "Victoria Seadragons" del código, de los catálogos y de la semilla. Posiciones, categorías de evaluación y mínimos por posición de voleibol como valores por defecto de un club nuevo. La biblioteca general de ejercicios se queda para todos los clubes; sale de la semilla lo que sea de rugby subacuático.                                                                                                                                                                          | M      | V0             |       |
+| **V6** · Crear club desde la web               | Quien se registra crea su club: nombre, slug, ciudad, logo y colores, y queda como Admin. El club nace con sus valores por defecto (V5) y su país (V4). Slugs reservados y validados. Protección contra abuso (correo confirmado, límite por persona, Turnstile). Enlace de invitación para socios. Aceptación de términos.                                                                                                                                                                                                                                                    | L      | V2, V3, V4, V5 |       |
+| **V7a** · Cobros: cuotas y registro de pagos   | El catálogo de lo que el club cobra vive en nuestra base. El club define cuotas y a quién aplican; la app genera el cobro de cada socio en cada periodo. Pantalla de quién pagó y quién debe, pago marcado a mano (efectivo o transferencia), recordatorios y exportación. Funciona sin pasarela. Sustituye las membresías atadas a Stripe.                                                                                                                                                                                                                                    | L      | V2, V4         |       |
+| **V7b** · Productos con stock                  | El club crea productos sueltos desde la app (un uniforme, una inscripción), con precio, opciones (tallas) y para todo el club o para grupos concretos. El socio los ve en Pagos y los compra por su cuenta; la compra genera un cobro de V7a. Unidades disponibles por opción, o sin límite: la unidad se aparta al iniciar la compra, se devuelve si el cobro se cancela o vence, y nunca se vende dos veces la última. "Quedan N" y "agotado" para el socio, ajuste a mano y ventas por producto para el Admin. Sustituye los productos creados en el panel de Stripe (E13). | L      | V7a            |       |
+| **V8** · Pagos en línea con Mercado Pago       | El club conecta su cuenta de Mercado Pago desde la app (OAuth). El socio paga sus cobros en línea y el dinero entra a la cuenta del club. Avisos de pago (webhook), conciliación con los cobros de V7a y V7b, devoluciones (con su efecto en el stock) y desconexión. La pasarela va detrás de una interfaz para poder sumar otra. Se retira el código de Stripe.                                                                                                                                                                                                              | L      | V7a, V7b       |       |
+| **V9** · Panel de plataforma                   | Rol de VolleyTip por encima de los clubes, en su propia tabla y con doble factor. Lista de clubes, ficha de un club, suspender y reactivar, y métricas básicas. Acceso de soporte con permiso del Admin y registro en la bitácora del club.                                                                                                                                                                                                                                                                                                                                    | M      | V6             |       |
+| **V10** · Landing en volleytip.com             | Página del producto en el sitio de VolleyTip, en español e inglés, con qué es, para quién, capturas y el botón "Crear mi club". Los tickets viven en `cjgomezr/volleytip-web`; aquí queda la fila para ver la dependencia. Incluye apuntar la dirección definitiva a la app.                                                                                                                                                                                                                                                                                                   | M      | V6             |       |
+| **V11** · Legal y salida a producción          | Términos, política de privacidad (Ley 1581 de 2012) y tratamiento de datos de menores. Vercel y Supabase en plan de pago, Resend con el volumen del lanzamiento, copias de seguridad y monitoreo. Lista de comprobación antes de abrir la landing.                                                                                                                                                                                                                                                                                                                             | M      | V6, V8         |       |
 
 Fuera de esta entrega, a propósito:
 
@@ -451,11 +457,12 @@ Fuera de esta entrega, a propósito:
   uso real.
 - **Cuentas "en prueba" y cola de espera.** Existen para proteger la factura
   del club, que todavía no hay.
-- **Débito automático de la cuota con tarjeta.** V7 genera el cobro de cada
+- **Débito automático de la cuota con tarjeta.** V7a genera el cobro de cada
   periodo y V8 lo deja pagar en línea; el cobro sin intervención del socio
   llega después.
-- **Tienda con tallas, stock, pedidos y entregas.** V7 cobra cuotas y cobros
-  sueltos (una inscripción, un uniforme) sin inventario.
+- **Pedidos, entregas e historial de inventario.** V7b lleva cuántas unidades
+  quedan de cada producto y de cada talla. No sigue el pedido hasta la
+  entrega ni guarda los movimientos del inventario.
 - **Otra pasarela (Wompi) y otros países.**
 - **Subdominio o dominio propio por club.**
 
@@ -466,8 +473,8 @@ flowchart LR
   V0 --> V1 --> V2 --> V3 --> V6
   V0 --> V4 --> V6
   V0 --> V5 --> V6
-  V2 --> V7 --> V8
-  V4 --> V7
+  V2 --> V7a --> V7b --> V8
+  V4 --> V7a
   V6 --> V9
   V6 --> V10
   V6 --> V11
@@ -478,8 +485,9 @@ flowchart LR
   frontera de cada petición, así que no se paraleliza consigo mismo.
 - **Carril B (Colombia y marca):** V4 y V5. No tocan la frontera y pueden ir a
   la vez que el carril A desde el primer día.
-- **Carril C (cobros):** V7 arranca cuando V2 y V4 cierran, en paralelo con V3
-  y V6. V8 necesita además las credenciales de la aplicación de Mercado Pago.
+- **Carril C (cobros):** V7a arranca cuando V2 y V4 cierran, en paralelo con
+  V3 y V6, y V7b la sigue. V8 necesita además las credenciales de la
+  aplicación de Mercado Pago; para el piloto interno bastan las de prueba.
 - **Cierre:** V6 junta los tres carriles. V9, V10 y V11 van después y entre
   ellas no se bloquean.
 
@@ -490,9 +498,12 @@ Por qué este orden:
 - **V2 antes que V3.** Primero la app deja de suponer un solo club; después
   una persona puede estar en varios. Hacerlo al revés obliga a tocar dos veces
   cada consulta de "la ficha del usuario".
-- **V7 separada de V8.** Llevar los cobros y marcar pagos a mano ya le quita
-  trabajo al club, no depende de ningún tercero, y deja a Mercado Pago como
-  una forma más de pagar un cobro que ya existe.
+- **V7a y V7b separadas de V8.** Llevar los cobros y marcar pagos a mano ya le
+  quita trabajo al club, no depende de ningún tercero, y deja a Mercado Pago
+  como una forma más de pagar un cobro que ya existe.
+- **V7b antes que V8.** Cuándo se aparta una unidad y cuándo se devuelve se
+  decide con el cobro a mano, que es el caso simple. La pasarela llega con esa
+  regla ya escrita y sólo añade el pago que no se completa.
 - **V10 al final.** La landing no se abre hasta que crear un club funcione de
   punta a punta.
 

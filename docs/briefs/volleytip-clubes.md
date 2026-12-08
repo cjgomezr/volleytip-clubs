@@ -79,14 +79,33 @@ instante, 2,99% a 7 días y 2,79% a 14 días. Las paga el club.
 
 ## 5. Lo que sigue abierto
 
+Revisado con el dueño el 8 de diciembre de 2026.
+
 1. **Nombre del producto** en la landing y en los correos: "VolleyTip Clubes"
-   es el provisional.
+   es el provisional. Aplazado: se decide antes de V10.
 2. **Con qué figura factura VolleyTip en Colombia** y quién firma los términos.
-3. **Vercel y Supabase de pago.** El plan Hobby de Vercel no permite uso
-   comercial y el plan gratis de Supabase pausa los proyectos sin actividad.
-   Hay que subirlos antes de abrir la landing.
-4. **GitHub Actions** está apagado en este repositorio y la facturación de la
-   cuenta de GitHub está bloqueada. Sin CI la fábrica no tiene red.
-5. **Cuánto y cómo se le cobra al club** después del piloto.
-6. **Qué se hace con el entrenamiento** (rutinas y ciclos, E35 a E38): los
-   ejercicios cargados son de rugby subacuático.
+   Sin respuesta todavía. Bloquea V11, no lo anterior.
+3. **Vercel y Supabase de pago.** Se sigue en los planes gratuitos durante el
+   desarrollo. El plan Hobby de Vercel no permite uso comercial y el plan
+   gratis de Supabase pausa los proyectos sin actividad, así que se suben
+   antes de abrir la landing (V11).
+4. **GitHub Actions.** Encendido en este repositorio el 8 de diciembre de
+   2026; todavía no ha corrido ningún workflow aquí. La facturación no está
+   bloqueada: en `sea-dragons-web` los workflows fallaron del 27 al 30 de
+   noviembre con "recent account payments have failed or your spending limit
+   needs to be increased" y volvieron a pasar el 2 de diciembre, lo que apunta
+   a que se agotó el cupo mensual de minutos. Los dos repositorios gastan del
+   mismo cupo, así que V0 tiene que mirar cuánto consume cada PR.
+5. **Cuánto y cómo se le cobra al club** después del piloto. Por plantear. La
+   duda es entre una mensualidad fija y un precio por socio; la cifra de
+   partida para la segunda es de unos 1.000 COP por socio al mes. Sigue fuera
+   de esta entrega.
+
+Cerrado:
+
+- **Qué se hace con el entrenamiento** (rutinas y ciclos, E35 a E38). La
+  biblioteca general de ejercicios se queda: no es de ningún club, sirve para
+  cualquier deporte y la ven todos. Cada club crea además sus propios
+  ejercicios, del deporte que quiera, y esos son sólo suyos. El modelo ya es
+  así (`training_exercises.club_id` vacío en la biblioteca, D12 del PRD de
+  E35). A V5 le queda sacar de la semilla lo que sea de rugby subacuático.
