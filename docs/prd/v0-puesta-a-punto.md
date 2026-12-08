@@ -194,3 +194,5 @@ Lo que sólo puede hacer el dueño, y que los tickets 3 y 4 esperan:
 | 6   | `carga` corre sólo con disparo manual                                                        | S      | ninguna    | Sí: quita un disparo, fijado por un test                  |
 
 El ticket 3 espera al 2 porque los dos tocan `CLAUDE.md` y `README.md`. El 1, el 5 y el 6 pueden ir en paralelo con el 2.
+
+Añadido después del plan, el 8 de diciembre de 2026: el ticket #23, "Calcula los procesos de `npm test` con la memoria libre y deja ponerles un tope" (S, sin dependencias, sin auto-merge). La fábrica se paró a mitad del #3 porque el PC se quedó sin memoria: `npm test` reparte sus procesos según la memoria total de la máquina y no según la libre.
