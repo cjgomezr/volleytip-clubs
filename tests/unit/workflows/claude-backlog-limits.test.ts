@@ -207,3 +207,18 @@ describe("claude-backlog.yml · el silencio no puede pasar por éxito", () => {
     expect(note?.run).toContain("CLAIM_GUARD");
   });
 });
+
+// Con el repositorio público cualquiera puede comentar en un issue `pending`,
+// y el turno nocturno lo procesaba sin permisos que aprobar y sin nadie
+// delante. Los disparos que quedan (la etiqueta y el manual) exigen permiso de
+// escritura: siempre hay una persona que decide que el worker lea ese hilo.
+describe("claude-backlog.yml · disparos", () => {
+  it("solo se dispara por etiqueta o a mano, nunca por horario", () => {
+    const triggers = (load(readWorkflowSource()) as { on: object }).on;
+
+    expect(Object.keys(triggers).sort()).toEqual([
+      "issues",
+      "workflow_dispatch",
+    ]);
+  });
+});

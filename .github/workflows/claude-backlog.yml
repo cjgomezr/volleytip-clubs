@@ -1,8 +1,9 @@
 # Two triggers for the factory in the cloud:
 #  1. Label an issue `ready-for-dev` → Claude implements it right away.
-#  2. Nightly schedule → processes eligible `pending` issues.
+#  2. Manual run (workflow_dispatch) → processes eligible `pending` issues.
+#     The nightly schedule is off while the repository is public; see `on:`.
 # Credenciales: ver el paso 'Resolver credencial del actor'.
-#   Cron nocturno → CLAUDE_CODE_OAUTH_TOKEN (o ANTHROPIC_API_KEY).
+#   Cron nocturno (hoy apagado) → CLAUDE_CODE_OAUTH_TOKEN (o ANTHROPIC_API_KEY).
 #   Humanos       → CLAUDE_TOKEN_<SU_USUARIO> (o ANTHROPIC_API_KEY).
 # Requiere además la GitHub App de Claude instalada (github.com/apps/claude).
 name: claude-backlog
@@ -10,8 +11,11 @@ name: claude-backlog
 on:
   issues:
     types: [labeled]
-  schedule:
-    - cron: "0 16 * * *" # 02:00 Australia/Sydney (UTC+10). Adjust to taste
+  # Sin `schedule`, a propósito. El repositorio es público y cualquiera puede
+  # comentar en un issue `pending`; el turno nocturno leía esos hilos con
+  # `bypassPermissions` y sin nadie delante. Los dos disparos que quedan exigen
+  # permiso de escritura. Las ramas `schedule` de más abajo se conservan para
+  # el día en que el cron vuelva detrás de un límite de quién comenta.
   workflow_dispatch: {}
 
 jobs:

@@ -123,7 +123,8 @@ for work. Run it ONLY when one of these is true:
   "Process GitHub issue #N following the issue lifecycle in CLAUDE.md…" or
   "Process up to 5 eligible pending issues per CLAUDE.md…". That is what
   `scripts/process-backlog.sh` and `.github/workflows/claude-backlog.yml`
-  (the `ready-for-dev` label and the nightly cron) send.
+  (the `ready-for-dev` label and a manual run; the nightly cron is off
+  while the repository is public) send.
 - **The human in this session said so, naming the work**: "trabaja el #3",
   "implementa el ticket 7", "procesa el backlog".
 - **An `@claude` mention asked for the work by name** ("@claude implementa
