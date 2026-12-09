@@ -377,6 +377,19 @@ describe("decisiones que el manifiesto no puede cambiar en silencio", () => {
     );
   });
 
+  // El tope de procesos de `npm test` (#23) lo pone quien desarrolla en su
+  // máquina cuando el cálculo se queda largo. CI no lo lleva: allí manda el
+  // cálculo, que da 3.
+  it("el tope de procesos de npm test es local del desarrollador y no es secreto", () => {
+    const manifest = readEnvironmentManifest();
+
+    expect(manifest.variables["TEST_MAX_WORKERS"]?.secret).toBe(false);
+    expect(environmentsFor(manifest, "TEST_MAX_WORKERS")).toEqual(["local"]);
+    expect(manifest.variables["TEST_MAX_WORKERS"]?.scopes.local).toBe(
+      "developer",
+    );
+  });
+
   it.each(["preview", "local", "ci"] as const)(
     "la regla 1 deja en rojo la clave de Resend si alguien la pone en %s",
     (environment) => {

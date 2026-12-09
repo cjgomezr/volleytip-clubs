@@ -141,6 +141,17 @@
         "ci-produccion": null
       }
     },
+    "TEST_MAX_WORKERS": {
+      "secret": false,
+      "writeCredential": false,
+      "scopes": {
+        "local": "developer",
+        "preview": null,
+        "production": null,
+        "ci": null,
+        "ci-produccion": null
+      }
+    },
     "START_DELAY_MS": {
       "secret": false,
       "writeCredential": false,

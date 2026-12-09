@@ -216,6 +216,14 @@ function isPerRunSource(
   return source != null && manifest.sources[source]?.perRun === true;
 }
 
+describe("docs/entornos.md · tope de procesos de npm test (issue #23)", () => {
+  it("explica TEST_MAX_WORKERS en el catálogo de variables", () => {
+    const doc = readEntornosDoc();
+
+    expect(doc).toContain("`TEST_MAX_WORKERS`: opcional en local");
+  });
+});
+
 describe("rotación de credenciales en docs/entornos.md", () => {
   it("enumera un sitio por cada entorno en el que vive cada variable secreta", () => {
     expect(readRotationRows()).toEqual(expectedRotationRows());
