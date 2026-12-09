@@ -822,6 +822,16 @@ nunca en `.env.local`.
 ya corriendo). No aplica a preview, producción ni CI. La pone quien
 desarrolla, a mano, cuando lo necesita.
 
+`TEST_MAX_WORKERS`: opcional en local. Es el tope de procesos que abre
+`npm test` (#23). Sin ella el número sale solo: el menor entre los núcleos
+menos uno, la memoria total y la memoria libre, a 2 GB por proceso (ver
+`tests/support/test-workers.mts`). Sirve cuando ese cálculo se queda largo,
+por ejemplo con varias corridas a la vez en la misma máquina:
+`TEST_MAX_WORKERS=2 npm test`. Sólo baja el cálculo, nunca lo sube, y un
+valor que no sea un entero positivo aborta la corrida antes del primer test.
+No aplica a preview ni a producción, y en CI no se pone: el runner abre los 3
+que da el cálculo. La exporta quien desarrolla, a mano, cuando la necesita.
+
 `START_DELAY_MS`: no aplica al desarrollo normal ni a preview, producción o
 CI como despliegue. Solo existe dentro del fixture de
 `tests/unit/scripts/ui-preflight.test.ts`, que la pone a sí mismo.

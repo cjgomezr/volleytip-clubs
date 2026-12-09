@@ -1,4 +1,4 @@
-import { availableParallelism, totalmem } from "node:os";
+import { availableParallelism, freemem, totalmem } from "node:os";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import {
@@ -9,7 +9,11 @@ import {
   selectTestProjects,
   type TestProjectSelection,
 } from "./tests/support/test-projects.mts";
-import { selectMaxWorkers } from "./tests/support/test-workers.mts";
+import {
+  describeWorkerPlan,
+  planWorkers,
+  readWorkerCap,
+} from "./tests/support/test-workers.mts";
 
 const sharedProjectOptions = {
   plugins: [react()],
@@ -49,14 +53,20 @@ function toVitestProject(
   };
 }
 
+// Los workers los limita también la memoria, no sólo los núcleos: ver
+// `tests/support/test-workers.mts`. Un `TEST_MAX_WORKERS` mal escrito lanza
+// aquí, antes de que corra ningún test.
+const workerPlan = planWorkers({
+  cpuCount: availableParallelism(),
+  totalMemoryBytes: totalmem(),
+  freeMemoryBytes: freemem(),
+  workerCap: readWorkerCap(process.env),
+});
+console.info(describeWorkerPlan(workerPlan));
+
 export default defineConfig({
   test: {
-    // Los workers los limita también la memoria, no sólo los núcleos: ver
-    // `tests/support/test-workers.mts`.
-    maxWorkers: selectMaxWorkers({
-      cpuCount: availableParallelism(),
-      totalMemoryBytes: totalmem(),
-    }),
+    maxWorkers: workerPlan.workers,
     projects: selectTestProjects(process.env).map(toVitestProject),
     globalSetup: [
       "./tests/support/vitest-global-setup.ts",
