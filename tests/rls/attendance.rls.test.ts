@@ -13,7 +13,7 @@ import {
 } from "../support/rls";
 
 /**
- * La asistencia contra `seadragons-dev` (#392, RF-1 del PRD de E8): cada
+ * La asistencia contra `volleytip-clubs-dev` (#392, RF-1 del PRD de E8): cada
  * miembro lee sólo sus filas y nadie escribe salvo el servidor. Las reglas que
  * una base puede afirmar sola (estado, tipo de evento, club, cascadas) están
  * en `tests/unit/supabase/attendance-migration.test.ts`.

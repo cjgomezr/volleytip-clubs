@@ -114,7 +114,7 @@ jobs:
           # cron → bolsa del cron; humanos → su token personal (o API key de equipo).
           #
           # NOTA sobre credenciales de la APP en la nube: el runner no tiene tu
-          # .env.local, y no se le pasan los secretos de seadragons-dev a
+          # .env.local, y no se le pasan los secretos de volleytip-clubs-dev a
           # propósito (#538). Los tests de integración y de RLS los corre
           # `checks.yml` en el PR, contra un Supabase local que levanta cada
           # corrida; ese check es el que decide, no el worker.

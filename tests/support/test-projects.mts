@@ -8,7 +8,7 @@ import {
 /**
  * Los dos proyectos de Vitest (#431).
  *
- * Los tests de red hablan con `seadragons-dev`. Lanzados en paralelo, como los
+ * Los tests de red hablan con `volleytip-clubs-dev`. Lanzados en paralelo, como los
  * unitarios, CI llegó a más de 20.000 peticiones cada cinco minutos: la base
  * contestaba cada vez más despacio y los tests agotaban su plazo sin estar
  * rotos. Por eso corren de uno en uno en su propio proyecto, y los unitarios

@@ -21,7 +21,7 @@ import {
 } from "../../support/rls";
 
 /**
- * La recuperación de contraseña contra `seadragons-dev`, con todo de verdad
+ * La recuperación de contraseña contra `volleytip-clubs-dev`, con todo de verdad
  * menos el correo: los enlaces los emite Supabase Auth, el límite lo cuenta la
  * tabla de la migración 0005 y la bitácora es `audit_log`. El envío es un doble
  * que guarda lo que habría mandado, porque el proveedor llega en el ticket

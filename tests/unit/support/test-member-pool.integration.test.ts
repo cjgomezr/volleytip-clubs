@@ -14,7 +14,7 @@ import {
 } from "../../support/test-member-pool";
 
 /**
- * La reserva contra `seadragons-dev` (#415). Usa una reserva propia y no la
+ * La reserva contra `volleytip-clubs-dev` (#415). Usa una reserva propia y no la
  * del arnés: la del arnés la comparten todos los tests de la corrida a la vez,
  * y lo que se cuenta aquí es cuántas identidades crea la reserva, no cuántas
  * plazas tenían ocupadas los demás en ese momento.
@@ -36,7 +36,7 @@ function withTwoMembers(
   );
 }
 
-describeRls("la reserva de socios de prueba contra seadragons-dev", () => {
+describeRls("la reserva de socios de prueba contra volleytip-clubs-dev", () => {
   it(
     "una vez creadas sus plazas, las reutiliza sin crear ninguna identidad en Auth",
     async () => {

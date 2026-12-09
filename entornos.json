@@ -4,35 +4,35 @@
       "where": ".env.local, en la máquina de quien desarrolla, fuera de git",
       "allowsProductionSources": false,
       "allowsWriteCredentials": true,
-      "whyWriteCredentials": "Desarrollar contra seadragons-dev es escribir en seadragons-dev: sin llave de servicio no hay forma de sembrar ni de correr el arnés de RLS. El control que lo compensa es el guardia de entorno (src/lib/supabase/environment-guard.ts), que rechaza cualquier URL que no sea la de desarrollo."
+      "whyWriteCredentials": "Desarrollar contra volleytip-clubs-dev es escribir en volleytip-clubs-dev: sin llave de servicio no hay forma de sembrar ni de correr el arnés de RLS. El control que lo compensa es el guardia de entorno (src/lib/supabase/environment-guard.ts), que rechaza cualquier URL que no sea la de desarrollo."
     },
     "preview": {
-      "where": "Vercel, proyecto victoria-seadragons, Settings, Environment Variables, ámbito Preview",
+      "where": "Vercel, proyecto volleytip-clubs, Settings, Environment Variables, ámbito Preview",
       "allowsProductionSources": false,
       "allowsWriteCredentials": false
     },
     "production": {
-      "where": "Vercel, proyecto victoria-seadragons, Settings, Environment Variables, ámbito Production",
+      "where": "Vercel, proyecto volleytip-clubs, Settings, Environment Variables, ámbito Production",
       "allowsProductionSources": true,
       "allowsWriteCredentials": true,
       "whyWriteCredentials": "Es la aplicación que sirve a los socios: escribe en su propia base por definición."
     },
     "ci": {
-      "where": "GitHub, repositorio sea-dragons-web, Settings, Secrets and variables, Actions",
+      "where": "GitHub, repositorio volleytip-clubs, Settings, Secrets and variables, Actions",
       "allowsProductionSources": false,
       "allowsWriteCredentials": true,
-      "whyWriteCredentials": "Desde el #538 la llave de servicio de CI es la del Supabase local que cada corrida de checks y de la visual levanta para sí y tira al terminar: escribe en esa base desechable, nunca en seadragons-dev. Sin ella, el arranque de Playwright no puede crear el socio con el que entrar, así que toda pantalla detrás de la frontera de sesión se saltaría y el check saldría verde sin haber comparado ninguna captura; lo mismo con las pruebas de integración y de RLS (#149). El guardia de entorno (src/lib/supabase/environment-guard.ts, enganchado en vitest.setup.ts y en el arranque de Playwright) sigue de red: sólo admite la URL del Supabase local o la de seadragons-dev, y lanza antes de que corra ningún test. La regla 1 sigue intacta: aquí nunca entra un origen de producción."
+      "whyWriteCredentials": "Desde el #538 la llave de servicio de CI es la del Supabase local que cada corrida de checks y de la visual levanta para sí y tira al terminar: escribe en esa base desechable, nunca en volleytip-clubs-dev. Sin ella, el arranque de Playwright no puede crear el socio con el que entrar, así que toda pantalla detrás de la frontera de sesión se saltaría y el check saldría verde sin haber comparado ninguna captura; lo mismo con las pruebas de integración y de RLS (#149). El guardia de entorno (src/lib/supabase/environment-guard.ts, enganchado en vitest.setup.ts y en el arranque de Playwright) sigue de red: sólo admite la URL del Supabase local o la de volleytip-clubs-dev, y lanza antes de que corra ningún test. La regla 1 sigue intacta: aquí nunca entra un origen de producción."
     },
     "ci-produccion": {
-      "where": "GitHub, repositorio sea-dragons-web, Settings, Environments, entorno Production, Environment secrets",
+      "where": "GitHub, repositorio volleytip-clubs, Settings, Environments, entorno Production, Environment secrets",
       "allowsProductionSources": true,
       "allowsWriteCredentials": true,
       "whyWriteCredentials": "Es la puerta por la que las migraciones del issue #94 llegan al esquema de producción. Sólo la recibe el job que declara el entorno Production de Actions, no cualquier workflow."
     }
   },
   "sources": {
-    "seadragons-dev": { "production": false },
-    "seadragons-prod": { "production": true },
+    "volleytip-clubs-dev": { "production": false },
+    "volleytip-clubs-prod": { "production": true },
     "supabase-account": { "production": false },
     "developer": { "production": false },
     "platform": { "production": false },
@@ -46,9 +46,9 @@
       "secret": false,
       "writeCredential": false,
       "scopes": {
-        "local": "seadragons-dev",
-        "preview": "seadragons-dev",
-        "production": "seadragons-prod",
+        "local": "volleytip-clubs-dev",
+        "preview": "volleytip-clubs-dev",
+        "production": "volleytip-clubs-prod",
         "ci": "supabase-local",
         "ci-produccion": null
       }
@@ -57,9 +57,9 @@
       "secret": false,
       "writeCredential": false,
       "scopes": {
-        "local": "seadragons-dev",
-        "preview": "seadragons-dev",
-        "production": "seadragons-prod",
+        "local": "volleytip-clubs-dev",
+        "preview": "volleytip-clubs-dev",
+        "production": "volleytip-clubs-prod",
         "ci": "supabase-local",
         "ci-produccion": null
       }
@@ -68,9 +68,9 @@
       "secret": true,
       "writeCredential": true,
       "scopes": {
-        "local": "seadragons-dev",
+        "local": "volleytip-clubs-dev",
         "preview": null,
-        "production": "seadragons-prod",
+        "production": "volleytip-clubs-prod",
         "ci": "supabase-local",
         "ci-produccion": null
       }
@@ -90,7 +90,7 @@
       "secret": true,
       "writeCredential": true,
       "scopes": {
-        "local": "seadragons-dev",
+        "local": "volleytip-clubs-dev",
         "preview": null,
         "production": null,
         "ci": null,
@@ -215,7 +215,7 @@
         "preview": null,
         "production": null,
         "ci": null,
-        "ci-produccion": "seadragons-prod"
+        "ci-produccion": "volleytip-clubs-prod"
       }
     },
     "RESEND_API_KEY": {

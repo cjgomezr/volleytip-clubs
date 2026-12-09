@@ -19,7 +19,7 @@ import {
  * `club_places` cuenta por eventos, que el adaptador lee las coordenadas como
  * números y que nunca trae los lugares de otro club.
  *
- * Cada club es temporal, para que los eventos de verdad de `seadragons-dev`
+ * Cada club es temporal, para que los eventos de verdad de `volleytip-clubs-dev`
  * no entren en la cuenta. Los eventos no cuelgan en cascada de nada, así que
  * se borran a mano antes de soltar al socio y los clubes.
  */

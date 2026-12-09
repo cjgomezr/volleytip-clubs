@@ -35,7 +35,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El team builder contra `seadragons-dev` (#401), con los adaptadores de
+ * El team builder contra `volleytip-clubs-dev` (#401), con los adaptadores de
  * verdad y `0047_team_split_writes.sql` aplicada. Lo que ningún doble dice:
  * que la escuadra sale del RSVP vivo y de las evaluaciones con el esquema real,
  * que la posición trae su función, que guardar y publicar llaman a las

@@ -21,7 +21,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El inicio y el cierre de sesión contra `seadragons-dev`, con la frontera de
+ * El inicio y el cierre de sesión contra `volleytip-clubs-dev`, con la frontera de
  * verdad delante. Es lo único que puede contestar la pregunta del ticket que
  * los dobles no contestan: si la credencial de una sesión recién cerrada
  * sigue valiendo. Un token que acaba de invalidarse todavía no ha caducado,

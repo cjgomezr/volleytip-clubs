@@ -13,7 +13,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Los adaptadores de los grupos contra `seadragons-dev` (#226). Van con la
+ * Los adaptadores de los grupos contra `volleytip-clubs-dev` (#226). Van con la
  * llave de servicio, que se salta RLS, así que lo único que separa un club de
  * otro es el filtro del adaptador (NFR-009). Los dobles de los tests de ruta
  * no lo ven; esto sí. También es el único sitio donde se ve que el índice
@@ -115,7 +115,7 @@ async function createOrFail(
   return result.group;
 }
 
-describeRls("los grupos contra seadragons-dev", () => {
+describeRls("los grupos contra volleytip-clubs-dev", () => {
   it(
     "crean, listan con conteo sin los inactive, renombran y borran sólo dentro del club",
     async () => {

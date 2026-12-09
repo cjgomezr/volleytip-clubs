@@ -14,7 +14,7 @@ import {
 } from "../support/rls";
 
 /**
- * AC-050 y AC-052 probados contra `seadragons-dev` atacando la API con la
+ * AC-050 y AC-052 probados contra `volleytip-clubs-dev` atacando la API con la
  * sesión de un miembro: la audiencia de un evento la aplica la base, no la
  * pantalla. Las reglas que una base puede afirmar sola (checks, claves,
  * cascadas, momento de inicio) están en
@@ -206,7 +206,7 @@ function authenticatedClientFor(user: TestUser): Promise<RlsClient> {
 
 /** Los títulos, en orden, de los eventos de `authorId` que `rlsClient`
  * recibe. El filtro por autor deja fuera lo que otros tests tengan sembrado a
- * la vez en `seadragons-dev`. */
+ * la vez en `volleytip-clubs-dev`. */
 async function visibleTitles(
   rlsClient: RlsClient,
   authorId: string,

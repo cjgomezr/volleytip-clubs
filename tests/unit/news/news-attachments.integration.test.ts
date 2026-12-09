@@ -27,7 +27,7 @@ import {
 import { QUIET_NEWS_NOTICES } from "../helpers/quiet-notifications";
 
 /**
- * Los adjuntos contra `seadragons-dev` con los adaptadores de verdad (#328).
+ * Los adjuntos contra `volleytip-clubs-dev` con los adaptadores de verdad (#328).
  * Lo que ningún doble puede decir: que el bucket de
  * `0030_news_attachments.sql` guarda el fichero, que la dirección firmada lo
  * descarga y después caduca, que quitarlo lo borra de Storage, y que el
@@ -168,7 +168,7 @@ async function withSeededPost(
   );
 }
 
-describeRls("adjuntos de noticias contra seadragons-dev", () => {
+describeRls("adjuntos de noticias contra volleytip-clubs-dev", () => {
   it(
     "subir deja el archivo en el bucket, la dirección firmada lo descarga y quitarlo lo borra",
     async () => {

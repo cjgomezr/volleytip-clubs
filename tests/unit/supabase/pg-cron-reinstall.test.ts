@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
  *
  * El Postgres de CI no trae `pg_cron`, así que ningún test con base llega a
  * esa rama: se fija en el texto de la migración. Lo reprodujimos contra
- * `seadragons-dev`, donde la sentencia sin guarda falla igual.
+ * `volleytip-clubs-dev`, donde la sentencia sin guarda falla igual.
  */
 
 const MIGRATION = path.resolve(

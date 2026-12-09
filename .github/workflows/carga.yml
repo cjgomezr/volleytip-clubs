@@ -5,7 +5,7 @@
 #
 # Todo vive en el runner: el Supabase local de #535, el club sembrado y la
 # aplicación compilada en modo producción. No pide ningún secreto ni pasa por
-# la cola de seadragons-dev: nada de esto toca un proyecto compartido (D7).
+# la cola de volleytip-clubs-dev: nada de esto toca un proyecto compartido (D7).
 #
 # Se lanza a mano y una vez por semana, nunca en un PR: tarda un cuarto de
 # hora y su resultado no depende del diff.

@@ -16,7 +16,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El consentimiento del tutor contra `seadragons-dev` con los adaptadores de
+ * El consentimiento del tutor contra `volleytip-clubs-dev` con los adaptadores de
  * verdad. Lo que ningún doble puede decir: que las tres columnas y la marca de
  * tiempo quedan en la fila, que la bitácora tiene la entrada, y que la base
  * misma se niega a tener una cuenta activa de un menor sin consentimiento
@@ -90,7 +90,7 @@ async function withIncompleteMinor<T>(
   });
 }
 
-describeRls("consentimiento de tutor contra seadragons-dev", () => {
+describeRls("consentimiento de tutor contra volleytip-clubs-dev", () => {
   it(
     "guarda los datos del tutor con su marca de tiempo, lo audita y activa la cuenta",
     async () => {

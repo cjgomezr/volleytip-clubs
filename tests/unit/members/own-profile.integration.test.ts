@@ -24,7 +24,7 @@ import {
 import { withClubWithArchivedPosition } from "../../support/club-positions";
 
 /**
- * El perfil propio contra `seadragons-dev` con los adaptadores de verdad
+ * El perfil propio contra `volleytip-clubs-dev` con los adaptadores de verdad
  * (#241). Lo que ningún doble puede decir: que las columnas y los `check` de
  * `0016_member_profile_fields.sql` aceptan lo que el dominio deja pasar, que
  * se guarda sólo la fila de quien llama, y que el directorio lee lo nuevo
@@ -130,7 +130,7 @@ async function withActiveMember<T>(
   });
 }
 
-describeRls("perfil propio contra seadragons-dev", () => {
+describeRls("perfil propio contra volleytip-clubs-dev", () => {
   it(
     "guarda el teléfono y el contacto de emergencia, y los relee (#496)",
     async () => {

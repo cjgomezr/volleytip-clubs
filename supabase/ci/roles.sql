@@ -32,7 +32,7 @@ grant usage on schema public to anon, authenticated, service_role;
 -- más caro sale olvidar. En un Supabase de verdad, toda tabla nueva del esquema
 -- `public` nace con TODOS los privilegios concedidos a los tres roles de la
 -- API: está en el `pg_default_acl` del proyecto, verificado contra
--- `seadragons-dev`. Un Postgres recién creado no tiene nada de eso, así que una
+-- `volleytip-clubs-dev`. Un Postgres recién creado no tiene nada de eso, así que una
 -- tabla nueva nace sin privilegio alguno para `anon` y `authenticated`.
 --
 -- Sin reproducirlo, el sustrato es más seguro que producción, y eso es lo peor
@@ -60,7 +60,7 @@ alter default privileges in schema public
 -- pone el `sub` con `set request.jwt.claims` y cambia de rol con `set role`,
 -- que es lo que hace PostgREST antes de cada consulta. Lo que esta base no
 -- reproduce es PostgREST en sí (ni el JWT que firma Supabase Auth), y por eso
--- los tests de `tests/rls/` siguen existiendo contra `seadragons-dev`.
+-- los tests de `tests/rls/` siguen existiendo contra `volleytip-clubs-dev`.
 create schema if not exists auth;
 
 create table if not exists auth.users (id uuid primary key);

@@ -11,7 +11,7 @@ import {
 } from "../support/rls";
 
 /**
- * Cancelar una serie por el adaptador real contra `seadragons-dev` (#315,
+ * Cancelar una serie por el adaptador real contra `volleytip-clubs-dev` (#315,
  * RF-12 del PRD de E7): un solo `update` por PostgREST cancela las
  * ocurrencias futuras, deja la pasada y conserva las respuestas. Editar pasa
  * por `update_series`, que se prueba contra un Postgres desechable en

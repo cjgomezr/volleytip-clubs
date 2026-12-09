@@ -19,7 +19,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El dashboard contra `seadragons-dev` (#424), con los adaptadores de verdad
+ * El dashboard contra `volleytip-clubs-dev` (#424), con los adaptadores de verdad
  * y `0048_news_seen_at.sql` aplicada. Lo que ningún doble dice: que las dos
  * cuentas de `members` casan con el esquema, que cada fuente se cablea con el
  * adaptador de su sección y que la marca de visita se escribe y se lee.

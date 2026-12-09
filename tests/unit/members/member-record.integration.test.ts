@@ -44,7 +44,7 @@ import {
 } from "../../support/rls";
 
 /**
- * La ficha reservada al Admin contra `seadragons-dev` (#242). Lo que ningún
+ * La ficha reservada al Admin contra `volleytip-clubs-dev` (#242). Lo que ningún
  * doble puede afirmar: que el `check` del AUF de `0016` acepta lo que el
  * dominio deja pasar, que el directorio lee lo guardado, y que cambiar los
  * grupos desde la ficha deja los mismos conteos que hacerlo desde Grupos.
@@ -186,7 +186,7 @@ async function withScenario(run: (scenario: Scenario) => Promise<void>) {
   );
 }
 
-describeRls("ficha reservada al Admin contra seadragons-dev", () => {
+describeRls("ficha reservada al Admin contra volleytip-clubs-dev", () => {
   it(
     "cambiar grupos desde la ficha deja los mismos conteos que hacerlo desde Grupos",
     async () => {
@@ -533,7 +533,7 @@ async function proposeAuf(
   );
 }
 
-describeRls("verificar el AUF contra seadragons-dev", () => {
+describeRls("verificar el AUF contra volleytip-clubs-dev", () => {
   it.each([["2030-06-30"], [null]])(
     "el Admin verifica el AUF que propuso el miembro (vencimiento %s)",
     async (expiry) => {
@@ -764,7 +764,7 @@ async function withEveryRole(run: (scenario: RoleScenario) => Promise<void>) {
   );
 }
 
-describeRls("la ficha por rol contra seadragons-dev (#770)", () => {
+describeRls("la ficha por rol contra volleytip-clubs-dev (#770)", () => {
   it(
     "cada rol recibe sólo su vista, y el género no sale a nadie",
     async () => {

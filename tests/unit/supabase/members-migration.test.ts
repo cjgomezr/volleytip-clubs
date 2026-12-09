@@ -14,7 +14,7 @@ import {
  * dejar el `sub` del JWT donde `auth.uid()` lo busca).
  *
  * Los mismos casos de policy están además en
- * `tests/rls/members.rls.test.ts`, contra `seadragons-dev`. No es la misma
+ * `tests/rls/members.rls.test.ts`, contra `volleytip-clubs-dev`. No es la misma
  * prueba dos veces: esa ataca el proyecto de verdad, con su PostgREST, su JWT
  * y sus privilegios por defecto, y se salta cuando no hay credenciales, que es
  * siempre en CI. Sin las de aquí, la frontera de NFR-004 no la comprueba nadie

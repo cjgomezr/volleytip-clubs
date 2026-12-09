@@ -5,7 +5,7 @@ import type { SessionState } from "./session-boundary";
  * Memoria de 30 segundos del estado de sesión (#434).
  *
  * Sin ella cada petición viajaba dos veces a Supabase antes de hacer nada, y
- * esos dos viajes eran el 93 % de lo que recibía `seadragons-dev`. El dueño
+ * esos dos viajes eran el 93 % de lo que recibía `volleytip-clubs-dev`. El dueño
  * decidió el 30 de septiembre de 2026 aceptar hasta 30 segundos de retraso en
  * que un cierre de sesión ajeno, una baja o un cambio de rol surtan efecto a
  * cambio de no repetirlos. Quien cambia un rol o un estado en este servidor

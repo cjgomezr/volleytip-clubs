@@ -29,7 +29,7 @@ describe("checkSeedTarget", () => {
 
     expect(check.kind).toBe("refused");
     expect(check.kind === "refused" && check.message).toContain(
-      "seadragons-dev",
+      "volleytip-clubs-dev",
     );
   });
 

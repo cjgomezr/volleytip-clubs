@@ -38,7 +38,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El alta de un miembro contra `seadragons-dev` (#243). Lo que ningún doble
+ * El alta de un miembro contra `volleytip-clubs-dev` (#243). Lo que ningún doble
  * puede afirmar: que la identidad nace sin confirmar, que la fila pasa los
  * `check` de `members`, que el directorio la ve pendiente y los grupos no la
  * cuentan, y que el enlace de la invitación deja al miembro entrar y activar
@@ -233,7 +233,7 @@ function tokenHashFrom(email: OutgoingEmail): string {
   return decodeURIComponent(match[1]);
 }
 
-describeRls("alta de un miembro contra seadragons-dev", () => {
+describeRls("alta de un miembro contra volleytip-clubs-dev", () => {
   it(
     "crea la identidad sin confirmar y su fila, y el directorio la muestra pendiente sin contarla en su grupo",
     async () => {

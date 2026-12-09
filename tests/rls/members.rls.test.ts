@@ -15,7 +15,7 @@ import {
 
 /**
  * La frontera de NFR-004 sobre los datos personales del club, probada contra
- * `seadragons-dev` atacando la API con la identidad equivocada. Lo que una
+ * `volleytip-clubs-dev` atacando la API con la identidad equivocada. Lo que una
  * base puede afirmar sola (columnas, restricciones, privilegios) está en
  * `tests/unit/supabase/members-migration.test.ts`.
  */

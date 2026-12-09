@@ -32,7 +32,7 @@ import {
 } from "../../support/rls";
 
 /**
- * La baja y la reactivación de un socio contra `seadragons-dev`, con los
+ * La baja y la reactivación de un socio contra `volleytip-clubs-dev`, con los
  * adaptadores de verdad y `0017_set_member_status.sql` aplicada. Lo que ningún
  * doble puede decir: que la baja saca al socio del directorio, del conteo de
  * su grupo, de los candidatos a asignar y de la sesión, que la reactivación
@@ -202,7 +202,7 @@ function requireGateways(
   };
 }
 
-describeRls("la baja y la reactivación contra seadragons-dev", () => {
+describeRls("la baja y la reactivación contra volleytip-clubs-dev", () => {
   it(
     "la baja saca al socio del directorio, del conteo y de la sesión, la reactivación lo devuelve, y las dos quedan en la bitácora",
     async () => {

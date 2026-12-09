@@ -3,7 +3,7 @@ import { configDefaults } from "vitest/config";
 /**
  * Qué tests corre `npm test` (#415).
  *
- * Los de integración y los de RLS hablan con `seadragons-dev`, y cada corrida
+ * Los de integración y los de RLS hablan con `volleytip-clubs-dev`, y cada corrida
  * abre sesiones en Auth. El Stop gate corre `npm test` tras cada turno de cada
  * worker, así que lo que debería pasar unas veces al día pasaba decenas, y la
  * organización de Supabase llegó cerca del límite de usuarios activos. Fuera

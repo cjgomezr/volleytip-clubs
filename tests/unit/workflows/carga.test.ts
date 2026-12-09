@@ -77,7 +77,7 @@ describe("workflow carga", () => {
     expect(readSource()).not.toMatch(/secrets\./);
   });
 
-  it("no pasa por la cola de turnos de seadragons-dev", () => {
+  it("no pasa por la cola de turnos de volleytip-clubs-dev", () => {
     expect(readSource()).not.toContain("wait-for-dev-turn.sh");
   });
 

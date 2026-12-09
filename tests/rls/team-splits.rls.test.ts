@@ -13,7 +13,7 @@ import {
 } from "../support/rls";
 
 /**
- * Los repartos de equipos contra `seadragons-dev` (#399, RF-1 del PRD de
+ * Los repartos de equipos contra `volleytip-clubs-dev` (#399, RF-1 del PRD de
  * E10): un reparto publicado se lee con la sesión, un borrador no, y nadie
  * escribe salvo el servidor. Las reglas que una base puede afirmar sola
  * (club, cascadas, quién de la audiencia lee) están en

@@ -114,7 +114,7 @@ describe("la guía de incorporación explica la base local", () => {
     },
   );
 
-  it("sigue explicando cómo usar seadragons-dev", () => {
-    expect(guide).toContain("seadragons-dev");
+  it("sigue explicando cómo usar volleytip-clubs-dev", () => {
+    expect(guide).toContain("volleytip-clubs-dev");
   });
 });

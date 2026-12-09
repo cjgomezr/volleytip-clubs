@@ -47,8 +47,8 @@ describe("docs/entornos.md", () => {
   it("nombra los dos proyectos de Supabase y su región", () => {
     const doc = readEntornosDoc();
 
-    expect(doc).toContain("seadragons-dev");
-    expect(doc).toContain("seadragons-prod");
+    expect(doc).toContain("volleytip-clubs-dev");
+    expect(doc).toContain("volleytip-clubs-prod");
     expect(doc).toContain("us-east-1");
   });
 
@@ -242,13 +242,15 @@ function readCiSection(): string {
   return (body.split(/^#{2,3} /m)[0] ?? "").replace(/\s+/g, " ");
 }
 
-// Desde el #538 CI no toca seadragons-dev: `checks` y la visual levantan un
+// Desde el #538 CI no toca volleytip-clubs-dev: `checks` y la visual levantan un
 // Supabase local por corrida. Las máquinas siguen contra dev. Un documento que
 // dijera lo contrario mandaría a quien depura un rojo de CI a mirar la base
 // equivocada.
 describe("docs/entornos.md · dónde corre cada cosa (issue #538)", () => {
-  it("ya no dice que CI escribe en seadragons-dev", () => {
-    expect(readEntornosDoc()).not.toContain("CI escribe en seadragons-dev");
+  it("ya no dice que CI escribe en volleytip-clubs-dev", () => {
+    expect(readEntornosDoc()).not.toContain(
+      "CI escribe en volleytip-clubs-dev",
+    );
   });
 
   it("dice que CI usa un Supabase local por corrida", () => {
@@ -258,31 +260,42 @@ describe("docs/entornos.md · dónde corre cada cosa (issue #538)", () => {
     expect(section).toContain("por corrida");
   });
 
-  it("dice que las máquinas siguen usando seadragons-dev con la reserva de socios de prueba", () => {
+  it("dice que las máquinas siguen usando volleytip-clubs-dev con la reserva de socios de prueba", () => {
     const section = readCiSection();
 
-    expect(section).toContain("seadragons-dev");
+    expect(section).toContain("volleytip-clubs-dev");
     expect(section).toContain("tests/support/test-member-pool.ts");
   });
 
-  it("ninguna ficha de variable dice que en CI apunta a seadragons-dev", () => {
+  it("ninguna ficha de variable dice que en CI apunta a volleytip-clubs-dev", () => {
     const doc = readEntornosDoc().replace(/\s+/g, " ");
 
-    expect(doc).not.toMatch(/En CI, (a|la de) `seadragons-dev`/);
+    expect(doc).not.toMatch(/En CI, (a|la de) `volleytip-clubs-dev`/);
   });
 
-  it("no dice que las policies de tests/rls sólo hablan con seadragons-dev en un PR", () => {
+  it("no dice que las policies de tests/rls sólo hablan con volleytip-clubs-dev en un PR", () => {
     const doc = readEntornosDoc().replace(/\s+/g, " ");
 
     expect(doc).not.toContain(
-      "los de `tests/rls/` hablan con `seadragons-dev` y el runner no tiene credenciales",
+      "los de `tests/rls/` hablan con `volleytip-clubs-dev` y el runner no tiene credenciales",
     );
   });
 
-  it("la lista de credenciales no manda a CI a seadragons-dev", () => {
+  // #3: el repositorio es público desde que es VolleyTip. Decir que es
+  // privado y que no recibe forks deja sin explicar el caso que sí ocurre.
+  it("dice que el repositorio es público y que un fork corre checks sin secretos", () => {
+    const section = readCiSection();
+
+    expect(section).not.toMatch(/este repositorio es privado/i);
+    expect(section).not.toContain("no recibe PRs desde forks");
+    expect(section).toMatch(/este repositorio es público/i);
+    expect(section).toMatch(/un fork corre `checks` sin secretos/);
+  });
+
+  it("la lista de credenciales no manda a CI a volleytip-clubs-dev", () => {
     const doc = readEntornosDoc().replace(/\s+/g, " ");
 
-    expect(doc).not.toContain("En CI:** también sólo de `seadragons-dev`");
+    expect(doc).not.toContain("En CI:** también sólo de `volleytip-clubs-dev`");
     expect(doc).toMatch(/\*\*En CI:\*\*[^*]*Supabase local/);
   });
 });
@@ -308,7 +321,7 @@ describe("docs/entornos.md · disponibilidad y mantenimiento (issue #95)", () =>
 
   it("nombra la URL concreta que el monitoreo tiene que vigilar", () => {
     expect(readEntornosDoc()).toContain(
-      "https://victoria-seadragons.vercel.app/api/v1/health",
+      "https://volleytip-clubs.vercel.app/api/v1/health",
     );
   });
 

@@ -96,7 +96,7 @@ supabase_project_ref_of_url() {
   esac
 }
 
-# Falla, explicando por qué, cuando el origen de la copia no es seadragons-dev.
+# Falla, explicando por qué, cuando el origen de la copia no es volleytip-clubs-dev.
 # Producción se nombra aparte: es el error más caro y el primero que hay que
 # reconocer.
 check_dev_source_url() {
@@ -110,11 +110,11 @@ check_dev_source_url() {
     return 0
   fi
   if [ "$ref" = "$prod_ref" ]; then
-    echo "error: SUPABASE_DEV_DB_URL apunta a PRODUCCIÓN (seadragons-prod, $prod_ref). Sólo se copia desde seadragons-dev ($dev_ref)." >&2
+    echo "error: SUPABASE_DEV_DB_URL apunta a PRODUCCIÓN (volleytip-clubs-prod, $prod_ref). Sólo se copia desde volleytip-clubs-dev ($dev_ref)." >&2
   elif [ -n "$ref" ]; then
-    echo "error: SUPABASE_DEV_DB_URL apunta al proyecto $ref (host $host), no a seadragons-dev ($dev_ref)." >&2
+    echo "error: SUPABASE_DEV_DB_URL apunta al proyecto $ref (host $host), no a volleytip-clubs-dev ($dev_ref)." >&2
   else
-    echo "error: SUPABASE_DEV_DB_URL no apunta a ningún proyecto de Supabase (host $host). Sólo se copia desde seadragons-dev ($dev_ref)." >&2
+    echo "error: SUPABASE_DEV_DB_URL no apunta a ningún proyecto de Supabase (host $host). Sólo se copia desde volleytip-clubs-dev ($dev_ref)." >&2
   fi
   return 1
 }

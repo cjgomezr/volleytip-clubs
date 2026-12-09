@@ -16,7 +16,7 @@ import {
 } from "./test-member-pool";
 
 /**
- * La reserva de socios de prueba contra `seadragons-dev` (#415).
+ * La reserva de socios de prueba contra `volleytip-clubs-dev` (#415).
  *
  * Los arrendamientos y el registro de qué identidad tiene cada correo viven en
  * un bucket privado de Storage que sólo existe en desarrollo: lo crea la

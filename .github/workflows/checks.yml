@@ -6,15 +6,15 @@
 # Hasta el issue #149 corría sin ningún secreto, y el precio era que las
 # pruebas de integración y de RLS se saltaban enteras: el check salía verde sin
 # haberlas corrido. Desde el #536 (E20) corren contra un Supabase local que el
-# job levanta en el propio runner, sin tocar `seadragons-dev` ni esperar turno.
+# job levanta en el propio runner, sin tocar `volleytip-clubs-dev` ni esperar turno.
 # Que falten sus llaves sigue siendo un fallo y no un salto silencioso
 # (`decideSupabaseCredentials`, en tests/support/supabase-credentials.ts).
 #
-# Consecuencia asumida: un PR desde un fork no recibe los secretos de Stripe,
-# así que este check saldría rojo. Este repositorio es privado y no recibe PRs
-# desde forks (ver docs/entornos.md, "CI escribe en su propio Supabase local"). Si algún día los
-# recibe, la decisión hay que tomarla ahí y no aquí: saltarse la suite para que
-# un fork salga verde es exactamente el agujero que el #149 cerró.
+# Consecuencia asumida: el repositorio es público y un PR desde un fork no
+# recibe los secretos de Stripe, así que las pruebas que hablan con Stripe de
+# verdad se saltan con un ⚠ (ver docs/entornos.md, "CI escribe en su propio
+# Supabase local"). Saltarse la suite entera para que un fork salga verde es
+# exactamente el agujero que el #149 cerró.
 #
 # No puede impedir el merge: el repositorio es privado en plan gratuito y no
 # admite branch protection. Hace ruidoso el fallo, no lo bloquea.
@@ -178,7 +178,7 @@ jobs:
       # La base de los tests de integración y de RLS es de esta corrida: la
       # acción deja su URL y sus llaves en el entorno del job, y se muere con
       # el runner (#536, E20). Son las llaves de ejemplo del CLI, no secretos.
-      # Si no arranca, el job falla; nunca cae a `seadragons-dev`.
+      # Si no arranca, el job falla; nunca cae a `volleytip-clubs-dev`.
       #
       # Mismo salto que los tests de red: un PR de solo texto no los corre y
       # no necesita minutos de Docker para nada.

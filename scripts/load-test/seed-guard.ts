@@ -5,7 +5,7 @@ import {
 
 /**
  * La guardia del sembrado de NFR-008 (#524). El sembrado mete 500 socios y
- * 50.000 asistencias de mentira: en `seadragons-dev` o en producción sería un
+ * 50.000 asistencias de mentira: en `volleytip-clubs-dev` o en producción sería un
  * destrozo. Sólo corre contra un Supabase de la propia máquina.
  *
  * Mira sólo el host, no el puerto: la épica de CI puede levantar su Supabase
@@ -29,10 +29,10 @@ function parseUrl(url: string): URL | null {
 function refusalMessage(hostname: string): string {
   const reason = "El sembrado sólo corre contra un Supabase local";
   if (hostname === `${PRODUCTION_SUPABASE_PROJECT_REF}.supabase.co`) {
-    return `La URL de Supabase apunta a PRODUCCIÓN (seadragons-prod). ${reason}. No se escribe nada.`;
+    return `La URL de Supabase apunta a PRODUCCIÓN (volleytip-clubs-prod). ${reason}. No se escribe nada.`;
   }
   if (hostname === `${DEVELOPMENT_SUPABASE_PROJECT_REF}.supabase.co`) {
-    return `La URL de Supabase apunta a seadragons-dev. ${reason}: los datos de prueba de carga no van a ningún proyecto compartido. No se escribe nada.`;
+    return `La URL de Supabase apunta a volleytip-clubs-dev. ${reason}: los datos de prueba de carga no van a ningún proyecto compartido. No se escribe nada.`;
   }
   return `La URL de Supabase apunta a ${hostname}, que no es esta máquina. ${reason} (${LOCAL_HOSTNAMES.join(" o ")}). No se escribe nada.`;
 }

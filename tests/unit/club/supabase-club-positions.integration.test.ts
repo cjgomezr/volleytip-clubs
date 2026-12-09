@@ -8,12 +8,12 @@ import {
 } from "../../support/rls";
 
 /**
- * Las posiciones del club contra `seadragons-dev` (#299): lo que ningún doble
+ * Las posiciones del club contra `volleytip-clubs-dev` (#299): lo que ningún doble
  * dice, que la consulta trae los nombres anidados, en el orden del club y con
  * la marca de archivo.
  */
 
-describeRls("las posiciones del club contra seadragons-dev", () => {
+describeRls("las posiciones del club contra volleytip-clubs-dev", () => {
   it(
     "trae las del club en su orden, con sus nombres y la archivada marcada",
     async () => {

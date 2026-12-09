@@ -19,7 +19,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Completar el registro contra `seadragons-dev` con los adaptadores de verdad.
+ * Completar el registro contra `volleytip-clubs-dev` con los adaptadores de verdad.
  *
  * Es lo que comprueba dos cosas que ningún doble puede decir: que la fila pasa
  * de verdad a `active` en la base, y que el socio NO puede escribir esa fila
@@ -141,7 +141,7 @@ async function seedMembership(
   }
 }
 
-describeRls("completar registro contra seadragons-dev", () => {
+describeRls("completar registro contra volleytip-clubs-dev", () => {
   it(
     "al activar la cuenta crea su membresía pending y sin plan",
     async () => {

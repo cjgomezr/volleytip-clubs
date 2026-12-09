@@ -14,7 +14,7 @@ import {
 
 /**
  * Los movimientos del saldo de un Casual con su entrenamiento (#472) contra
- * `seadragons-dev`: el descuento de una asistencia lleva el título y el día
+ * `volleytip-clubs-dev`: el descuento de una asistencia lleva el título y el día
  * del entrenamiento, leídos con el cliente de la sesión. Si el socio ya no
  * puede ver el evento (era de un grupo del que salió), el movimiento sale
  * igual, sin entrenamiento.

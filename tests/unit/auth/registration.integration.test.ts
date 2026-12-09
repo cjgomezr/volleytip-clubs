@@ -24,7 +24,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El registro contra `seadragons-dev` con los adaptadores de verdad. Es lo que
+ * El registro contra `volleytip-clubs-dev` con los adaptadores de verdad. Es lo que
  * comprueba que la fila nace como el ticket dice y que canjear un enlace real
  * activa la cuenta; los dobles de los otros tests no pueden decir nada de eso.
  *
@@ -53,7 +53,7 @@ const alwaysAvailableEmailDelivery = {
 };
 
 /** Tampoco miran el límite del registro (#173), que tiene sus propios tests:
- * este doble deja pasar todo y no escribe nada en `seadragons-dev`. */
+ * este doble deja pasar todo y no escribe nada en `volleytip-clubs-dev`. */
 const unlimitedRegistrationRequests: RegistrationRequestLog = {
   async recordAndCountRecent() {
     return 1;
@@ -153,7 +153,7 @@ async function withCleanup(
   }
 }
 
-describeRls("registro contra seadragons-dev", () => {
+describeRls("registro contra volleytip-clubs-dev", () => {
   it(
     "crea el socio con el rol Player, el tipo elegido y la cuenta incompleta",
     async () => {
@@ -322,7 +322,7 @@ describeRls("registro contra seadragons-dev", () => {
  * una dirección desconocida no emite nada ni crea ninguna cuenta. Si una
  * versión de Supabase cambia eso, es aquí donde tiene que ponerse rojo.
  */
-describeRls("enlace de confirmación contra seadragons-dev", () => {
+describeRls("enlace de confirmación contra volleytip-clubs-dev", () => {
   it(
     "con una cuenta sin confirmar emite un enlace que la confirma y deja su contraseña intacta",
     async () => {

@@ -16,7 +16,7 @@ import {
 } from "../../support/rls";
 
 /**
- * La búsqueda global contra `seadragons-dev` (#425), con los adaptadores de
+ * La búsqueda global contra `volleytip-clubs-dev` (#425), con los adaptadores de
  * verdad y `0049_search.sql` aplicada. Lo que ningún doble dice: que las
  * funciones de búsqueda casan con PostgREST, que la audiencia de la agenda
  * y del feed se aplica sobre ellas, y que la base ignora acentos y

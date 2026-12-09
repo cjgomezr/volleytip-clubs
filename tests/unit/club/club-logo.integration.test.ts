@@ -20,7 +20,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El logo del club contra `seadragons-dev` con los adaptadores de verdad
+ * El logo del club contra `volleytip-clubs-dev` con los adaptadores de verdad
  * (#295). Lo que ningún doble puede decir: que el bucket de
  * `0024_club_logos.sql` guarda el fichero, que su dirección se sirve sin
  * iniciar sesión, y que quitarlo lo borra de verdad.
@@ -99,7 +99,7 @@ async function withThrowawayClub(
   );
 }
 
-describeRls("logo del club contra seadragons-dev", () => {
+describeRls("logo del club contra volleytip-clubs-dev", () => {
   it(
     "subir deja el fichero en el bucket y se sirve sin iniciar sesión",
     async () => {

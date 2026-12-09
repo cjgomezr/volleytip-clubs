@@ -15,7 +15,7 @@ import {
 
 /**
  * El adaptador con el que el Admin administra las posiciones (#300) contra
- * `seadragons-dev`. Lo que un doble no dice: que las funciones de
+ * `volleytip-clubs-dev`. Lo que un doble no dice: que las funciones de
  * `0027_manage_club_positions.sql` se llaman con los argumentos que esperan y
  * que su respuesta se lee bien. Cada caso siembra su propio club, que nace
  * con las tres posiciones de siempre.

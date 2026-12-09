@@ -42,7 +42,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Publicar, el feed y abrir una publicación contra `seadragons-dev` (#327).
+ * Publicar, el feed y abrir una publicación contra `volleytip-clubs-dev` (#327).
  * Lo que ningún doble puede afirmar: que la consulta de verdad del feed deja
  * fuera lo que va a un grupo ajeno, trae el autor y cuenta los adjuntos, y que
  * la retirada sólo la abre quien la publicó.
@@ -285,7 +285,7 @@ async function fetchCover(url: string | null | undefined): Promise<string> {
   return `${response.status} ${response.headers.get("content-type")}`;
 }
 
-describeRls("portadas de noticias contra seadragons-dev (#591)", () => {
+describeRls("portadas de noticias contra volleytip-clubs-dev (#591)", () => {
   it(
     "la audiencia recibe la miniatura y la grande firmadas, y quien no es audiencia no la recibe",
     async () => {
@@ -491,7 +491,7 @@ async function fetchInlineImage(
   return `${response.status} ${response.headers.get("content-type")}`;
 }
 
-describeRls("imágenes del cuerpo contra seadragons-dev (#603)", () => {
+describeRls("imágenes del cuerpo contra volleytip-clubs-dev (#603)", () => {
   it(
     "antes de publicar sólo la ve quien la subió; publicada, su audiencia y nadie más",
     async () => {
@@ -614,7 +614,7 @@ describeRls("imágenes del cuerpo contra seadragons-dev (#603)", () => {
   );
 });
 
-describeRls("noticias contra seadragons-dev", () => {
+describeRls("noticias contra volleytip-clubs-dev", () => {
   it(
     "una publicación dirigida a un grupo la ve un miembro de ese grupo y no la ve otro",
     async () => {
@@ -1089,7 +1089,7 @@ async function readPinnedIds(
 const PIN_UNTIL = "2999-01-01T00:00:00.000Z";
 const PIN_UNTIL_AS_STORED = /^2999-01-01T00:00:00/;
 
-describeRls("fijar noticias contra seadragons-dev (#592)", () => {
+describeRls("fijar noticias contra volleytip-clubs-dev (#592)", () => {
   it(
     "fijar otra desfija la anterior, y la bitácora guarda las dos acciones con su fecha de fin",
     async () => {
@@ -1325,7 +1325,7 @@ describeRls("fijar noticias contra seadragons-dev (#592)", () => {
   );
 });
 
-describeRls("borrar una retirada contra seadragons-dev (#958)", () => {
+describeRls("borrar una retirada contra volleytip-clubs-dev (#958)", () => {
   it(
     "tras borrar no quedan ni la fila, ni la portada, ni las imágenes, ni sus ficheros",
     async () => {

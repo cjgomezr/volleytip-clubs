@@ -76,8 +76,8 @@ describe("documentación del primer Admin", () => {
     const section = readFirstAdminSection();
 
     expect(section).toContain("SQL Editor");
-    expect(section).toContain("seadragons-dev");
-    expect(section).toContain("seadragons-prod");
+    expect(section).toContain("volleytip-clubs-dev");
+    expect(section).toContain("volleytip-clubs-prod");
   });
 
   it("avisa que es un acto manual y único", () => {

@@ -17,7 +17,7 @@ const WORKFLOW_PATH = path.join(
  * la visual solo toma de ahí la cuenta de Stripe en modo de prueba (#454),
  * con la que Pagos ofrece Checkout; Supabase lo levanta cada tanda. */
 const STRIPE_TEST_SOURCE = "stripe-test";
-const DEVELOPMENT_DATABASE_SOURCE = "seadragons-dev";
+const DEVELOPMENT_DATABASE_SOURCE = "volleytip-clubs-dev";
 const LOCAL_SUPABASE_SOURCE = "supabase-local";
 
 const LOCAL_SUPABASE_ACTION = "./.github/actions/supabase-local";
@@ -195,9 +195,9 @@ describe("visual-baselines.yml", () => {
     },
   );
 
-  // La visual era la última que usaba `seadragons-dev` (#537, E20): cada
+  // La visual era la última que usaba `volleytip-clubs-dev` (#537, E20): cada
   // tanda compila y fotografía contra su propio Supabase.
-  it("no pasa a ningún paso las credenciales de seadragons-dev", () => {
+  it("no pasa a ningún paso las credenciales de volleytip-clubs-dev", () => {
     // CI ya no lleva ninguna (#538): las de dev son las que el manifiesto
     // pone en la máquina de quien desarrolla.
     const devVariables = variablesFromSource(
@@ -543,7 +543,7 @@ describe("main no repite la visual que el PR ya pasó (#441)", () => {
   // estado Actions saltaría también `compare`: todos los PRs sin visual. Tiene
   // que ser `!cancelled()` y no `always()`: al cancelar una corrida, GitHub no
   // corta un job cuyo `if` sigue dando true, y con `always()` un push nuevo al
-  // PR dejaría las cuatro partes viejas contra `seadragons-dev` (#416).
+  // PR dejaría las cuatro partes viejas contra `volleytip-clubs-dev` (#416).
   it("compare sigue corriendo en pull_request, donde la pregunta no se hace", () => {
     const condition = parseWorkflow().jobs.compare?.if ?? "";
 
@@ -597,7 +597,7 @@ function needsOf(jobName: string): string[] {
 }
 
 // Cada tanda es un runner distinto, así que cada una levanta el suyo (#537,
-// E20). Ya no comparten `seadragons-dev`, ni con otras corridas ni entre sí.
+// E20). Ya no comparten `volleytip-clubs-dev`, ni con otras corridas ni entre sí.
 describe("un Supabase local por tanda (#537)", () => {
   it.each(SHARDED_JOBS)(
     "el job %s sigue repartido en cuatro tandas",

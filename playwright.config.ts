@@ -14,7 +14,7 @@ export default defineConfig({
   // desde #135 la cáscara de la aplicación está detrás de la frontera de
   // sesión, así que hace falta un socio de prueba con el que entrar.
   globalSetup: "./tests/support/playwright-global-setup.ts",
-  // Borra ese socio de `seadragons-dev` al terminar.
+  // Borra ese socio de `volleytip-clubs-dev` al terminar.
   globalTeardown: "./tests/support/playwright-global-teardown.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

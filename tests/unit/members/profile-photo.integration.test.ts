@@ -27,7 +27,7 @@ import {
 } from "../../support/rls";
 
 /**
- * La foto de perfil contra `seadragons-dev` con los adaptadores de verdad
+ * La foto de perfil contra `volleytip-clubs-dev` con los adaptadores de verdad
  * (#245). Lo que ningún doble puede decir: que el bucket y las policies de
  * `0018_member_photos.sql` dejan al dueño subir y borrar en su carpeta, que
  * la dirección firmada sirve la foto, que el reemplazo no deja huérfanos, y
@@ -156,7 +156,7 @@ async function withPhotoOwner<T>(
   });
 }
 
-describeRls("foto de perfil contra seadragons-dev", () => {
+describeRls("foto de perfil contra volleytip-clubs-dev", () => {
   it(
     "sube, sirve por dirección firmada, reemplaza sin huérfanos y borra",
     async () => {

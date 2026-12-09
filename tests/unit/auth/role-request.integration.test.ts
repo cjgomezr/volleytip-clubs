@@ -20,7 +20,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Las solicitudes de rol contra `seadragons-dev` con los adaptadores de
+ * Las solicitudes de rol contra `volleytip-clubs-dev` con los adaptadores de
  * verdad. Lo que ningún doble puede decir: que el choque con el índice único
  * de `0012_role_requests.sql` llega como conflicto y no como un 500, y que la
  * base se queda con una sola pendiente aunque dos envíos lleguen a la vez.
@@ -131,7 +131,7 @@ async function countPending(
   return count;
 }
 
-describeRls("solicitudes de rol contra seadragons-dev", () => {
+describeRls("solicitudes de rol contra volleytip-clubs-dev", () => {
   it(
     "guarda la solicitud pendiente y Mi cuenta la lee como la última",
     async () => {

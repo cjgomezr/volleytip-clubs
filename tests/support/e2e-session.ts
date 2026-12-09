@@ -160,7 +160,7 @@ export function incompleteStorageStatePath(name: IncompleteMemberName): string {
  * socia que se busca en el directorio después de subir su foto (#245).
  *
  * Su nombre lleva el sufijo de la corrida (#254). Dos suites a la vez contra
- * `seadragons-dev` sembraban el mismo nombre, y `getByRole` encontraba dos
+ * `volleytip-clubs-dev` sembraban el mismo nombre, y `getByRole` encontraba dos
  * filas. El sufijo sólo va en estos: los socios fotografiados conservan un
  * nombre fijo, porque su pantalla lo dibuja y un sufijo cambiaría la captura
  * en cada corrida. A ellos nadie los busca entre el club, así que un

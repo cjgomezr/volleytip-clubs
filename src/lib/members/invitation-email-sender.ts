@@ -29,7 +29,7 @@ import {
  *
  * El enlace es el de elegir contraseña nueva: la identidad nace sin ninguna, y
  * canjear ese enlace confirma además el correo (comprobado contra
- * seadragons-dev el 22 de septiembre de 2026).
+ * volleytip-clubs-dev el 22 de septiembre de 2026).
  */
 
 type InvitationEmail = {

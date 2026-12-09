@@ -32,7 +32,7 @@ documentado en `supabase/migrations/0001_clubs.sql`.
 **Toda tabla declara sus privilegios, y empieza quitando.** Este proyecto de
 Supabase concede TODOS los privilegios a `anon`, `authenticated` y
 `service_role` sobre cada tabla nueva del esquema `public`: está en su
-`pg_default_acl`, verificado contra `seadragons-dev` el 11 de septiembre de 2026. Un `grant` suelto, por tanto, no reduce nada; sólo documenta una
+`pg_default_acl`, verificado contra `volleytip-clubs-dev` el 11 de septiembre de 2026. Un `grant` suelto, por tanto, no reduce nada; sólo documenta una
 intención que la base no cumple. El patrón correcto es revocar primero:
 
 ```sql

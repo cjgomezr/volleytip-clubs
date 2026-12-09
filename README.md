@@ -145,10 +145,10 @@ cerrado). No arrastres a Todo tarjetas ya terminadas que no quieras rehacer.
 
 Este repo usa el tablero [volleytip-clubs](https://github.com/users/cjgomezr/projects/9).
 El historial anterior (las épicas y los tickets hechos cuando el código era el
-gestor de Victoria Seadragons) vive en el tablero
-[sea-dragons-web](https://github.com/users/cjgomezr/projects/5): los números
-`#NNN` que aparecen en el código y en los docs se refieren a ese repo, no a
-este.
+gestor de Victoria Seadragons) vive en
+[el tablero del repositorio anterior](https://github.com/users/cjgomezr/projects/5):
+los números `#NNN` que aparecen en el código y en los docs se refieren a ese
+repositorio, no a este.
 
 Setup una vez por repo:
 

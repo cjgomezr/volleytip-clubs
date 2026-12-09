@@ -1,6 +1,6 @@
 # Un Supabase local dentro del runner, con las migraciones del repo aplicadas
 # (#535, E20). Es la pieza que `checks` y la visual usarán en lugar de la base
-# compartida `seadragons-dev`: cada job tiene la suya, se muere con él y nunca
+# compartida `volleytip-clubs-dev`: cada job tiene la suya, se muere con él y nunca
 # guarda un dato real.
 #
 # El trabajo lo hace `scripts/start-local-supabase.sh`, que tiene sus tests:

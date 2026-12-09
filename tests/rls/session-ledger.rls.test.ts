@@ -12,7 +12,7 @@ import {
 } from "../support/rls";
 
 /**
- * El libro de sesiones contra `seadragons-dev` (#468, RF-1 del PRD de E13):
+ * El libro de sesiones contra `volleytip-clubs-dev` (#468, RF-1 del PRD de E13):
  * cada socio lee sólo sus movimientos y nadie escribe salvo el servidor. Lo
  * que la base afirma sola (crédito idempotente, descuento, estado derivado)
  * está en `tests/unit/supabase/session-ledger-migration.test.ts`.

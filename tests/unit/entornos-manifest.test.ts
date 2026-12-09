@@ -17,8 +17,8 @@ import {
   readEnvExampleNames,
 } from "../support/env-vars";
 
-const PRODUCTION_SOURCE = "seadragons-prod";
-const DEVELOPMENT_SOURCE = "seadragons-dev";
+const PRODUCTION_SOURCE = "volleytip-clubs-prod";
+const DEVELOPMENT_SOURCE = "volleytip-clubs-dev";
 const LOCAL_SUPABASE_SOURCE = "supabase-local";
 const RESEND_SOURCE = "resend";
 
@@ -345,7 +345,7 @@ describe("decisiones que el manifiesto no puede cambiar en silencio", () => {
   // Resend entró en la lista con el issue #137, a propósito: marcar su origen
   // como de producción es lo que deja a la regla 1 impedir sola que la clave
   // llegue a un preview, que no debe mandar correos de verdad.
-  it("sólo seadragons-prod y Resend cuentan como origen de producción", () => {
+  it("sólo volleytip-clubs-prod y Resend cuentan como origen de producción", () => {
     const { sources } = readEnvironmentManifest();
 
     expect(
@@ -353,6 +353,28 @@ describe("decisiones que el manifiesto no puede cambiar en silencio", () => {
         .filter(([, rules]) => rules.production)
         .map(([name]) => name),
     ).toEqual([PRODUCTION_SOURCE, RESEND_SOURCE]);
+  });
+
+  // #3: el repositorio se copió de otro proyecto. Un `where` con el nombre
+  // viejo manda a quien busca un secreto al proyecto equivocado.
+  it("nombra los proyectos de Supabase, Vercel y GitHub de VolleyTip", () => {
+    const { sources, environments } = readEnvironmentManifest();
+
+    expect(Object.keys(sources)).toEqual(
+      expect.arrayContaining(["volleytip-clubs-dev", "volleytip-clubs-prod"]),
+    );
+    expect(environments.preview.where).toContain(
+      "Vercel, proyecto volleytip-clubs,",
+    );
+    expect(environments.production.where).toContain(
+      "Vercel, proyecto volleytip-clubs,",
+    );
+    expect(environments.ci.where).toContain(
+      "GitHub, repositorio volleytip-clubs,",
+    );
+    expect(environments["ci-produccion"].where).toContain(
+      "GitHub, repositorio volleytip-clubs,",
+    );
   });
 
   it("la clave de Resend es secreta, sólo vive en producción y sale de Resend", () => {
@@ -430,7 +452,7 @@ describe("decisiones que el manifiesto no puede cambiar en silencio", () => {
   // El criterio del issue #149 sigue en pie: sin estas tres en el runner, las
   // pruebas que viven detrás de la sesión se saltan y su check sale verde sin
   // decidir nada. Desde el #538 salen del Supabase local que levanta cada
-  // corrida, no de seadragons-dev.
+  // corrida, no de volleytip-clubs-dev.
   it("CI recibe las tres credenciales de Supabase de su base local, y ninguna de desarrollo", () => {
     const manifest = readEnvironmentManifest();
 
@@ -443,7 +465,7 @@ describe("decisiones que el manifiesto no puede cambiar en silencio", () => {
     expect(variablesFromSource(manifest, "ci", PRODUCTION_SOURCE)).toEqual([]);
   });
 
-  it("las máquinas de quien desarrolla siguen usando seadragons-dev", () => {
+  it("las máquinas de quien desarrolla siguen usando volleytip-clubs-dev", () => {
     const manifest = readEnvironmentManifest();
 
     expect(variablesFromSource(manifest, "local", DEVELOPMENT_SOURCE)).toEqual(
@@ -465,7 +487,7 @@ describe("decisiones que el manifiesto no puede cambiar en silencio", () => {
     expect(localSupabase).toEqual({ production: false, perRun: true });
   });
 
-  it("seadragons-dev no es un origen por corrida", () => {
+  it("volleytip-clubs-dev no es un origen por corrida", () => {
     expect(readEnvironmentManifest().sources[DEVELOPMENT_SOURCE]?.perRun).toBe(
       false,
     );
@@ -494,7 +516,9 @@ describe("decisiones que el manifiesto no puede cambiar en silencio", () => {
 
     expect(ci?.whyWriteCredentials).toContain("Supabase local");
     expect(ci?.whyWriteCredentials).toContain("environment-guard");
-    expect(ci?.whyWriteCredentials).not.toMatch(/escribe en seadragons-dev/);
+    expect(ci?.whyWriteCredentials).not.toMatch(
+      /escribe en volleytip-clubs-dev/,
+    );
   });
 
   // La credencial con la que el workflow del issue #94 aplica migraciones en

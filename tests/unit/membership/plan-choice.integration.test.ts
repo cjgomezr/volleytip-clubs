@@ -11,7 +11,7 @@ import {
 } from "../../support/rls";
 
 /**
- * La escritura del plan elegido en Pagos (#479) contra `seadragons-dev`: la
+ * La escritura del plan elegido en Pagos (#479) contra `volleytip-clubs-dev`: la
  * condición va en el `update`, así que una membresía que ya tiene suscripción
  * o está al día no cambia de plan aunque el dominio la hubiera leído antes.
  */
