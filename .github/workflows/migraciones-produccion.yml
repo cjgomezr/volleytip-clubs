@@ -40,6 +40,10 @@ on:
       - "scripts/apply-migrations.sh"
       - "scripts/check-schema-snapshot.sh"
       - "scripts/lib/schema-drift.sh"
+  # A mano, para saber si producción está al día sin esperar a un merge que
+  # traiga una migración (#5). Reaplicar es idempotente, así que lanzarlo
+  # cuando ya está al día no cambia nada.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -61,6 +65,16 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      # `workflow_dispatch` deja elegir la rama, y el checkout de arriba trae
+      # las migraciones de esa rama. Sólo lo mergeado llega a producción.
+      - name: Comprueba que corre sobre main
+        env:
+          RUN_REF: ${{ github.ref }}
+        run: |
+          if [ "$RUN_REF" != "refs/heads/main" ]; then
+            echo "::error::este workflow sólo aplica lo que está en main y se lanzó sobre $RUN_REF. Lánzalo eligiendo la rama main."
+            exit 1
+          fi
       # Sin esto, la falta del secreto se lee como "falta DATABASE_URL", que no
       # dice dónde se arregla. Comprueba que existe sin imprimirlo.
       - name: Comprueba que el secreto con la conexión a producción está puesto
@@ -71,6 +85,13 @@ jobs:
             echo "::error::falta el secreto SUPABASE_PRODUCTION_DB_URL en Settings > Environments > Production. Es la cadena de conexión de volleytip-clubs-prod (dashboard de Supabase > Connect > Session pooler)."
             exit 1
           fi
+      # Un secreto con la cadena de dev, o de cualquier otro proyecto,
+      # aplicaría las migraciones donde no toca y saldría en verde. Se
+      # comprueba el ref de la cadena antes de escribir nada.
+      - name: Comprueba que el secreto apunta a volleytip-clubs-prod
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
+        run: bash scripts/check-production-db-target.sh
       - name: Aplica todas las migraciones del repositorio en orden de nombre
         env:
           DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}

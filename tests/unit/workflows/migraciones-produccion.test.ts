@@ -6,11 +6,16 @@ import {
   environmentsFor,
   readEnvironmentManifest,
 } from "../../../scripts/lib/entornos-manifest";
+import { PRODUCTION_SUPABASE_PROJECT_REF } from "../../../src/lib/supabase/environment-guard";
 
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 const WORKFLOW_PATH = path.join(
   REPO_ROOT,
   ".github/workflows/migraciones-produccion.yml",
+);
+const TARGET_CHECK_SCRIPT_PATH = path.join(
+  REPO_ROOT,
+  "scripts/check-production-db-target.sh",
 );
 
 /** El secreto con la conexión a `volleytip-clubs-prod`. El workflow lo referencia
@@ -87,15 +92,53 @@ describe("workflow de migraciones en main", () => {
     expect(theJob().steps.length).toBeGreaterThan(0);
   });
 
-  it("se dispara sólo en push a main", () => {
+  it("se dispara en push a main y a mano, nunca desde un PR ni por cron", () => {
     const { on } = parseWorkflow();
 
     expect(on.push?.branches).toEqual(["main"]);
-    // Ni PRs, ni cron, ni botón: cualquier otro disparador sería una vía para
-    // escribir en la base con datos reales desde una rama sin mergear.
+    // Ni PRs ni cron: serían una vía para escribir en la base con datos
+    // reales desde una rama sin mergear, o sin que nadie lo pidiera.
     expect(on.pull_request).toBeUndefined();
     expect(on.schedule).toBeUndefined();
-    expect(on.workflow_dispatch).toBeUndefined();
+  });
+
+  it("se puede lanzar a mano para saber si producción está al día (#5)", () => {
+    // Sin el botón, la única forma de comprobar producción es esperar a un
+    // merge que traiga una migración.
+    expect(parseWorkflow().on).toHaveProperty("workflow_dispatch");
+  });
+
+  it("lanzado a mano desde otra rama, falla antes de aplicar nada", () => {
+    // `workflow_dispatch` deja elegir la rama. Sin esto, un botón pulsado
+    // sobre una rama sin mergear llevaría sus migraciones a producción.
+    const branchGuardIndex = stepIndexMatching(/refs\/heads\/main/);
+    const branchGuard = theJob().steps[branchGuardIndex];
+
+    expect(branchGuardIndex).toBeLessThan(
+      stepIndexMatching(/apply-migrations\.sh/),
+    );
+    expect(branchGuard?.run).toMatch(/exit 1/);
+    expect(branchGuard?.env?.DATABASE_URL).toBeUndefined();
+  });
+
+  it("comprueba a qué proyecto apunta el secreto antes de aplicar nada", () => {
+    const targetCheckIndex = stepIndexMatching(
+      /check-production-db-target\.sh/,
+    );
+
+    expect(targetCheckIndex).toBeLessThan(
+      stepIndexMatching(/apply-migrations\.sh/),
+    );
+    expect(theJob().steps[targetCheckIndex]?.env?.DATABASE_URL).toBe(
+      `\${{ secrets.${CREDENTIAL_SECRET} }}`,
+    );
+  });
+
+  it("el ref de producción del script es el mismo que conoce el guardia de entornos", () => {
+    const scriptSource = readFileSync(TARGET_CHECK_SCRIPT_PATH, "utf8");
+    const declared = /^PRODUCTION_PROJECT_REF="([^"]+)"$/m.exec(scriptSource);
+
+    expect(declared?.[1]).toBe(PRODUCTION_SUPABASE_PROJECT_REF);
   });
 
   it("sólo un merge con migraciones, o con el aplicador o el comprobador que las verifican, toca producción", () => {
@@ -208,6 +251,21 @@ describe("workflow de migraciones en main", () => {
     );
 
     expect(guardIndex).toBeLessThan(stepIndexMatching(/apply-migrations\.sh/));
+  });
+
+  it("el primer paso que toca el secreto dice dónde se pone y para qué proyecto es", () => {
+    const [firstStepWithSecret] = stepsWithDatabaseUrl();
+    const run = firstStepWithSecret?.run ?? "";
+
+    for (const expected of [
+      CREDENTIAL_SECRET,
+      "Settings",
+      "Environments",
+      PROTECTED_ENVIRONMENT,
+      "volleytip-clubs-prod",
+    ]) {
+      expect(run).toContain(expected);
+    }
   });
 
   it("usa la credencial que el manifiesto de entornos declara para esto", () => {
