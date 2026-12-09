@@ -84,7 +84,7 @@ describe("restore-local-backup.sh", () => {
     const restoreCall = (await db.calls()).find((call) =>
       call.includes("--single-transaction"),
     );
-    expect(restoreCall).toContain("supabase_db_sea-dragons-web");
+    expect(restoreCall).toContain("supabase_db_volleytip-clubs");
     expect(restoreCall).toContain("[target 127.0.0.1:5432]");
     const input = await db.restoreInput();
     expect(input).toMatch(/truncate/i);
@@ -110,7 +110,7 @@ describe("restore-local-backup.sh", () => {
   it("si psql ni siquiera llega a correr, muestra la causa y no inventa una tabla", async () => {
     const db = await setup({ withBackup: true });
     const dockerError =
-      "Error response from daemon: container supabase_db_sea-dragons-web is not running";
+      "Error response from daemon: container supabase_db_volleytip-clubs is not running";
     await db.setFixture("restore.exit", "1");
     await db.setFixture("restore.stderr", `${dockerError}\n`);
 

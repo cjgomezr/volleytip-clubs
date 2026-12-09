@@ -30,7 +30,7 @@ import {
 } from "../../support/rls";
 
 /**
- * La evaluación de un miembro contra `seadragons-dev` (#319, #320), con los
+ * La evaluación de un miembro contra `volleytip-clubs-dev` (#319, #320), con los
  * adaptadores de verdad y `0032_member_evaluation_writes.sql` y
  * `0033_manage_evaluation_categories.sql` aplicadas. Lo
  * que ningún doble dice: que la lectura anidada trae las categorías del club

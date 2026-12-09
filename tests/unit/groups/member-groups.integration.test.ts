@@ -15,7 +15,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Mis grupos contra `seadragons-dev`, leídos con la sesión del socio y no con
+ * Mis grupos contra `volleytip-clubs-dev`, leídos con la sesión del socio y no con
  * la llave de servicio (#229). Lo que ningún doble puede afirmar: que el
  * adaptador de verdad, apoyado sólo en la RLS de `0015_groups.sql`, devuelve
  * los grupos del socio y ninguno de los que no son suyos.
@@ -136,7 +136,7 @@ async function withTwoMembersInGroups<T>(
   );
 }
 
-describeRls("mis grupos contra seadragons-dev", () => {
+describeRls("mis grupos contra volleytip-clubs-dev", () => {
   it(
     "la sesión del socio lee sólo sus grupos, una vez cada uno y en orden",
     async () => {

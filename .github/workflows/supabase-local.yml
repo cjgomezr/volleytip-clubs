@@ -40,7 +40,7 @@ jobs:
     env:
       # El contenedor de la base lo nombra la CLI con el `project_id` de
       # `supabase/config.toml`.
-      DB_CONTAINER: supabase_db_sea-dragons-web
+      DB_CONTAINER: supabase_db_volleytip-clubs
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

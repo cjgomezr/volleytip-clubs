@@ -790,7 +790,7 @@ test("el formulario no manda nada al servidor con los campos vacíos", async ({
    Todo lo que hay de aquí abajo vive detrás de la frontera de sesión (#135):
    sin sesión, el servidor redirige a la pantalla de entrada y no hay cáscara
    que mirar. Cada test entra antes, con el socio que el arranque global creó
-   en `seadragons-dev`.
+   en `volleytip-clubs-dev`.
 
    Sin credenciales de Supabase (un runner de CI sin secretos) no hay forma de
    abrir una sesión de verdad, y estos tests se saltan diciendo qué falta. No
@@ -2617,7 +2617,7 @@ const WIDE_REGISTRATION_NAME = "W".repeat(16);
 /**
  * Pone el nombre del registro más ancho donde la página servida dice "AUF"
  * (#967). El nombre lo lee el servidor de la fila del club en
- * `seadragons-dev`, y cambiarlo allí movería las capturas de todas las demás
+ * `volleytip-clubs-dev`, y cambiarlo allí movería las capturas de todas las demás
  * pruebas, como la marca de #294 y #295; así que se cambia en la página, ya
  * hidratada y preparada. Un número como "AUF-1" no es el nombre: se deja.
  * Sólo cambia el texto visible: los `aria-label` siguen diciendo "AUF", que
@@ -17452,7 +17452,7 @@ test.describe("a 768 px el feed sigue siendo el de escritorio (#600)", () => {
    Los grupos, las subidas y publicar se sirven con `page.route`: así las
    capturas no dependen de los grupos que haya en la base, y ninguna subida
    de prueba acaba en el almacenamiento. Lo que los endpoints hacen de verdad
-   se prueba aparte, contra seadragons-dev (#330).
+   se prueba aparte, contra volleytip-clubs-dev (#330).
    --------------------------------------------------------------------------- */
 
 const NEWS_PUBLISH_SCREEN_PATH = "/noticias/publicar";
@@ -19611,7 +19611,7 @@ test.describe("categorías de evaluación en el navegador", () => {
 
    Como el resto de Noticias, las capturas leen datos fijos servidos por
    `page.route`. Lo que los endpoints hacen de verdad se prueba contra
-   seadragons-dev (#331).
+   volleytip-clubs-dev (#331).
    --------------------------------------------------------------------------- */
 
 const NEWS_MANAGE_ENDPOINT = `${NEWS_PUBLISH_ENDPOINT}/${NEWS_OWN_POST_ID}`;
@@ -21580,7 +21580,7 @@ test.describe("la puerta de quien no está al día (#453)", () => {
 // membresía sembrada al pintarse, y el servidor necesita las llaves de prueba
 // de Stripe; sin ellas la pantalla dice que los pagos no están configurados.
 // Los demás estados fingen `GET /api/v1/membership`, porque el socio de
-// prueba sólo tiene una membresía en `seadragons-dev`.
+// prueba sólo tiene una membresía en `volleytip-clubs-dev`.
 const PAYMENTS_SCREEN_PATH = "/pagos";
 const MEMBERSHIP_ENDPOINT = "/api/v1/membership";
 const ADD_CARD_BUTTON_NAME = /^(Add card|Añadir tarjeta)$/;
@@ -27783,7 +27783,7 @@ test.describe("el RSVP del inicio con los datos de verdad", () => {
     const { nextUp } = body.data;
     test.skip(
       nextUp.kind !== "event",
-      "seadragons-dev no tiene ningún evento a la vista del socio de prueba",
+      "volleytip-clubs-dev no tiene ningún evento a la vista del socio de prueba",
     );
     if (nextUp.kind !== "event") {
       return;
@@ -28938,7 +28938,7 @@ const PLANNER_ARCHIVED_CYCLE_NAME = "Winter 2026";
 const PLANNER_WHOLE_CLUB = "Whole club";
 
 /** Los grupos del club que ofrece el campo For (#980): servidos, para que
- * la captura no cambie con los de seadragons-dev. */
+ * la captura no cambie con los de volleytip-clubs-dev. */
 const PLANNER_GROUPS = [
   { id: "cccccccc-0000-4000-8000-000000000001", name: "Juniors" },
   { id: "cccccccc-0000-4000-8000-000000000002", name: "Masters" },
@@ -29062,7 +29062,7 @@ async function stubPlannerCycles(page: Page): Promise<void> {
     (route) => route.fulfill(jsonBody({ cycles: PLANNER_CYCLES })),
   );
   // La pestaña Marks dice cuántas hay (#911): sin servirlas, la cuenta
-  // sería la de seadragons-dev y la captura cambiaría con sus datos.
+  // sería la de volleytip-clubs-dev y la captura cambiaría con sus datos.
   await page.route(
     (url) => url.pathname === PLANNER_MARKS_ENDPOINT,
     (route) => route.fulfill(jsonBody({ marks: PLANNER_MARKS })),

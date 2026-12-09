@@ -210,7 +210,7 @@ function hasNoPendingConfirmation(error: {
  * manda Resend (#137).
  *
  * Pide el enlace de alta sin contraseña, y eso es seguro por cómo responde
- * Supabase Auth, comprobado contra seadragons-dev el 14 de septiembre de 2026
+ * Supabase Auth, comprobado contra volleytip-clubs-dev el 14 de septiembre de 2026
  * y fijado en `registration.integration.test.ts`. Con una cuenta sin
  * confirmar emite el enlace y no toca la contraseña. Con una cuenta ya
  * confirmada responde `email_exists`. Con una dirección sin cuenta responde

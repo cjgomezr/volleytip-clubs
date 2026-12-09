@@ -39,8 +39,8 @@ line and lets you stop.
    (`*.integration.test.ts` and `tests/rls/**`) and says so in one line. CI
    (`checks.yml`) runs and requires them with `RUN_INTEGRATION_TESTS=1`,
    against a local Supabase that each run starts for itself (#536): CI never
-   touches `seadragons-dev`. On a machine you run them by hand against
-   `seadragons-dev`: `RUN_INTEGRATION_TESTS=1 npm test`. There they take their
+   touches `volleytip-clubs-dev`. On a machine you run them by hand against
+   `volleytip-clubs-dev`: `RUN_INTEGRATION_TESTS=1 npm test`. There they take their
    identities from the test member pool (`tests/support/test-member-pool.ts`),
    never create their own: every new Auth identity counts as a monthly user
    in Supabase even after it is deleted (#415).
@@ -287,7 +287,7 @@ is no board) alongside the label and the comment.
   `RUN_INTEGRATION_TESTS=1`; `visual-baselines.yml` runs Playwright), not in
   the local Stop gate. Both workflows start their own local Supabase per run,
   so they need no Supabase repo secret and never wait for another PR (#538).
-  On a machine, run them by hand against `seadragons-dev` with
+  On a machine, run them by hand against `volleytip-clubs-dev` with
   `RUN_INTEGRATION_TESTS=1 npm test` and `npx playwright test` when your
   ticket touches what they cover. If your runner has no `.env.local` (a cloud
   worker), you cannot run them by hand: say "⚠ integration tests not run by

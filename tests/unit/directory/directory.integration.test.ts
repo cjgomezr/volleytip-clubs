@@ -19,7 +19,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El adaptador del directorio contra `seadragons-dev` (#238). Va con la llave
+ * El adaptador del directorio contra `volleytip-clubs-dev` (#238). Va con la llave
  * de servicio, que se salta RLS, así que lo único que separa un club de otro
  * es el filtro del adaptador (NFR-009). Los dobles de los tests de ruta no lo
  * ven; esto sí, y también ve que las columnas de #237 llegan con la grafía que
@@ -257,7 +257,7 @@ function countingAttendanceCalls(gateways: DirectoryGateways): {
   };
 }
 
-describeRls("el directorio contra seadragons-dev", () => {
+describeRls("el directorio contra volleytip-clubs-dev", () => {
   it(
     "sirve sólo el club de quien pregunta, filtrado, ordenado y con el AUF sólo para el Admin",
     async () => {

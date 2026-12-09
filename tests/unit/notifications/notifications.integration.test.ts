@@ -27,7 +27,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Los avisos contra `seadragons-dev` (#265): se crean por la puerta única con
+ * Los avisos contra `volleytip-clubs-dev` (#265): se crean por la puerta única con
  * la llave de servicio, se leen con la sesión del socio y se marcan con la
  * llave de servicio filtrando por él. Lo que ningún doble puede afirmar: que
  * otro socio no los ve ni los marca, y que el conteo cuadra con la base.
@@ -211,7 +211,7 @@ async function readReadAt(
   return data.read_at as string | null;
 }
 
-describeRls("avisos contra seadragons-dev", () => {
+describeRls("avisos contra volleytip-clubs-dev", () => {
   it(
     "crea avisos, los cuenta, los marca y otro socio no los ve",
     async () => {

@@ -9,7 +9,7 @@ import { readSupabaseServiceRoleConfig } from "@/lib/supabase/config";
 import { NETWORK_TEST_TIMEOUT_MS } from "../../support/network-test-timeout";
 
 /**
- * La lectura de la marca contra `seadragons-dev` (#292). La base de desarrollo
+ * La lectura de la marca contra `volleytip-clubs-dev` (#292). La base de desarrollo
  * tiene más clubes que el sembrado (los crean otros tests), así que esto prueba
  * también que se lee el de la instalación y no otro.
  */

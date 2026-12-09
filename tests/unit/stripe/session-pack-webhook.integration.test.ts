@@ -19,7 +19,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El pack de sesiones por el webhook de Stripe contra `seadragons-dev` (#471),
+ * El pack de sesiones por el webhook de Stripe contra `volleytip-clubs-dev` (#471),
  * con la ruta, el adaptador y `0057_apply_session_pack_payment.sql` de
  * verdad. La firma la pone el propio test con un secreto de prueba: lo que se
  * prueba es que un pack pagado entra en el historial, suma sus sesiones y

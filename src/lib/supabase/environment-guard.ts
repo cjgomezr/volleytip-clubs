@@ -1,17 +1,19 @@
 import { SUPABASE_URL_ENV } from "./config";
 
-/** Ref del proyecto de desarrollo (`seadragons-dev`). Ver
+/** Ref del proyecto de desarrollo (`volleytip-clubs-dev`). Ver
  * `docs/entornos.md`: es el único proyecto de Supabase alojado que la suite
  * de tests tiene permitido alcanzar. El otro destino permitido es el Supabase
  * local de la CLI (`LOCAL_SUPABASE_ORIGINS`). */
 export const DEVELOPMENT_SUPABASE_PROJECT_REF = "aapoiqkngtjqpcyzxakp";
+const DEVELOPMENT_SUPABASE_PROJECT_NAME = "volleytip-clubs-dev";
 
-/** Ref del proyecto de producción (`seadragons-prod`). El guardia lo conoce
+/** Ref del proyecto de producción (`volleytip-clubs-prod`). El guardia lo conoce
  * para poder decir "esto apunta a producción" en vez de "esto apunta a otro
  * sitio": es el error que más caro cuesta y el que antes hay que reconocer.
  * El ref es público, viaja en el host de cada petición del navegador; lo que
  * este mensaje nunca imprime es el valor configurado. */
 export const PRODUCTION_SUPABASE_PROJECT_REF = "zgnniwdivhhlepytzsms";
+const PRODUCTION_SUPABASE_PROJECT_NAME = "volleytip-clubs-prod";
 
 const DEVELOPMENT_SUPABASE_HOSTNAME = `${DEVELOPMENT_SUPABASE_PROJECT_REF}.supabase.co`;
 const PRODUCTION_SUPABASE_HOSTNAME = `${PRODUCTION_SUPABASE_PROJECT_REF}.supabase.co`;
@@ -54,15 +56,17 @@ function isAllowedTestSupabase(parsed: URL): boolean {
 function wrongProjectMessage(hostname: string | null): string {
   if (hostname === PRODUCTION_SUPABASE_HOSTNAME) {
     return (
-      `${SUPABASE_URL_ENV} apunta al proyecto de PRODUCCIÓN (seadragons-prod, ` +
-      `${PRODUCTION_SUPABASE_PROJECT_REF}). La suite de tests sólo puede ` +
-      `alcanzar el de desarrollo (${DEVELOPMENT_SUPABASE_PROJECT_REF}), así ` +
+      `${SUPABASE_URL_ENV} apunta al proyecto de PRODUCCIÓN ` +
+      `(${PRODUCTION_SUPABASE_PROJECT_NAME}, ${PRODUCTION_SUPABASE_PROJECT_REF}). ` +
+      `La suite de tests sólo puede alcanzar el de desarrollo ` +
+      `(${DEVELOPMENT_SUPABASE_PROJECT_NAME}, ${DEVELOPMENT_SUPABASE_PROJECT_REF}), así ` +
       "que se detiene aquí, antes de que ningún test escriba."
     );
   }
   return (
     `${SUPABASE_URL_ENV} no apunta al proyecto de desarrollo declarado ` +
-    `(${DEVELOPMENT_SUPABASE_PROJECT_REF}) ni al Supabase local ` +
+    `(${DEVELOPMENT_SUPABASE_PROJECT_NAME}, ${DEVELOPMENT_SUPABASE_PROJECT_REF}) ` +
+    `ni al Supabase local ` +
     `(${LOCAL_SUPABASE_ORIGINS.join(" o ")}). La suite de tests no puede ` +
     "alcanzar ningún otro proyecto de Supabase, ni siquiera por accidente."
   );

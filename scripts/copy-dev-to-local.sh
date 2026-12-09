@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copia los datos de `seadragons-dev` a la base local de Docker (#448), y antes
+# Copia los datos de `volleytip-clubs-dev` a la base local de Docker (#448), y antes
 # guarda lo que hubiera en la local para poder devolverlo con
 # `npm run db:restore-backup`.
 #
@@ -46,7 +46,7 @@ read_dev_db_url() {
 report_missing_dev_db_url() {
   {
     echo "error: falta SUPABASE_DEV_DB_URL en .env.local."
-    echo "Es la cadena de conexión de seadragons-dev: en su panel, Connect → Session pooler,"
+    echo "Es la cadena de conexión de volleytip-clubs-dev: en su panel, Connect → Session pooler,"
     echo "con la contraseña de la base puesta en lugar de [YOUR-PASSWORD]. Si no la tienes,"
     echo "pídesela a quien administra el proyecto."
   } >&2
@@ -58,7 +58,7 @@ print_plan() {
   echo "  1. guardar los datos de public y auth de la base local en $BACKUP_FILE,"
   echo "     reemplazando el respaldo anterior;"
   echo "  2. vaciar public y auth de la base local ($(url_host_and_port "$local_url"));"
-  echo "  3. copiar ahí los datos de seadragons-dev ($(url_host_and_port "$dev_url"))."
+  echo "  3. copiar ahí los datos de volleytip-clubs-dev ($(url_host_and_port "$dev_url"))."
   echo "No se ha tocado nada. Para hacerlo: npm run db:copy-dev -- --yes"
 }
 
@@ -100,7 +100,7 @@ check_schema_compatible() {
     return 1
   fi
   if ! describe_schema "$dev_url" | without_platform_objects > "$work_dir/schema-dev.txt"; then
-    echo "error: no se pudo describir el esquema de seadragons-dev ($(url_host "$dev_url"))" >&2
+    echo "error: no se pudo describir el esquema de volleytip-clubs-dev ($(url_host "$dev_url"))" >&2
     return 1
   fi
 
@@ -113,7 +113,7 @@ check_schema_compatible() {
     iguales | repositorio-por-delante) return 0 ;;
   esac
   {
-    echo "error: seadragons-dev tiene esquema que la base local no tiene ($state)."
+    echo "error: volleytip-clubs-dev tiene esquema que la base local no tiene ($state)."
     echo "No se ha tocado nada. Actualiza la rama con main y rehaz la base local:"
     echo "  git fetch origin && git rebase origin/main"
     echo "  npm run db:reset"
@@ -138,7 +138,7 @@ save_local_backup() {
 dump_dev_data() {
   local dev_url="$1" dump_file="$2"
   if ! supabase db dump --db-url "$dev_url" --data-only --schema public,auth -f "$dump_file"; then
-    echo "error: no se pudo volcar seadragons-dev ($(url_host "$dev_url")). No se ha vaciado nada." >&2
+    echo "error: no se pudo volcar volleytip-clubs-dev ($(url_host "$dev_url")). No se ha vaciado nada." >&2
     return 1
   fi
 }
@@ -194,7 +194,7 @@ main() {
   save_local_backup
   dump_dev_data "$dev_url" "$work_dir/dev-data.sql"
   restore_in_transaction "$local_url" "$work_dir/dev-data.sql" "$work_dir"
-  echo "==> base local copiada de seadragons-dev. Para volver atrás: npm run db:restore-backup -- --yes" >&2
+  echo "==> base local copiada de volleytip-clubs-dev. Para volver atrás: npm run db:restore-backup -- --yes" >&2
 }
 
 main "$@"

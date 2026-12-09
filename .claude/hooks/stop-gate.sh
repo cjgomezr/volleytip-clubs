@@ -152,7 +152,7 @@ fi
 # corre CI en cada PR (visual-baselines.yml) y el merge la exige en verde.
 # Con FABRICA_LOCAL_PLAYWRIGHT=1 sí corre, y sólo si la rama tocó algo que
 # pueda mover una captura: la misma lista que filtra visual-baselines.yml.
-# Cada corrida siembra socios de prueba en seadragons-dev (#415).
+# Cada corrida siembra socios de prueba en volleytip-clubs-dev (#415).
 VISUAL_PATHS_CHECK="$(dirname "$0")/../../scripts/branch-touches-visual-paths.sh"
 if [ -f "playwright.config.ts" ] || [ -f "playwright.config.js" ]; then
   if [ "${FABRICA_LOCAL_PLAYWRIGHT:-}" != "1" ]; then

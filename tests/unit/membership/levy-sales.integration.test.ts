@@ -15,7 +15,7 @@ import {
 
 /**
  * El resumen de ventas de los extras y sus compradores contra
- * `seadragons-dev` (#634), con los adaptadores de verdad y pagos de varias
+ * `volleytip-clubs-dev` (#634), con los adaptadores de verdad y pagos de varias
  * unidades. Stripe va doblado sin productos: el extra de la prueba es uno
  * borrado de Stripe, que es el caso que sólo la base resuelve. El producto es
  * único por corrida, así que los pagos de otros socios del club no cuentan.

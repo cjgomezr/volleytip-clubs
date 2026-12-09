@@ -48,7 +48,7 @@ const BROKEN_MIGRATION_OUTPUT = [
 
 const UNHEALTHY_STORAGE_OUTPUT = [
   "Applying migration 0062_schedule_nightly_cleanup.sql...",
-  "supabase_storage_sea-dragons-web container is not ready: unhealthy",
+  "supabase_storage_volleytip-clubs container is not ready: unhealthy",
 ].join("\n");
 
 interface FakeCli {
@@ -218,7 +218,7 @@ describe("start-local-supabase.sh · arranque", () => {
     });
 
     expect(result.output).toMatch(
-      /::error.*supabase_storage_sea-dragons-web container is not ready/,
+      /::error.*supabase_storage_volleytip-clubs container is not ready/,
     );
   });
 

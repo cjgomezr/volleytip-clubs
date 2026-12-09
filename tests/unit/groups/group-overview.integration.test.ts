@@ -27,7 +27,7 @@ import {
 
 /**
  * El uso y la vista previa de la lista de grupos (#826, D4 de E32) contra
- * `seadragons-dev`, con el adaptador real. Lo que sólo una base de verdad
+ * `volleytip-clubs-dev`, con el adaptador real. Lo que sólo una base de verdad
  * puede afirmar: que las consultas acotan al club, que una serie cuenta una
  * vez aunque cada sesión lleve su copia de la audiencia, y que la foto de la
  * vista previa sale firmada.
@@ -311,7 +311,7 @@ async function withStandaloneUses(
 }
 
 describeRls(
-  "el uso y la vista previa de los grupos contra seadragons-dev",
+  "el uso y la vista previa de los grupos contra volleytip-clubs-dev",
   () => {
     it(
       "cuentan sólo lo vigente del club y enseñan a tres activos con su foto firmada",

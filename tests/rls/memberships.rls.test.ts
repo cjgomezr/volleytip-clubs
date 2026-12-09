@@ -14,7 +14,7 @@ import {
 import { createPaymentReceiptGateway } from "@/lib/membership/supabase-membership-gateways";
 
 /**
- * La membresía y los pagos contra `seadragons-dev` (#451, RF-1 y RF-7 del PRD
+ * La membresía y los pagos contra `volleytip-clubs-dev` (#451, RF-1 y RF-7 del PRD
  * de E12): cada socio lee sólo lo suyo, nadie escribe salvo el servidor y
  * `stripe_events` no lo lee nadie desde fuera. Las reglas que la base afirma
  * sola (plan, estado, claves, relleno, cascadas) están en

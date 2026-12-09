@@ -24,7 +24,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El levy por el webhook de Stripe contra `seadragons-dev` (#473), con la
+ * El levy por el webhook de Stripe contra `volleytip-clubs-dev` (#473), con la
  * ruta, el adaptador y `0060_levy_payments.sql` de verdad. La firma la pone el
  * propio test con un secreto de prueba: lo que se prueba es que un levy
  * pagado entra en el historial con su producto una sola vez, que sale como

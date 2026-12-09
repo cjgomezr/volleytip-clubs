@@ -7,7 +7,7 @@ porqué de la separación.
 Ambos van en plan Free. Verificado contra la API el 8 de septiembre de 2026: la
 organización está en plan `free` y el segundo proyecto cuesta 0 al mes.
 
-## seadragons-dev
+## volleytip-clubs-dev
 
 - **Ref:** `aapoiqkngtjqpcyzxakp`
 - **URL:** `https://aapoiqkngtjqpcyzxakp.supabase.co`
@@ -16,7 +16,7 @@ organización está en plan `free` y el segundo proyecto cuesta 0 al mes.
   truncan y resiembran en cada corrida. Nunca debe recibir datos reales de un
   miembro: quedarían mezclados con datos de prueba.
 
-## seadragons-prod
+## volleytip-clubs-prod
 
 - **Ref:** `zgnniwdivhhlepytzsms`
 - **URL:** `https://zgnniwdivhhlepytzsms.supabase.co`
@@ -30,7 +30,7 @@ organización está en plan `free` y el segundo proyecto cuesta 0 al mes.
   poder alcanzarlo, ni siquiera por accidente: el guardia de entorno de la
   suite (`src/lib/supabase/environment-guard.ts`, enganchado en
   `vitest.setup.ts`, que corre antes que cualquier archivo de test) falla de
-  inmediato si la URL configurada no es la de `seadragons-dev` o la del
+  inmediato si la URL configurada no es la de `volleytip-clubs-dev` o la del
   Supabase local de la CLI (`http://127.0.0.1:54321` o
   `http://localhost:54321`, #447).
 
@@ -40,9 +40,9 @@ siguiente.
 
 ## Vercel
 
-El despliegue vive en Vercel, proyecto `victoria-seadragons`, en la cuenta
+El despliegue vive en Vercel, proyecto `volleytip-clubs`, en la cuenta
 personal `cjgomezr`. Producción sirve desde `main`, en
-https://victoria-seadragons.vercel.app/. Cada PR abierto genera su propia URL de
+https://volleytip-clubs.vercel.app/. Cada PR abierto genera su propia URL de
 preview, visible desde el propio PR. Un build que falla no reemplaza nada: la
 versión anterior sigue sirviendo y el fallo queda en rojo en el commit o en el
 PR.
@@ -96,7 +96,7 @@ de 30 días admite unas 7 horas y 12 minutos de caída antes de incumplirlo.
 
 ### Qué se vigila
 
-`GET https://victoria-seadragons.vercel.app/api/v1/health`, y solo eso. El
+`GET https://volleytip-clubs.vercel.app/api/v1/health`, y solo eso. El
 endpoint responde 200 cuando la aplicación puede leer de Supabase y 503 cuando
 no, así que servir HTML no cuenta como estar en pie: una aplicación que no
 alcanza la base está caída y el monitoreo tiene que verlo. La sonda llama a la
@@ -137,7 +137,7 @@ En el panel de **UptimeRobot**, que es quien acumula el histórico:
 https://dashboard.uptimerobot.com/monitors
 ```
 
-El monitor se llama `victoria-seadragons.vercel.app` y vigila la URL de arriba.
+El monitor se llama `volleytip-clubs.vercel.app` y vigila la URL de arriba.
 El panel da el porcentaje del mes, que es el número que hay que comparar contra
 el 99,0% de NFR-003, y la lista de incidentes con su duración.
 
@@ -180,12 +180,12 @@ zona y nunca por aritmética de horas.
 Ninguna clave de ningún proyecto vive en este documento ni en ningún otro
 archivo versionado del repositorio.
 
-- **En local:** credenciales de `seadragons-dev` o de la base local en Docker
+- **En local:** credenciales de `volleytip-clubs-dev` o de la base local en Docker
   (`docs/onboarding-equipo.md`, sección 3.2), en `.env.local`, fuera de git.
   Las de la base local las da `npx supabase status`. Qué variable hace falta
   y para qué sirve se describe en `.env.example`, sin valores reales (issue
   #90).
-- **En CI:** ninguna de `seadragons-dev`. `checks.yml` y la visual levantan un
+- **En CI:** ninguna de `volleytip-clubs-dev`. `checks.yml` y la visual levantan un
   Supabase local por corrida y sacan sus credenciales de `supabase status`,
   dentro del propio runner. Lo único que CI lee de los secretos del
   repositorio son las llaves de prueba de Stripe. Por qué y qué lo compensa
@@ -211,12 +211,12 @@ preview, producción y CI.
 
 El manifiesto marca dos cosas por variable. `secret` es lo que nunca puede
 llegar al navegador. `writeCredential` es lo que puede escribir en una base de
-Supabase de este proyecto. Y marca `seadragons-prod` como origen de producción.
+Supabase de este proyecto. Y marca `volleytip-clubs-prod` como origen de producción.
 Con esas tres marcas, `tests/unit/entornos-manifest.test.ts` comprueba dos
 reglas y nombra la variable culpable cuando alguna se rompe:
 
 1. Sólo el entorno de producción admite orígenes de producción. Poner el ref o
-   la llave de `seadragons-prod` en preview, en local o en CI deja el test en
+   la llave de `volleytip-clubs-prod` en preview, en local o en CI deja el test en
    rojo.
 2. Preview no lleva ninguna credencial de escritura, ni siquiera la de
    desarrollo.
@@ -238,7 +238,7 @@ PR #148, sobre una pantalla nueva sin ninguna línea base de Linux. Lo mismo
 con las pruebas de integración y de RLS.
 
 Por eso `ci` admite credenciales de escritura. Del #149 al #536 eran las de
-`seadragons-dev`, y con varios PR a la vez la base compartida se saturaba: la
+`volleytip-clubs-dev`, y con varios PR a la vez la base compartida se saturaba: la
 cola de turnos (#507) ordenaba las corridas para que no coincidieran. Desde el
 E20 ya no hace falta. `checks` y cada tanda de la visual levantan un Supabase
 local por corrida con la acción `.github/actions/supabase-local`, siembran ahí lo que necesitan y lo
@@ -253,7 +253,7 @@ Lo que lo compensa:
   sale en la tabla de rotación: no hay ningún sitio donde rotarla.
 - El guardia de entorno (`src/lib/supabase/environment-guard.ts`), enganchado
   en `vitest.setup.ts` y en el arranque de Playwright, sólo admite la URL del
-  Supabase local de la CLI y la de `seadragons-dev`. Una URL equivocada
+  Supabase local de la CLI y la de `volleytip-clubs-dev`. Una URL equivocada
   detiene la corrida entera antes de que ningún test escriba, y si apunta a
   producción el mensaje lo dice con ese nombre.
 - La regla 1 sigue intacta: un origen de producción en `ci` deja el test del
@@ -264,7 +264,7 @@ Lo que lo compensa:
   un Supabase local que no arrancó se ve como un fallo y no como una corrida
   verde.
 
-**Las máquinas siguen con `seadragons-dev`.** Quien corre a mano
+**Las máquinas siguen con `volleytip-clubs-dev`.** Quien corre a mano
 `RUN_INTEGRATION_TESTS=1 npm test` o `npx playwright test` en su portátil lo
 hace contra dev, con las credenciales de su `.env.local`. Ahí la reserva de
 socios de prueba (`tests/support/test-member-pool.ts`, #415) sigue haciendo
@@ -275,28 +275,30 @@ pero ningún workflow se los pasa a sus tests, y
 
 Preview no cambia: sigue sin ninguna credencial de escritura.
 
-**Qué pasa con un PR desde un fork.** GitHub no le entrega secretos. El
-Supabase de CI ya no los necesita, pero las llaves de prueba de Stripe siguen
-saliendo de los secretos del repositorio, y un fork correría sin ellas. Se
-asume: este repositorio es privado y no recibe PRs desde forks. El día que los
-reciba, la salida no es saltarse la suite para que el fork salga verde, porque
-eso es el agujero que el #149 cerró; es decidir explícitamente qué corre sin
-credenciales, con la condición escrita en el workflow.
+**Qué pasa con un PR desde un fork.** Este repositorio es público, así que
+cualquiera puede abrir un PR desde un fork, y GitHub no le entrega secretos a
+ese PR: un fork corre `checks` sin secretos. El Supabase de CI no los necesita,
+porque cada corrida levanta el suyo. Las llaves de prueba de Stripe sí salen de
+los secretos del repositorio: sin ellas, las pruebas que hablan con Stripe de
+verdad se saltan y lo avisan con un ⚠ en el log. La salida no es saltarse la
+suite para que el fork salga verde, porque eso es el agujero que el #149 cerró;
+es decidir explícitamente qué corre sin credenciales, con la condición escrita
+en el workflow.
 
 ### Qué se pega en cada ámbito de Vercel
 
-| Variable                        | Preview          | Production        |
-| ------------------------------- | ---------------- | ----------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | `seadragons-dev` | `seadragons-prod` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `seadragons-dev` | `seadragons-prod` |
-| `SUPABASE_SERVICE_ROLE_KEY`     | no se pone       | `seadragons-prod` |
-| `RESEND_API_KEY`                | no se pone       | `resend`          |
-| `EMAIL_FROM`                    | no se pone       | `resend`          |
-| `STRIPE_SECRET_KEY`             | no se pone       | `stripe-test`     |
-| `STRIPE_WEBHOOK_SECRET`         | no se pone       | `stripe-test`     |
-| `STRIPE_PRICE_FULL`             | no se pone       | `stripe-test`     |
-| `STRIPE_PRICE_STUDENT`          | no se pone       | `stripe-test`     |
-| `STRIPE_PRICE_CASUAL_SESSION`   | no se pone       | `stripe-test`     |
+| Variable                        | Preview               | Production             |
+| ------------------------------- | --------------------- | ---------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | `volleytip-clubs-dev` | `volleytip-clubs-prod` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `volleytip-clubs-dev` | `volleytip-clubs-prod` |
+| `SUPABASE_SERVICE_ROLE_KEY`     | no se pone            | `volleytip-clubs-prod` |
+| `RESEND_API_KEY`                | no se pone            | `resend`               |
+| `EMAIL_FROM`                    | no se pone            | `resend`               |
+| `STRIPE_SECRET_KEY`             | no se pone            | `stripe-test`          |
+| `STRIPE_WEBHOOK_SECRET`         | no se pone            | `stripe-test`          |
+| `STRIPE_PRICE_FULL`             | no se pone            | `stripe-test`          |
+| `STRIPE_PRICE_STUDENT`          | no se pone            | `stripe-test`          |
+| `STRIPE_PRICE_CASUAL_SESSION`   | no se pone            | `stripe-test`          |
 
 Las dos primeras salen de Supabase Dashboard → el proyecto que toque → Project
 Settings → API. La tercera, del mismo sitio, y sólo en Production. Las dos de
@@ -473,17 +475,17 @@ el manifiesto se separan.
 | Variable                     | Entorno       | Dónde se cambia                                                                                      |
 | ---------------------------- | ------------- | ---------------------------------------------------------------------------------------------------- |
 | `SUPABASE_SERVICE_ROLE_KEY`  | local         | .env.local, en la máquina de quien desarrolla, fuera de git                                          |
-| `SUPABASE_SERVICE_ROLE_KEY`  | production    | Vercel, proyecto victoria-seadragons, Settings, Environment Variables, ámbito Production             |
+| `SUPABASE_SERVICE_ROLE_KEY`  | production    | Vercel, proyecto volleytip-clubs, Settings, Environment Variables, ámbito Production                 |
 | `SUPABASE_ACCESS_TOKEN`      | local         | .env.local, en la máquina de quien desarrolla, fuera de git                                          |
 | `SUPABASE_DEV_DB_URL`        | local         | .env.local, en la máquina de quien desarrolla, fuera de git                                          |
-| `SUPABASE_PRODUCTION_DB_URL` | ci-produccion | GitHub, repositorio sea-dragons-web, Settings, Environments, entorno Production, Environment secrets |
-| `RESEND_API_KEY`             | production    | Vercel, proyecto victoria-seadragons, Settings, Environment Variables, ámbito Production             |
+| `SUPABASE_PRODUCTION_DB_URL` | ci-produccion | GitHub, repositorio volleytip-clubs, Settings, Environments, entorno Production, Environment secrets |
+| `RESEND_API_KEY`             | production    | Vercel, proyecto volleytip-clubs, Settings, Environment Variables, ámbito Production                 |
 | `STRIPE_SECRET_KEY`          | local         | .env.local, en la máquina de quien desarrolla, fuera de git                                          |
-| `STRIPE_SECRET_KEY`          | production    | Vercel, proyecto victoria-seadragons, Settings, Environment Variables, ámbito Production             |
-| `STRIPE_SECRET_KEY`          | ci            | GitHub, repositorio sea-dragons-web, Settings, Secrets and variables, Actions                        |
+| `STRIPE_SECRET_KEY`          | production    | Vercel, proyecto volleytip-clubs, Settings, Environment Variables, ámbito Production                 |
+| `STRIPE_SECRET_KEY`          | ci            | GitHub, repositorio volleytip-clubs, Settings, Secrets and variables, Actions                        |
 | `STRIPE_WEBHOOK_SECRET`      | local         | .env.local, en la máquina de quien desarrolla, fuera de git                                          |
-| `STRIPE_WEBHOOK_SECRET`      | production    | Vercel, proyecto victoria-seadragons, Settings, Environment Variables, ámbito Production             |
-| `STRIPE_WEBHOOK_SECRET`      | ci            | GitHub, repositorio sea-dragons-web, Settings, Secrets and variables, Actions                        |
+| `STRIPE_WEBHOOK_SECRET`      | production    | Vercel, proyecto volleytip-clubs, Settings, Environment Variables, ámbito Production                 |
+| `STRIPE_WEBHOOK_SECRET`      | ci            | GitHub, repositorio volleytip-clubs, Settings, Secrets and variables, Actions                        |
 
 El orden importa. Primero se genera la clave nueva, después se actualiza cada
 fila de la tabla, y sólo al final se revoca la vieja: al revés deja la
@@ -604,7 +606,7 @@ al worker cuando el PR que abrió está abierto y su sesión lleva 30 minutos ca
 
 ### Aplicadas al mergear a main (issue #94)
 
-`migraciones-produccion.yml` aplica el histórico a `seadragons-prod` cuando un
+`migraciones-produccion.yml` aplica el histórico a `volleytip-clubs-prod` cuando un
 merge a `main` trae cambios en `supabase/migrations/`. Es el único camino por el
 que una migración llega a producción.
 
@@ -638,7 +640,7 @@ Cómo está armado y por qué:
 - **Después de aplicar, compara.** El mismo `check-schema-snapshot.sh` del PR
   corre contra producción: aplicar sin error no garantiza haber dejado el
   esquema que el repositorio declara. La comparación vale porque los dos lados
-  son Postgres 17 (comprobado el 11 de septiembre de 2026: `seadragons-prod`
+  son Postgres 17 (comprobado el 11 de septiembre de 2026: `volleytip-clubs-prod`
   corre 17.6 y el contenedor del PR es `postgres:17`). El día que Supabase suba
   de mayor, el texto de una restricción puede cambiar de formato y este paso
   saldrá rojo sin que nadie haya tocado el esquema; lo que se regenera entonces
@@ -656,7 +658,7 @@ Una migración nueva que no cumpla esa regla rompe el PR, no producción.
 La pregunta tiene tres respuestas distintas y el comando las distingue:
 
 ```bash
-DATABASE_URL="<conexión a seadragons-prod>" bash scripts/check-schema-snapshot.sh
+DATABASE_URL="<conexión a volleytip-clubs-prod>" bash scripts/check-schema-snapshot.sh
 ```
 
 Escribe en stdout una palabra y sale en verde sólo con la primera:
@@ -678,12 +680,12 @@ hace exactamente esta comprobación después de cada migración aplicada.
 Toda cuenta nace Player (FR-008) y solo un Admin puede cambiar roles (E3,
 `docs/prd/e3-roles-rbac.md`). Un club recién desplegado no tiene ningún Admin,
 así que el primero se crea a mano con una sentencia SQL (RF-10). Es un acto
-manual y se hace una sola vez por proyecto: una vez en `seadragons-prod` para el
-club de verdad y, si hace falta, una vez en `seadragons-dev` para probar. Si ya
+manual y se hace una sola vez por proyecto: una vez en `volleytip-clubs-prod` para el
+club de verdad y, si hace falta, una vez en `volleytip-clubs-dev` para probar. Si ya
 existe algún Admin, no se usa esta vía.
 
 Dónde se ejecuta: dashboard de Supabase, el proyecto que toque
-(`seadragons-dev` o `seadragons-prod`), **SQL Editor**. Mira el nombre del
+(`volleytip-clubs-dev` o `volleytip-clubs-prod`), **SQL Editor**. Mira el nombre del
 proyecto arriba a la izquierda antes de pulsar Run; es la misma sentencia en los
 dos y nada la detiene si te equivocas de pestaña.
 
@@ -748,9 +750,9 @@ Los cinco entornos posibles:
 - **Local**: la máquina de quien desarrolla, en `.env.local` (nunca
   commiteado).
 - **Preview**: el despliegue de Vercel que se genera por cada PR abierto. Sus
-  variables apuntan a `seadragons-dev` desde el 11 de septiembre de 2026.
+  variables apuntan a `volleytip-clubs-dev` desde el 11 de septiembre de 2026.
 - **Producción**: el despliegue de Vercel que sirve desde `main`, conectado a
-  `seadragons-prod` desde el 11 de septiembre de 2026. Comprobado ese día
+  `volleytip-clubs-prod` desde el 11 de septiembre de 2026. Comprobado ese día
   contra los dos despliegues: cada uno devuelve el ref del proyecto que le
   toca.
 - **CI**: los secretos del repositorio, que lee cualquier workflow de GitHub
@@ -761,22 +763,22 @@ Los cinco entornos posibles:
   CI, y existe para que las migraciones puedan aplicarse solas sin abrirle
   producción a todo lo que corra en Actions.
 
-`NEXT_PUBLIC_SUPABASE_URL`: en local, `.env.local` apunta a `seadragons-dev`
+`NEXT_PUBLIC_SUPABASE_URL`: en local, `.env.local` apunta a `volleytip-clubs-dev`
 o a la base local en Docker (`http://127.0.0.1:54321`).
-En preview, apunta a `seadragons-dev`, **nunca** al proyecto de producción. En
-producción, apunta a `seadragons-prod`. En CI, la del Supabase local que levanta cada corrida (#538), sacada de `supabase status` dentro del runner: nadie la pega en Actions. Sin ella, las pruebas que hablan con la base se saltaban y su check salía verde sin haber probado nada (#149). La pone quien desarrolla en local, y en Vercel quien administre el proyecto.
+En preview, apunta a `volleytip-clubs-dev`, **nunca** al proyecto de producción. En
+producción, apunta a `volleytip-clubs-prod`. En CI, la del Supabase local que levanta cada corrida (#538), sacada de `supabase status` dentro del runner: nadie la pega en Actions. Sin ella, las pruebas que hablan con la base se saltaban y su check salía verde sin haber probado nada (#149). La pone quien desarrolla en local, y en Vercel quien administre el proyecto.
 
-`NEXT_PUBLIC_SUPABASE_ANON_KEY`: en local, la del proyecto `seadragons-dev` o
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`: en local, la del proyecto `volleytip-clubs-dev` o
 la que da `npx supabase status` para la base local.
-En preview, la misma llave anónima de `seadragons-dev`. En producción, la
-llave anónima de `seadragons-prod`, distinta a la de desarrollo. En CI, la del Supabase local de cada corrida, igual que la anterior. La pone quien desarrolla en local, y en Vercel quien administre el proyecto.
+En preview, la misma llave anónima de `volleytip-clubs-dev`. En producción, la
+llave anónima de `volleytip-clubs-prod`, distinta a la de desarrollo. En CI, la del Supabase local de cada corrida, igual que la anterior. La pone quien desarrolla en local, y en Vercel quien administre el proyecto.
 
 `SUPABASE_SERVICE_ROLE_KEY`: la llave de servicio, la única que se salta
-RLS. En local, la de `seadragons-dev` o la de la base local, en `.env.local`,
+RLS. En local, la de `volleytip-clubs-dev` o la de la base local, en `.env.local`,
 nunca en un `.env`
 versionado. **En preview no existe**, ni siquiera la de desarrollo: es lo que
 impide que el preview de un fork reciba una credencial de escritura (ver
-"Secretos por entorno"). En producción, la de `seadragons-prod`, nunca la misma
+"Secretos por entorno"). En producción, la de `volleytip-clubs-prod`, nunca la misma
 que desarrollo. En CI, la del Supabase local de cada corrida (#538), para que el arranque de Playwright pueda crear el miembro con el que entra a la aplicación (#149). Escribe en esa base desechable y muere con el runner. La pone quien desarrolla en local, y en Vercel quien administre el proyecto.
 
 Esta es la variable a la que hay que tenerle respeto. Nunca lleva el prefijo
@@ -793,11 +795,11 @@ cuenta. Cada quien genera el suyo en
 Supabase Dashboard → Account → Access Tokens.
 
 `SUPABASE_DEV_DB_URL`: opcional en local. Es la cadena de conexión de
-`seadragons-dev` con la contraseña de la base, y sólo la lee
+`volleytip-clubs-dev` con la contraseña de la base, y sólo la lee
 `npm run db:copy-dev` para copiar sus datos a la base local de Docker (#448).
 El script sólo lee de ella, se niega si la cadena es de otro proyecto
 (producción incluida) y nunca la imprime. No aplica a preview, a producción ni
-a CI. Sale del panel de `seadragons-dev`, en **Connect → Session pooler**; la
+a CI. Sale del panel de `volleytip-clubs-dev`, en **Connect → Session pooler**; la
 contraseña la tiene quien administra el proyecto.
 
 `APP_URL`: opcional en local (si no se pone, usa `http://localhost:3417`).
@@ -860,7 +862,7 @@ Supabase local del runner con la acción de #535. No aplica a preview ni a
 producción.
 
 `SUPABASE_PRODUCTION_DB_URL`: la cadena de conexión con la que
-`migraciones-produccion.yml` aplica el esquema en `seadragons-prod`. **No está
+`migraciones-produccion.yml` aplica el esquema en `volleytip-clubs-prod`. **No está
 en `.env.example` a propósito**, y no porque se haya olvidado: enumerarla ahí
 invitaría a pegar la conexión de producción en un `.env.local`, que es justo lo
 que RF-4 prohíbe. No existe en local, ni en preview, ni en las variables de

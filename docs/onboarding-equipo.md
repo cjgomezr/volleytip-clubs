@@ -21,9 +21,9 @@ descripciones de pull request y decir que no cuando algo no convence.
 
 Pídeselos a quien lleva el proyecto si te falta alguno:
 
-1. **GitHub:** permiso de escritura en `cjgomezr/sea-dragons-web`. Sin esto no
+1. **GitHub:** permiso de escritura en `cjgomezr/volleytip-clubs`. Sin esto no
    puedes subir ramas.
-2. **Supabase:** acceso al proyecto **`seadragons-dev`**, que es la base de
+2. **Supabase:** acceso al proyecto **`volleytip-clubs-dev`**, que es la base de
    desarrollo. Nunca vas a necesitar la de producción.
 3. **Claude:** tu propia cuenta con Claude Code. El agente corre en tu máquina,
    con tu sesión.
@@ -50,8 +50,8 @@ jq --version
 ### 2.2 El repositorio
 
 ```bash
-git clone https://github.com/cjgomezr/sea-dragons-web.git
-cd sea-dragons-web
+git clone https://github.com/cjgomezr/volleytip-clubs.git
+cd volleytip-clubs
 npm install
 npx playwright install --with-deps chromium
 ```
@@ -79,10 +79,10 @@ eso necesitas un archivo `.env.local` en la raíz del repositorio. **No está en
 git y nunca debe estarlo.**
 
 Tienes dos opciones de base, y el archivo lleva las mismas tres variables en
-las dos: `seadragons-dev`, la base compartida del equipo, o una base local en
+las dos: `volleytip-clubs-dev`, la base compartida del equipo, o una base local en
 Docker, solo tuya (sección 3.2).
 
-### 3.1 Opción A: `seadragons-dev`
+### 3.1 Opción A: `volleytip-clubs-dev`
 
 Crea el archivo con estas tres variables:
 
@@ -92,7 +92,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...
 ```
 
-Las tres salen del panel de `seadragons-dev`, en **Settings → API**. La URL y
+Las tres salen del panel de `volleytip-clubs-dev`, en **Settings → API**. La URL y
 la clave `anon` están a la vista. La `service_role` está más abajo, oculta tras
 un botón de revelar.
 
@@ -103,7 +103,7 @@ disponible y sigue funcionando, y las pruebas no las usan.
 **Tres reglas con esto:**
 
 1. **Nunca uses las credenciales de producción.** Comprueba que la URL dice
-   `seadragons-dev`. El proyecto tiene una guarda que se queja si apuntas a
+   `volleytip-clubs-dev`. El proyecto tiene una guarda que se queja si apuntas a
    producción, pero no te fíes de ella.
 2. **La clave `service_role` se salta todas las reglas de seguridad de la base
    de datos.** Trátala como una contraseña: nada de mandarla por chat de
@@ -148,15 +148,15 @@ Dos cosas a saber:
 - **Los correos no salen.** Los de confirmar la cuenta o recuperar la
   contraseña se ven en un buzón falso en `http://127.0.0.1:54324`.
 
-Para volver a `seadragons-dev`, cambia las tres variables en `.env.local`. CI
+Para volver a `volleytip-clubs-dev`, cambia las tres variables en `.env.local`. CI
 no usa ninguna de las dos: cada corrida levanta su propio Supabase local
 (#538).
 
-#### Copiar los datos de `seadragons-dev` a tu base local
+#### Copiar los datos de `volleytip-clubs-dev` a tu base local
 
 Sirve para ver la aplicación con socios, grupos, eventos y noticias de verdad,
 o para reproducir un fallo que alguien vio en desarrollo. Necesitas
-`SUPABASE_DEV_DB_URL` en `.env.local`: sale del panel de `seadragons-dev`, en
+`SUPABASE_DEV_DB_URL` en `.env.local`: sale del panel de `volleytip-clubs-dev`, en
 **Connect → Session pooler**, con la contraseña de la base en lugar de
 `[YOUR-PASSWORD]`. La contraseña la tiene quien administra el proyecto. Y la
 base local tiene que estar arrancada (`npm run db:start`): la copia usa el
@@ -361,7 +361,7 @@ base de datos de desarrollo.
 2. **Avisa antes de correr la suite de pantallas** si sabes que alguien más
    está en medio de un ticket. Esas pruebas crean y borran miembros de prueba
    en la base compartida, y dos corridas a la vez se estorban.
-3. **Avisa cuando apliques una migración** en `seadragons-dev`. Es una base
+3. **Avisa cuando apliques una migración** en `volleytip-clubs-dev`. Es una base
    para todos.
 4. **Mergea seguido y pequeño.** Dos pull requests de un día casi nunca chocan;
    dos de una semana chocan siempre.

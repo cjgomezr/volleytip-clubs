@@ -13,7 +13,7 @@
 # Un arranque puede fallar por algo pasajero (una imagen que no baja, un
 # contenedor que tarda en estar sano), así que se reintenta una vez desde
 # cero. Si falla otra vez, el error dice qué migración o qué servicio fue.
-# Nunca cae a `seadragons-dev`: este script no conoce ninguna llave de dev.
+# Nunca cae a `volleytip-clubs-dev`: este script no conoce ninguna llave de dev.
 #
 # Usage: bash scripts/start-local-supabase.sh
 # Requires: Docker y `npm ci` hecho (trae el CLI).

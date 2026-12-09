@@ -25,14 +25,14 @@ import {
 } from "../../support/rls";
 
 /**
- * Cambiar el rol de un socio contra `seadragons-dev` con los adaptadores de
+ * Cambiar el rol de un socio contra `volleytip-clubs-dev` con los adaptadores de
  * verdad y `0014_change_member_role.sql` aplicada. Lo que ningún doble puede
  * decir: que la siguiente petición del socio ya pasa la frontera con su rol
  * nuevo, que dos degradaciones a la vez dejan un Admin, y qué queda en
  * `audit_log`.
  *
  * Cada caso corre en un club propio y desechable: contar Admin en el club
- * sembrado dependería de quién más haya en `seadragons-dev`.
+ * sembrado dependería de quién más haya en `volleytip-clubs-dev`.
  */
 
 const MEMBERS_TABLE = "members";
@@ -160,7 +160,7 @@ function sessionRoleOf(session: SupabaseClient): Promise<SessionState> {
   return readSessionState(session);
 }
 
-describeRls("cambiar el rol de un socio contra seadragons-dev", () => {
+describeRls("cambiar el rol de un socio contra volleytip-clubs-dev", () => {
   it(
     "un Player que pasa a Committee entra con ese rol en su siguiente petición, y queda en la bitácora",
     async () => {

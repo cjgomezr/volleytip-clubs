@@ -16,7 +16,7 @@ import {
 } from "../support/rls";
 
 /**
- * Las respuestas a eventos contra `seadragons-dev` (#308, RF-5 del PRD de E7):
+ * Las respuestas a eventos contra `volleytip-clubs-dev` (#308, RF-5 del PRD de E7):
  * cada miembro lee sólo las suyas y nadie escribe salvo el servidor. Además,
  * el adaptador real: dos respuestas simultáneas dejan una sola fila. Las
  * reglas que una base puede afirmar sola (valor, club, cascadas) están en

@@ -15,7 +15,7 @@ const WORKFLOW_PATH = path.join(REPO_ROOT, ".github/workflows/checks.yml");
  * el job `checks` solo toma de ahí la cuenta de Stripe en modo de prueba
  * (#454); Supabase lo levanta el propio runner. */
 const STRIPE_TEST_SOURCE = "stripe-test";
-const DEVELOPMENT_DATABASE_SOURCE = "seadragons-dev";
+const DEVELOPMENT_DATABASE_SOURCE = "volleytip-clubs-dev";
 
 const LOCAL_SUPABASE_ACTION = "./.github/actions/supabase-local";
 
@@ -170,7 +170,7 @@ describe("workflow de checks", () => {
     }
   });
 
-  it("no pasa a ningún paso las credenciales de seadragons-dev", () => {
+  it("no pasa a ningún paso las credenciales de volleytip-clubs-dev", () => {
     // CI ya no lleva ninguna (#538): las de dev son las que el manifiesto
     // pone en la máquina de quien desarrolla.
     const devVariables = variablesFromSource(
@@ -191,7 +191,7 @@ describe("workflow de checks", () => {
     );
   });
 
-  // Fuera de CI, `npm test` se salta los tests que hablan con seadragons-dev
+  // Fuera de CI, `npm test` se salta los tests que hablan con volleytip-clubs-dev
   // (#415). Aquí se exigen: sin la variable, el check saldría verde sin
   // haberlos corrido, que es el agujero que cerró el #149.
   it("corre los tests de integración y de RLS con RUN_INTEGRATION_TESTS=1 salvo en un PR de solo texto", () => {
@@ -361,7 +361,7 @@ describe("workflow de checks", () => {
     });
   });
 
-  // Los tests de integración y de RLS corrían contra seadragons-dev, el que
+  // Los tests de integración y de RLS corrían contra volleytip-clubs-dev, el que
   // más logs generaba allí y el que más se colgaba (#536, E20).
   describe("Supabase local", () => {
     it("lo levanta la acción del repositorio antes de los tests", () => {

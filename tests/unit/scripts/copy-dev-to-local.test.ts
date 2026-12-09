@@ -93,7 +93,7 @@ describe("copy-dev-to-local.sh · sin --yes", () => {
     expect(stdout).toContain(POOLER_HOST);
   });
 
-  it("acepta la conexión directa de seadragons-dev además del pooler", async () => {
+  it("acepta la conexión directa de volleytip-clubs-dev además del pooler", async () => {
     const db = await setup(
       `postgresql://postgres:${DEV_PASSWORD}@db.${DEVELOPMENT_SUPABASE_PROJECT_REF}.supabase.co:5432/postgres`,
     );
@@ -373,7 +373,7 @@ describe("copy-dev-to-local.sh · restauración", () => {
     );
     expect(psqlCalls.length).toBeGreaterThanOrEqual(3);
     for (const call of psqlCalls) {
-      expect(call).toContain("-e PSQL_TARGET_URL supabase_db_sea-dragons-web");
+      expect(call).toContain("-e PSQL_TARGET_URL supabase_db_volleytip-clubs");
     }
     expect(psqlCalls.some((call) => call.includes(POOLER_HOST))).toBe(true);
   });

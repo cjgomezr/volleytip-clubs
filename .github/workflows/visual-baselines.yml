@@ -186,7 +186,7 @@ jobs:
       # La base de esta parte: la acción deja su URL y sus llaves en el
       # entorno del job, y se muere con el runner (#537, E20). Son las llaves
       # de ejemplo del CLI, no secretos. Si no arranca, el job falla; nunca
-      # cae a `seadragons-dev`.
+      # cae a `volleytip-clubs-dev`.
       - name: Levanta Supabase local
         uses: ./.github/actions/supabase-local
       # Después del Supabase local: al compilar, Next prerenderiza las
@@ -322,7 +322,7 @@ jobs:
       # La base de esta parte: la acción deja su URL y sus llaves en el
       # entorno del job, y se muere con el runner (#537, E20). Son las llaves
       # de ejemplo del CLI, no secretos. Si no arranca, el job falla; nunca
-      # cae a `seadragons-dev`.
+      # cae a `volleytip-clubs-dev`.
       - name: Levanta Supabase local
         uses: ./.github/actions/supabase-local
       # Después del Supabase local: al compilar, Next prerenderiza las

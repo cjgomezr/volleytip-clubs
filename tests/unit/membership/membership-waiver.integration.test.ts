@@ -22,7 +22,7 @@ import {
 } from "../../support/rls";
 
 /**
- * La exención manual del Admin contra `seadragons-dev`, con los adaptadores
+ * La exención manual del Admin contra `volleytip-clubs-dev`, con los adaptadores
  * de verdad y `0055_membership_waiver.sql` aplicada (#457). Lo que ningún
  * doble puede decir: que eximir abre la puerta de socio en la siguiente
  * petición con la misma sesión (la frontera olvida lo que recordaba, #434),
@@ -148,7 +148,7 @@ function createGateways(
   };
 }
 
-describeRls("la exención manual contra seadragons-dev", () => {
+describeRls("la exención manual contra volleytip-clubs-dev", () => {
   it(
     "eximir abre la puerta en la siguiente petición con la misma sesión, retirarla la cierra, y las dos quedan en la bitácora",
     async () => {

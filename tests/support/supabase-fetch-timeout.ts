@@ -6,7 +6,7 @@ import {
 } from "./supabase-retry";
 
 /**
- * A veces una petición a `seadragons-dev` no contesta nunca: ni error ni
+ * A veces una petición a `volleytip-clubs-dev` no contesta nunca: ni error ni
  * respuesta. `withSupabaseRetry` sólo ve lo que falla, así que el test se
  * quedaba esperando hasta agotar su plazo, y el job salía en rojo sin decir que
  * había sido dev (#506). Esto envuelve el `fetch` del proyecto `integration`:

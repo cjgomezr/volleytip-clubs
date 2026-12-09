@@ -2,7 +2,7 @@
 
 **Estado:** aprobado · **Fecha:** 8 de diciembre de 2026 · **Autor:** sesión de planificación (Claude Code)
 
-Fuente: la fila V1 de `docs/plan-maestro.md`, el brief `docs/briefs/volleytip-clubes.md` y el PRD de E25 (rama `prd-e25` de `cjgomezr/sea-dragons-web`), del que salen RF-5 y RF-8. Esta épica toma esos dos requisitos y los amplía. El resto de E25 (el club de la petición, la marca, el registro, la sesión, los correos) es V2 y V3, con dos cambios ya decididos: el club va en la ruta y una persona puede estar en varios clubes.
+Fuente: la fila V1 de `docs/plan-maestro.md`, el brief `docs/briefs/volleytip-clubes.md` y el PRD de E25 (rama `prd-e25` de `cjgomezr/volleytip-clubs`), del que salen RF-5 y RF-8. Esta épica toma esos dos requisitos y los amplía. El resto de E25 (el club de la petición, la marca, el registro, la sesión, los correos) es V2 y V3, con dos cambios ya decididos: el club va en la ruta y una persona puede estar en varios clubes.
 
 Decisiones tomadas en la sesión, que el dueño puede revertir:
 

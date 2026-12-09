@@ -18,7 +18,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El webhook de Stripe contra `seadragons-dev` (#452), con la ruta, el
+ * El webhook de Stripe contra `volleytip-clubs-dev` (#452), con la ruta, el
  * adaptador y `0051_apply_stripe_event.sql` de verdad. La firma la pone el
  * propio test con un secreto de prueba, así que no hace falta la cuenta de
  * Stripe: lo que se prueba es que un evento firmado escribe la membresía y

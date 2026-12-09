@@ -17,7 +17,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Decidir una solicitud contra `seadragons-dev` con los adaptadores de verdad
+ * Decidir una solicitud contra `volleytip-clubs-dev` con los adaptadores de verdad
  * y `0013_decide_role_request.sql` aplicada. Lo que ningún doble puede decir:
  * que aprobar deja solicitud y rol cambiados juntos, que dos Admin decidiendo
  * a la vez dejan una sola decisión, y qué queda en `audit_log`.
@@ -154,7 +154,7 @@ async function readAuditEntries(
   );
 }
 
-describeRls("decidir solicitudes de rol contra seadragons-dev", () => {
+describeRls("decidir solicitudes de rol contra volleytip-clubs-dev", () => {
   it(
     "aprobar cambia la solicitud y el rol, y deja las dos entradas en la bitácora",
     async () => {

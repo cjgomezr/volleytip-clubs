@@ -25,7 +25,7 @@ import {
 import { QUIET_NEWS_NOTICES } from "../helpers/quiet-notifications";
 
 /**
- * Las subidas previas contra `seadragons-dev` con los adaptadores de verdad
+ * Las subidas previas contra `volleytip-clubs-dev` con los adaptadores de verdad
  * (#330). Lo que ningún doble puede decir: que Storage guarda el nombre del
  * archivo en sus metadatos y lo devuelve, que publicar copia el archivo a la
  * carpeta de la publicación y lo sirve, y que quitar una subida la borra.
@@ -137,7 +137,7 @@ async function withCommittee(
   );
 }
 
-describeRls("subidas previas de noticias contra seadragons-dev", () => {
+describeRls("subidas previas de noticias contra volleytip-clubs-dev", () => {
   it(
     "publicar copia la subida a la publicación, la sirve con su nombre y vacía la carpeta de subidas",
     async () => {

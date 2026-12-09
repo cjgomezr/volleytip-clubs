@@ -20,7 +20,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Los adaptadores de los socios de un grupo contra `seadragons-dev` (#227).
+ * Los adaptadores de los socios de un grupo contra `volleytip-clubs-dev` (#227).
  * Van con la llave de servicio, así que lo único que separa un club de otro es
  * el filtro del adaptador y las claves foráneas compuestas de `0015_groups.sql`.
  * Aquí se ve lo que ningún doble puede afirmar: que asignar a dos grupos y
@@ -156,7 +156,7 @@ async function readCounts(
   );
 }
 
-describeRls("los socios de un grupo contra seadragons-dev", () => {
+describeRls("los socios de un grupo contra volleytip-clubs-dev", () => {
   it(
     "asignar a dos grupos y quitar de uno mueve los conteos como pide AC-049",
     async () => {

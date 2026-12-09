@@ -17,7 +17,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El aviso del vídeo de una sesión contra `seadragons-dev` (#966), con los
+ * El aviso del vídeo de una sesión contra `volleytip-clubs-dev` (#966), con los
  * adaptadores de verdad y `0093_event_video_notice.sql` aplicada. Lo que
  * ningún doble dice: que `set_event_video` responde lo que el adaptador
  * espera y que los avisos quedan en `notifications` para la audiencia y no
@@ -130,34 +130,37 @@ async function noticesOf(
   return data;
 }
 
-describeRls("el aviso del vídeo de una sesión contra seadragons-dev", () => {
-  it(
-    "avisa a la audiencia y no a quien lo puso, y cambiar el enlace no vuelve a avisar",
-    async () => {
-      const gateways = readyGateways(
-        createSupabaseSessionVideoGateways(process.env),
-      );
+describeRls(
+  "el aviso del vídeo de una sesión contra volleytip-clubs-dev",
+  () => {
+    it(
+      "avisa a la audiencia y no a quien lo puso, y cambiar el enlace no vuelve a avisar",
+      async () => {
+        const gateways = readyGateways(
+          createSupabaseSessionVideoGateways(process.env),
+        );
 
-      await withScene(async (scene) => {
-        const request = { callerId: scene.coach.id, eventId: scene.eventId };
+        await withScene(async (scene) => {
+          const request = { callerId: scene.coach.id, eventId: scene.eventId };
 
-        await setSessionVideo(gateways, { ...request, url: VIDEO });
-        await setSessionVideo(gateways, { ...request, url: OTHER_VIDEO });
+          await setSessionVideo(gateways, { ...request, url: VIDEO });
+          await setSessionVideo(gateways, { ...request, url: OTHER_VIDEO });
 
-        expect(await noticesOf(scene)).toEqual([
-          {
-            user_id: scene.player.id,
-            type: "event_video_added",
-            data: {
-              eventId: scene.eventId,
-              title: "Entrenamiento con vídeo",
-              startsOn: "2026-07-07",
-              startTime: "19:00",
+          expect(await noticesOf(scene)).toEqual([
+            {
+              user_id: scene.player.id,
+              type: "event_video_added",
+              data: {
+                eventId: scene.eventId,
+                title: "Entrenamiento con vídeo",
+                startsOn: "2026-07-07",
+                startTime: "19:00",
+              },
             },
-          },
-        ]);
-      });
-    },
-    RLS_NETWORK_TEST_TIMEOUT_MS,
-  );
-});
+          ]);
+        });
+      },
+      RLS_NETWORK_TEST_TIMEOUT_MS,
+    );
+  },
+);

@@ -3,7 +3,7 @@ import { assertTestSupabaseEnvironment } from "@/lib/supabase/environment-guard"
 import { loadLocalEnvFile } from "./tests/support/load-local-env";
 
 // Antes que cualquier test pueda abrir un cliente de Supabase real: si
-// `.env.local` apunta a un proyecto que no es `seadragons-dev`, la corrida
+// `.env.local` apunta a un proyecto que no es `volleytip-clubs-dev`, la corrida
 // entera falla aquí, no solo el archivo de test que hubiera intentado usarlo.
 loadLocalEnvFile();
 assertTestSupabaseEnvironment();

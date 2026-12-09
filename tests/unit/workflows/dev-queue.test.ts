@@ -8,13 +8,13 @@ const WORKFLOWS_DIR = path.join(REPO_ROOT, ".github/workflows");
 
 const VISUAL = "visual-baselines.yml";
 
-/** El job que pedía turno en `seadragons-dev` antes de usarlo (#507), y el
+/** El job que pedía turno en `volleytip-clubs-dev` antes de usarlo (#507), y el
  * script con el que lo pedía. Desde el #538 no existen: cada corrida de CI usa
  * su propio Supabase local y no hay base compartida que ordenar. */
 const TURN_JOB = "turno-dev";
 const TURN_SCRIPT = "scripts/wait-for-dev-turn.sh";
 
-/** Los secretos del repositorio que apuntan a `seadragons-dev`. Se quedan en
+/** Los secretos del repositorio que apuntan a `volleytip-clubs-dev`. Se quedan en
  * GitHub (D5 del PRD de E20), pero ningún workflow los lee: si uno volviera a
  * pasarlos, sus tests escribirían otra vez en la base compartida. */
 const DEV_SUPABASE_SECRETS = [
@@ -68,7 +68,7 @@ function secretsReadBy(fileName: string): string[] {
   return [...matches].map((match) => match[1] ?? "");
 }
 
-describe("CI no usa seadragons-dev ni hace cola para usarlo (#538)", () => {
+describe("CI no usa volleytip-clubs-dev ni hace cola para usarlo (#538)", () => {
   it("el script de la cola de turnos ya no existe", () => {
     expect(existsSync(path.join(REPO_ROOT, TURN_SCRIPT))).toBe(false);
   });

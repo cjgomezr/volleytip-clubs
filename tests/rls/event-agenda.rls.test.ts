@@ -22,7 +22,7 @@ import {
 } from "../support/rls";
 
 /**
- * La agenda y el detalle contra `seadragons-dev` con el adaptador real
+ * La agenda y el detalle contra `volleytip-clubs-dev` con el adaptador real
  * (#309). Lo que sólo una base de verdad puede afirmar: que la consulta
  * aplica la audiencia y el periodo, que los conteos y los nombres dejan
  * fuera a quien salió de la audiencia o está dado de baja, y que una página

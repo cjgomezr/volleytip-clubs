@@ -12,7 +12,7 @@ import {
 } from "../../support/rls";
 
 /**
- * El botón de confirmar el correo (#477) contra `seadragons-dev`, con los
+ * El botón de confirmar el correo (#477) contra `volleytip-clubs-dev`, con los
  * adaptadores de verdad. Los escáneres de enlaces del correo de empresa abren
  * la URL antes que la persona; lo que este test comprueba es que esas
  * aperturas no gastan el token en Supabase y que el POST del botón sí lo
@@ -101,7 +101,7 @@ async function pressConfirmButton(tokenHash: string): Promise<string | null> {
   return response.headers.get("location");
 }
 
-describeRls("botón de confirmar el correo contra seadragons-dev", () => {
+describeRls("botón de confirmar el correo contra volleytip-clubs-dev", () => {
   it(
     "abrir el enlace dos veces no gasta el token y el botón lo canjea una vez",
     async () => {

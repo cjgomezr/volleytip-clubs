@@ -68,7 +68,7 @@ jobs:
           DATABASE_URL: ${{ secrets.SUPABASE_PRODUCTION_DB_URL }}
         run: |
           if [ -z "${DATABASE_URL:-}" ]; then
-            echo "::error::falta el secreto SUPABASE_PRODUCTION_DB_URL en Settings > Environments > Production. Es la cadena de conexión de seadragons-prod (dashboard de Supabase > Connect > Session pooler)."
+            echo "::error::falta el secreto SUPABASE_PRODUCTION_DB_URL en Settings > Environments > Production. Es la cadena de conexión de volleytip-clubs-prod (dashboard de Supabase > Connect > Session pooler)."
             exit 1
           fi
       - name: Aplica todas las migraciones del repositorio en orden de nombre

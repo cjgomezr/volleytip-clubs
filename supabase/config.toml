@@ -2,10 +2,10 @@
 # https://supabase.com/docs/guides/local-development/cli/config
 # A string used to distinguish different Supabase projects on the same host. Defaults to the
 # working directory name when running `supabase init`.
-project_id = "sea-dragons-web"
+project_id = "volleytip-clubs"
 
 # Ajustes de este proyecto (#447), para que la base local se comporte como
-# seadragons-dev y quepa en una máquina de 8 GB:
+# volleytip-clubs-dev y quepa en una máquina de 8 GB:
 # - La app sirve en el 3417 (auth.site_url y las redirecciones).
 # - Contraseñas de 8 caracteres como mínimo (FR-002) y correo confirmado
 #   antes de entrar, como en el proyecto alojado.

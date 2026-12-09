@@ -6,7 +6,7 @@ import {
   checkTestSupabaseEnvironment,
 } from "@/lib/supabase/environment-guard";
 
-/** Ref de `seadragons-prod`, escrito a mano y no importado del guardia: si se
+/** Ref de `volleytip-clubs-prod`, escrito a mano y no importado del guardia: si se
  * importara, el test seguiría en verde con la constante equivocada. Es
  * público, viaja en el host de cada petición del navegador. */
 const PRODUCTION_SUPABASE_PROJECT_REF = "zgnniwdivhhlepytzsms";
@@ -42,11 +42,11 @@ describe("guardia de entorno de tests", () => {
 
     expect(check.kind).toBe("wrong-project");
     if (check.kind === "wrong-project") {
-      expect(check.message).toContain("seadragons-prod");
+      expect(check.message).toContain("volleytip-clubs-prod");
       expect(check.message).toContain(PRODUCTION_SUPABASE_PROJECT_REF);
     }
     expect(() => assertTestSupabaseEnvironment(env)).toThrowError(
-      /seadragons-prod/,
+      /volleytip-clubs-prod/,
     );
   });
 
@@ -84,6 +84,19 @@ describe("guardia de entorno de tests", () => {
     const env = { [SUPABASE_URL_ENV]: url };
 
     expect(checkTestSupabaseEnvironment(env).kind).toBe("wrong-project");
+  });
+
+  it("nombra el proyecto de desarrollo como el permitido cuando la URL apunta a otro", () => {
+    const env = { [SUPABASE_URL_ENV]: "https://otro-proyecto.supabase.co" };
+
+    const check = checkTestSupabaseEnvironment(env);
+
+    expect(check.kind).toBe("wrong-project");
+    if (check.kind === "wrong-project") {
+      expect(check.message).toContain(
+        `volleytip-clubs-dev, ${DEVELOPMENT_SUPABASE_PROJECT_REF}`,
+      );
+    }
   });
 
   it("dice en el error que el Supabase local también se admite", () => {

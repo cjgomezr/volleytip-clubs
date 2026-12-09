@@ -14,7 +14,7 @@ import {
 
 /**
  * Lo que la cáscara lee para la alerta de pago fallido (#474) contra
- * `seadragons-dev`, con el cliente de la sesión del socio: su membresía en
+ * `volleytip-clubs-dev`, con el cliente de la sesión del socio: su membresía en
  * `past_due` y la fecha de la última cuota fallida. Un pack fallido (un
  * cargo, sin factura) no cuenta.
  */

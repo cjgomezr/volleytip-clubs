@@ -129,7 +129,7 @@ describe("bundle de cliente", () => {
   });
 
   // #448 sumó la cadena de conexión de desarrollo, con su contraseña: si
-  // llegara al bundle, cualquiera podría escribir en seadragons-dev.
+  // llegara al bundle, cualquiera podría escribir en volleytip-clubs-dev.
   it("busca las siete variables secretas de hoy y el prefijo de clave", () => {
     expect(forbiddenNeedles(readEnvironmentManifest())).toEqual([
       "SUPABASE_SERVICE_ROLE_KEY",

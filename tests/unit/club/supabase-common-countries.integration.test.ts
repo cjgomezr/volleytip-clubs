@@ -15,7 +15,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Los países más comunes del club contra `seadragons-dev` (#864, RF-11 del
+ * Los países más comunes del club contra `volleytip-clubs-dev` (#864, RF-11 del
  * PRD de E33). Va con la llave de servicio, que se salta RLS, así que lo único
  * que separa un club de otro es el filtro del adaptador (NFR-009).
  *
@@ -73,34 +73,39 @@ async function withMembers<T>(
   });
 }
 
-describeRls("los países más comunes del club contra seadragons-dev", () => {
-  it(
-    "cuenta sólo los del club, de más a menos, por código al empatar, y cae al país del club si no hay",
-    async () => {
-      const serviceClient = createServiceRoleTestClient(process.env);
-      const { countries } = createCommonCountriesGateways(serviceClient.client);
+describeRls(
+  "los países más comunes del club contra volleytip-clubs-dev",
+  () => {
+    it(
+      "cuenta sólo los del club, de más a menos, por código al empatar, y cae al país del club si no hay",
+      async () => {
+        const serviceClient = createServiceRoleTestClient(process.env);
+        const { countries } = createCommonCountriesGateways(
+          serviceClient.client,
+        );
 
-      await withClubs(serviceClient, async ([ownId, otherId, emptyId]) => {
-        const seeds: readonly CountrySeed[] = [
-          { clubId: ownId, country: "NZ" },
-          { clubId: ownId, country: "AU" },
-          { clubId: ownId, country: "ES" },
-          { clubId: ownId, country: "AU" },
-          { clubId: ownId, country: "CO" },
-          { clubId: ownId, country: null },
-          { clubId: otherId, country: "AR" },
-        ];
+        await withClubs(serviceClient, async ([ownId, otherId, emptyId]) => {
+          const seeds: readonly CountrySeed[] = [
+            { clubId: ownId, country: "NZ" },
+            { clubId: ownId, country: "AU" },
+            { clubId: ownId, country: "ES" },
+            { clubId: ownId, country: "AU" },
+            { clubId: ownId, country: "CO" },
+            { clubId: ownId, country: null },
+            { clubId: otherId, country: "AR" },
+          ];
 
-        await withMembers(serviceClient, seeds, async () => {
-          expect(
-            rankCommonCountries(await countries.listMemberCountries(ownId)),
-          ).toEqual(["AU", "CO", "ES", "NZ"]);
-          expect(
-            rankCommonCountries(await countries.listMemberCountries(emptyId)),
-          ).toEqual([CLUB_HOME_COUNTRY]);
+          await withMembers(serviceClient, seeds, async () => {
+            expect(
+              rankCommonCountries(await countries.listMemberCountries(ownId)),
+            ).toEqual(["AU", "CO", "ES", "NZ"]);
+            expect(
+              rankCommonCountries(await countries.listMemberCountries(emptyId)),
+            ).toEqual([CLUB_HOME_COUNTRY]);
+          });
         });
-      });
-    },
-    RLS_NETWORK_TEST_TIMEOUT_MS,
-  );
-});
+      },
+      RLS_NETWORK_TEST_TIMEOUT_MS,
+    );
+  },
+);

@@ -12,7 +12,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Las dos lecturas de la pantalla de administración contra `seadragons-dev`.
+ * Las dos lecturas de la pantalla de administración contra `volleytip-clubs-dev`.
  * Van con la llave de servicio, que se salta RLS, así que lo único que separa
  * un club de otro es el filtro del adaptador (NFR-009). Los dobles de los
  * tests de ruta no lo ven; esto sí.
@@ -82,7 +82,7 @@ async function seedRequests(
   }
 }
 
-describeRls("las lecturas de administración contra seadragons-dev", () => {
+describeRls("las lecturas de administración contra volleytip-clubs-dev", () => {
   it(
     "devuelven sólo los socios y las solicitudes pendientes del club pedido, en orden",
     async () => {

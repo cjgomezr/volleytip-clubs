@@ -80,7 +80,7 @@ describe.skipIf(!hasCredentials)("audit_log: RLS y concurrencia", () => {
       { auth: { persistSession: false, autoRefreshToken: false } },
     );
 
-    // Por `slug`, no "el primer club que salga": `seadragons-dev` acumula
+    // Por `slug`, no "el primer club que salga": `volleytip-clubs-dev` acumula
     // clubes efímeros que otras suites crean y borran, y si a esta le tocaba
     // uno de ésos mientras su dueña lo borraba, las escrituras de abajo caían
     // por clave foránea (23503). El club de la instalación no lo borra nadie.

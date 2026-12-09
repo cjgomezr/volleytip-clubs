@@ -36,7 +36,7 @@ describe("CLAUDE.md sobre los tests de integración y Playwright", () => {
     expect(definitionOfDone).toContain("checks.yml");
   });
 
-  // Desde el #538 CI no usa seadragons-dev: cada corrida levanta su propio
+  // Desde el #538 CI no usa volleytip-clubs-dev: cada corrida levanta su propio
   // Supabase local. Las máquinas siguen contra dev, y ahí la reserva de socios
   // de prueba (#415) sigue haciendo falta.
   it("dice en la Definition of Done que CI corre los de integración contra un Supabase local y las máquinas contra dev", () => {
@@ -45,9 +45,11 @@ describe("CLAUDE.md sobre los tests de integración y Playwright", () => {
       "## Definition of Done",
     );
 
-    expect(definitionOfDone).toContain("CI never touches `seadragons-dev`");
+    expect(definitionOfDone).toContain(
+      "CI never touches `volleytip-clubs-dev`",
+    );
     expect(definitionOfDone).toContain("against a local Supabase");
-    expect(definitionOfDone).toContain("seadragons-dev");
+    expect(definitionOfDone).toContain("volleytip-clubs-dev");
     expect(definitionOfDone).toContain("tests/support/test-member-pool.ts");
   });
 
@@ -80,7 +82,7 @@ describe("CLAUDE.md sobre los tests de integración y Playwright", () => {
 
     expect(section).toMatch(/local Supabase/);
     expect(section).toMatch(
-      /seadragons-dev[^.]*by hand|by hand[^.]*seadragons-dev/,
+      /volleytip-clubs-dev[^.]*by hand|by hand[^.]*volleytip-clubs-dev/,
     );
   });
 });

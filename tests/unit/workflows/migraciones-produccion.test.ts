@@ -13,7 +13,7 @@ const WORKFLOW_PATH = path.join(
   ".github/workflows/migraciones-produccion.yml",
 );
 
-/** El secreto con la conexión a `seadragons-prod`. El workflow lo referencia
+/** El secreto con la conexión a `volleytip-clubs-prod`. El workflow lo referencia
  * por nombre; el valor lo pone una persona en el entorno de Actions. */
 const CREDENTIAL_SECRET = "SUPABASE_PRODUCTION_DB_URL";
 /** Entorno de GitHub Actions en el que vive ese secreto. Declararlo es lo que

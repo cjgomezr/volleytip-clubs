@@ -23,7 +23,7 @@ import {
 } from "../../support/rls";
 
 /**
- * Pasar lista contra `seadragons-dev` (#393), con los adaptadores de verdad y
+ * Pasar lista contra `volleytip-clubs-dev` (#393), con los adaptadores de verdad y
  * `0044_save_attendance_sheet.sql` aplicada. Lo que ningún doble dice: que la
  * lectura de la audiencia, de las respuestas y de las filas guardadas casa con
  * el esquema, que la función se llama con lo que espera, y que dos guardados
