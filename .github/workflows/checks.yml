@@ -185,6 +185,10 @@ jobs:
       - name: Levanta Supabase local
         if: steps.repo.outputs.bootstrapped == 'true' && steps.texto.outputs.solo_texto != 'true'
         uses: ./.github/actions/supabase-local
+      # Sin el proyecto `isolation`: ataca la app arrancada, que aquí todavía no
+      # lo está, y va en su propio paso al final (#9). No puede estarlo: los
+      # tests de captura de UI necesitan libre su puerto.
+      #
       # `RUN_INTEGRATION_TESTS=1` porque fuera de CI esas pruebas se saltan
       # (#415): el Stop gate de cada worker las corría tras cada turno y el
       # proyecto de desarrollo se acercaba al límite de usuarios de Supabase.
@@ -199,7 +203,7 @@ jobs:
       # negada y el valor que se quiere va en medio.
       - name: Tests
         if: steps.repo.outputs.bootstrapped == 'true'
-        run: npm test
+        run: npm test -- --project '!isolation'
         env:
           RUN_INTEGRATION_TESTS: ${{ steps.texto.outputs.solo_texto != 'true' && '1' || '' }}
           STRIPE_SECRET_KEY: ${{ steps.texto.outputs.solo_texto != 'true' && secrets.STRIPE_SECRET_KEY || '' }}
@@ -222,3 +226,22 @@ jobs:
       - name: Bundle del navegador sin secretos
         if: steps.repo.outputs.bootstrapped == 'true'
         run: npm run check:client-bundle
+      # La suite de aislamiento entre clubes (#9) ataca la app compilada por
+      # HTTP, con la sesión de miembros de dos clubes que siembra en el Supabase
+      # local de este job. Mismo salto que los demás tests de red.
+      - name: Arranca la aplicación
+        if: steps.repo.outputs.bootstrapped == 'true' && steps.texto.outputs.solo_texto != 'true'
+        run: |
+          nohup npm run start > app.log 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -sf http://localhost:3417/api/v1/health > /dev/null && exit 0
+            sleep 1
+          done
+          echo "::error title=Aislamiento::la aplicación no contestó en http://localhost:3417/api/v1/health en 60 segundos"
+          tail -n 50 app.log
+          exit 1
+      - name: Tests de aislamiento entre clubes
+        if: steps.repo.outputs.bootstrapped == 'true' && steps.texto.outputs.solo_texto != 'true'
+        run: npm test -- --project isolation
+        env:
+          RUN_INTEGRATION_TESTS: "1"
