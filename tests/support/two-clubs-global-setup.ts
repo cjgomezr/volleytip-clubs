@@ -21,7 +21,7 @@ async function describeAppFailure(appUrl: string): Promise<string | null> {
       ? null
       : `${appUrl}${HEALTH_PATH} contestó ${response.status}`;
   } catch {
-    return `la app no contesta en ${appUrl}; arráncala con npm run dev`;
+    return `la app no contesta en ${appUrl}; arráncala y corre RUN_INTEGRATION_TESTS=1 npm test -- --project isolation`;
   }
 }
 
@@ -37,6 +37,18 @@ async function findSkipReason(appUrl: string): Promise<string | null> {
     throw new Error(`La suite de aislamiento no puede correr: ${appFailure}`);
   }
   return appFailure;
+}
+
+/** Borra los clubes al cerrar. Vitest imprime el error de un cierre pero sale
+ * en verde, así que un resto sin borrar pone también el código de salida. */
+export async function removeOrFailRun(
+  remove: () => Promise<string | null>,
+): Promise<void> {
+  const failure = await remove();
+  if (failure !== null) {
+    process.exitCode = 1;
+    throw new Error(`No se pudo borrar los clubes de prueba: ${failure}`);
+  }
 }
 
 /** Siembra los dos clubes una vez por corrida y los borra al terminar, haya
@@ -58,14 +70,12 @@ export default async function prepareTwoClubs(
 
   const deps = createTwoClubsDependencies(process.env, createRunId());
   await deleteStaleTestClubs(deps);
-  const { clubs, remove } = await seedTwoClubs(deps);
-
-  async function removeOrThrow(): Promise<void> {
-    const failure = await remove();
-    if (failure !== null) {
-      throw new Error(`No se pudo borrar los clubes de prueba: ${failure}`);
-    }
+  if (deps.directoryEmailSends === null) {
+    console.warn(
+      "⚠ directory_email_sends se queda sin sembrar: en este Supabase no hay permiso para borrarla después.",
+    );
   }
+  const { clubs, remove } = await seedTwoClubs(deps);
 
   try {
     const [a, b] = await Promise.all([
@@ -83,8 +93,8 @@ export default async function prepareTwoClubs(
       },
     });
   } catch (failure) {
-    await removeOrThrow();
+    await removeOrFailRun(remove);
     throw failure;
   }
-  return removeOrThrow;
+  return () => removeOrFailRun(remove);
 }

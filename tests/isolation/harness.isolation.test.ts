@@ -128,8 +128,34 @@ describeWithTwoClubs("dos clubes de prueba", ({ clubs }) => {
     },
   );
 
-  it("el nombre de B lleva su marcador, y nada de A lo lleva", () => {
-    expect(clubs.b.name).toContain(clubs.b.marker);
+  it.each(["name", "registration_name", "team_a_name", "team_b_name"])(
+    "el texto %s del club B lleva su marcador",
+    async (column) => {
+      const { data, error } = await client()
+        .from("clubs")
+        .select(column)
+        .eq("id", clubs.b.id)
+        .single();
+
+      expect(error).toBeNull();
+      expect(JSON.stringify(data)).toContain(clubs.b.marker);
+    },
+  );
+
+  it("cada aviso de B lleva su marcador en los datos", async () => {
+    const { data, error } = await client()
+      .from("notifications")
+      .select("data")
+      .eq("club_id", clubs.b.id);
+
+    expect(error).toBeNull();
+    expect(data).not.toEqual([]);
+    for (const row of data!) {
+      expect(JSON.stringify(row)).toContain(clubs.b.marker);
+    }
+  });
+
+  it("nada de A lleva el marcador de B", () => {
     expect(JSON.stringify(clubs.a)).not.toContain(clubs.b.marker);
   });
 });

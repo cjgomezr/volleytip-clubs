@@ -717,6 +717,8 @@ export function buildClubDataset(seed: ClubSeed): ClubDataset {
       slug,
       name: clubNameOf(marker),
       registration_name: marker,
+      team_a_name: `Azul ${marker}`,
+      team_b_name: `Oro ${marker}`,
       logo_path: logoPath,
     },
     rows: {
