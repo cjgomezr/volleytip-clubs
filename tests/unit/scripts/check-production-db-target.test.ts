@@ -157,6 +157,18 @@ describe("check-production-db-target.sh", () => {
       `postgresql://postgres:${TEST_PASSWORD}@db.${DEVELOPMENT_SUPABASE_PROJECT_REF}.supabase.co:5432/postgres?application_name=a@db.${PRODUCTION_SUPABASE_PROJECT_REF}.supabase.co`,
     ],
     [
+      "una coma codificada en el host, que libpq lee como lista de hosts",
+      `postgresql://postgres.${PRODUCTION_SUPABASE_PROJECT_REF}:${TEST_PASSWORD}@evil.example.com%2Caws-0.pooler.supabase.com:5432/postgres`,
+    ],
+    [
+      "cualquier otro porcentaje en el host",
+      `postgresql://postgres.${PRODUCTION_SUPABASE_PROJECT_REF}:${TEST_PASSWORD}@aws-0%2Epooler.supabase.com:5432/postgres`,
+    ],
+    [
+      "un sslmode que deja viajar la contraseña sin cifrar",
+      `${poolerUrl(PRODUCTION_SUPABASE_PROJECT_REF)}?sslmode=disable`,
+    ],
+    [
       "una lista de hosts",
       `postgresql://postgres.${PRODUCTION_SUPABASE_PROJECT_REF}:${TEST_PASSWORD}@db.${DEVELOPMENT_SUPABASE_PROJECT_REF}.supabase.co,aws-0.pooler.supabase.com/postgres`,
     ],
