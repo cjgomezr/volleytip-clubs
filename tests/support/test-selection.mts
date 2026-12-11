@@ -21,6 +21,17 @@ export const INTEGRATION_TEST_PATTERNS = [
   "tests/rls/**",
 ] as const;
 
+/** La suite de aislamiento entre clubes (#9). Va aparte de las demás de red
+ * porque además necesita la app arrancada y siembra dos clubes por corrida. */
+export const ISOLATION_TEST_PATTERNS = [
+  "tests/isolation/**/*.isolation.test.ts",
+] as const;
+
+const NETWORK_TEST_PATTERNS = [
+  ...INTEGRATION_TEST_PATTERNS,
+  ...ISOLATION_TEST_PATTERNS,
+] as const;
+
 type Environment = Readonly<Record<string, string | undefined>>;
 
 function areIntegrationTestsEnabled(env: Environment): boolean {
@@ -33,7 +44,7 @@ export function selectExcludedTests(env: Environment): readonly string[] {
   if (areIntegrationTestsEnabled(env)) {
     return configDefaults.exclude;
   }
-  return [...configDefaults.exclude, ...INTEGRATION_TEST_PATTERNS];
+  return [...configDefaults.exclude, ...NETWORK_TEST_PATTERNS];
 }
 
 /** La línea que avisa del salto, o `null` si no hubo salto. */
@@ -43,5 +54,5 @@ export function describeSkippedIntegrationTests(
   if (areIntegrationTestsEnabled(env)) {
     return null;
   }
-  return `Tests de integración y de RLS saltados (${INTEGRATION_TEST_PATTERNS.join(", ")}): corren en CI; para correrlos aquí, ${RUN_INTEGRATION_TESTS_ENV}=${ENABLED_VALUE} npm test.`;
+  return `Tests de integración, de RLS y de aislamiento saltados (${NETWORK_TEST_PATTERNS.join(", ")}): corren en CI; para correrlos aquí, ${RUN_INTEGRATION_TESTS_ENV}=${ENABLED_VALUE} npm test.`;
 }

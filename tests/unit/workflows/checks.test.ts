@@ -241,7 +241,7 @@ describe("workflow de checks", () => {
     const installIndex = steps.findIndex((step) =>
       step.uses?.includes("playwright-browsers"),
     );
-    const testIndex = steps.findIndex((step) => step.run === "npm test");
+    const testIndex = steps.findIndex((step) => step.name === "Tests");
 
     expect(installIndex).toBeGreaterThanOrEqual(0);
     expect(testIndex).toBeGreaterThan(installIndex);
