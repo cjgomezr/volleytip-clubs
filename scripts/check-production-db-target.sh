@@ -36,8 +36,13 @@ fail() {
 # la contraseña va como %40). Una lista de hosts separada por comas no encaja
 # a propósito: psql probaría cada uno y sólo se habría comprobado el primero.
 URL_PATTERN='^postgres(ql)?://([^:@/]+)(:[^@/]*)?@([^@:/?,]+)(:[0-9]+)?(/[^?]*)?(\?.*)?$'
-# libpq deja que estos parámetros de la query reemplacen el host de la URL.
-HOST_OVERRIDE_PATTERN='(^|[?&])(host|hostaddr)='
+# La query se admite sólo con claves que no cambian a dónde conecta psql.
+# Es una lista de permitidas y no de prohibidas porque libpq deja que la query
+# reemplace el host o el usuario (que en el pooler lleva el ref), y decodifica
+# también las claves: `h%6Fst=` es `host=`. Una contraseña con `/` sin
+# codificar o un host IPv6 tampoco encajan; se rechazan, del lado seguro.
+SAFE_QUERY_KEY='(sslmode|application_name|connect_timeout)=[^&]*'
+SAFE_QUERY_PATTERN="^(\\?${SAFE_QUERY_KEY}(&${SAFE_QUERY_KEY})*)?$"
 POOLER_USER_PATTERN='^postgres\.([a-z0-9]+)$'
 POOLER_HOST_PATTERN='\.pooler\.supabase\.com$'
 DIRECT_HOST_PATTERN='^db\.([a-z0-9]+)\.supabase\.co$'
@@ -63,8 +68,8 @@ main() {
   fi
 
   local user="${BASH_REMATCH[2]}" host="${BASH_REMATCH[4]}" query="${BASH_REMATCH[7]}"
-  if [[ "$query" =~ $HOST_OVERRIDE_PATTERN ]]; then
-    fail "el secreto $SECRET_NAME lleva host= o hostaddr= en la query, que cambian el host al que conecta psql. Pon la cadena de $PRODUCTION_PROJECT_NAME tal como la da Supabase, sin ellos."
+  if ! [[ "$query" =~ $SAFE_QUERY_PATTERN ]]; then
+    fail "el secreto $SECRET_NAME lleva en la query parámetros que pueden cambiar a dónde conecta psql (sólo se admiten sslmode, application_name y connect_timeout). Pon la cadena de $PRODUCTION_PROJECT_NAME tal como la da Supabase."
   fi
   local ref
   ref="$(project_ref_of "$user" "$host")"

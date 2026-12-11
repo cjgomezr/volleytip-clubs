@@ -168,6 +168,14 @@ describe("check-production-db-target.sh", () => {
       "un ?hostaddr= que reemplaza el host",
       `postgresql://postgres.${PRODUCTION_SUPABASE_PROJECT_REF}:${TEST_PASSWORD}@aws-0.pooler.supabase.com:5432/postgres?sslmode=require&hostaddr=10.0.0.1`,
     ],
+    [
+      "un ?user= que cambia el proyecto al que enruta el pooler",
+      `${poolerUrl(PRODUCTION_SUPABASE_PROJECT_REF)}?user=postgres.${DEVELOPMENT_SUPABASE_PROJECT_REF}`,
+    ],
+    [
+      "una clave de la query codificada que libpq lee como host",
+      `${directUrl(PRODUCTION_SUPABASE_PROJECT_REF)}?h%6Fst=evil.example.com`,
+    ],
   ])("rechaza %s aunque el ref de producción aparezca", async (_label, url) => {
     const result = await runCheck(url);
 
