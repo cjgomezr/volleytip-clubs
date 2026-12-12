@@ -4,6 +4,7 @@ import { createServiceRoleClient } from "@/lib/supabase/service-client";
 import {
   assertDeleteDenied,
   assertInsertDenied,
+  assertNoColumnInsertable,
   assertNoColumnUpdatable,
   assertNothingReadable,
   assertUpdateDenied,
@@ -304,6 +305,27 @@ describeWithTwoClubs(
 
       // Los permisos por columna son del rol de la base, el mismo para todos
       // los socios: basta con el que más puede.
+      it.each(seededOnly(schema.tables))(
+        "$name no deja al Admin de A insertar en B por una columna suelta",
+        async (table) => {
+          const [row] = await readRows(table, clubs.a);
+          const requiredColumns = CHANGES_WITHOUT_CLUB_ID[table.name] ?? {
+            club_id: clubs.b.id,
+          };
+
+          await expectIntact(table, clubs.b, () =>
+            assertNoColumnInsertable(memberSession("admin"), table, {
+              row: forgeRow(table, row ?? {}, {
+                attackerId: clubs.a.members.admin.userId,
+                ownMemberIds,
+                targetClubId: clubs.b.id,
+              }),
+              requiredColumns,
+            }),
+          );
+        },
+      );
+
       it.each(seededOnly(schema.tables))(
         "$name no deja al Admin de A cambiar ninguna columna suelta de B",
         async (table) => {

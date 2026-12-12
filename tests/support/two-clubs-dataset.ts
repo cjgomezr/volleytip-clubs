@@ -269,7 +269,7 @@ function newEventIds(size: number): EventIds {
 }
 
 /** El calendario: por cada serie, un evento pasado y uno que viene, éste con
- * portada y grupo. */
+ * portada. Los grupos son del primero de los que vienen. */
 function seedCalendar(
   context: SeedContext,
   ids: EventIds,

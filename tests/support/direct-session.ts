@@ -8,6 +8,8 @@ import { withSupabaseRetry } from "./supabase-retry";
 
 export type Row = Readonly<Record<string, unknown>>;
 
+type RowFilter = { readonly column: string; readonly value: string };
+
 type CountedResult = {
   readonly count: number | null;
   readonly error: RlsQueryResult["error"];
@@ -23,11 +25,22 @@ const GENERATED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
 
 export const PERMISSION_DENIED_CODE = "42501";
 
-/** Una restricción que llama a una función sin permiso da el mismo código
- * (`event_series` tiene una), pero para entonces la política ya dejó pasar la
- * fila. Sólo cuenta la negación de la tabla o la de la política. */
-const TABLE_DENIAL =
-  /^(permission denied for table|new row violates row-level security policy)/;
+function isTablePrivilegeDenial(table: string, message: string): boolean {
+  return message === `permission denied for table ${table}`;
+}
+
+/** Un disparador o una restricción que tocan otra tabla u otra función sin
+ * permiso dan el mismo código (`news_post_attachments` y `event_series` tienen
+ * uno de cada), y no prueban que la tabla atacada esté cerrada. Sólo cuenta la
+ * negación que la nombra a ella. */
+function isDenialOf(table: string, message: string): boolean {
+  return (
+    isTablePrivilegeDenial(table, message) ||
+    message.startsWith(
+      `new row violates row-level security policy for table "${table}"`,
+    )
+  );
+}
 
 export function writableColumns(table: SchemaTable): readonly string[] {
   const generated = GENERATED_COLUMNS[table.name] ?? [];
@@ -45,7 +58,7 @@ function keyOf(table: SchemaTable, row: Row): Record<string, unknown> {
 export async function readRowsAsService(
   service: SupabaseClient,
   table: string,
-  { column, value }: { readonly column: string; readonly value: string },
+  { column, value }: RowFilter,
 ): Promise<readonly Row[]> {
   const { data, error } = await withSupabaseRetry(`leer ${table}`, () =>
     service.from(table).select("*").eq(column, value),
@@ -60,31 +73,37 @@ export async function readRowsAsService(
 
 /** Afirma que no llega ninguna fila. `select *` se niega entero en cuanto
  * falta el permiso de una sola columna, así que después pide cada una por
- * separado: `clubs` es legible sin sesión justo por ahí. */
+ * separado: `clubs` es legible sin sesión justo por ahí. Si ni la columna del
+ * filtro se puede leer, las pide sin filtrar: cualquier fila cuenta. */
 export async function assertNothingReadable(
   attacker: RlsClient,
   table: SchemaTable,
-  onlyRowsOf?: { readonly column: string; readonly value: string },
+  onlyRowsOf?: RowFilter,
 ): Promise<void> {
-  let isWholeRowDenied = false;
-  await assertDenied(attacker, async (client) => {
-    const query = client.from(table.name).select("*");
-    const result = await (onlyRowsOf === undefined
-      ? query
-      : query.eq(onlyRowsOf.column, onlyRowsOf.value));
-    isWholeRowDenied = result.error !== null;
-    return result;
-  });
-  if (!isWholeRowDenied) {
+  /** Afirma que `columns` no enseña nada y dice si fue por falta de permiso. */
+  async function isDenied(
+    columns: string,
+    filter: RowFilter | undefined,
+  ): Promise<boolean> {
+    let hasError = false;
+    await assertDenied(attacker, async (client) => {
+      const query = client.from(table.name).select(columns);
+      const result = await (filter === undefined
+        ? query
+        : query.eq(filter.column, filter.value));
+      hasError = result.error !== null;
+      return result;
+    });
+    return hasError;
+  }
+
+  if (!(await isDenied("*", onlyRowsOf))) {
     return;
   }
-  await Promise.all(
-    table.columns.map((column) =>
-      assertDenied(attacker, (client) =>
-        client.from(table.name).select(column),
-      ),
-    ),
-  );
+  const isFilterUnreadable =
+    onlyRowsOf === undefined || (await isDenied(onlyRowsOf.column, onlyRowsOf));
+  const filter = isFilterUnreadable ? undefined : onlyRowsOf;
+  await Promise.all(table.columns.map((column) => isDenied(column, filter)));
 }
 
 /** `assertDenied` mira las filas devueltas, y una escritura no devuelve
@@ -92,13 +111,14 @@ export async function assertNothingReadable(
  * quien ataca no puede leer, así que se cuentan las afectadas. */
 async function assertNoRowWritten(
   attacker: RlsClient,
+  table: SchemaTable,
   write: (client: SupabaseClient) => PromiseLike<CountedResult>,
 ): Promise<void> {
   await assertDenied(attacker, async (client) => {
     const { count, error } = await write(client);
     if (
       error?.code === PERMISSION_DENIED_CODE &&
-      !TABLE_DENIAL.test(error.message)
+      !isDenialOf(table.name, error.message)
     ) {
       throw new Error(
         `La tabla dejó pasar la escritura y la paró otra cosa: ${error.message}`,
@@ -156,11 +176,40 @@ export async function assertInsertDenied(
 ): Promise<void> {
   await Promise.all(
     rows.map((row) =>
-      assertNoRowWritten(attacker, (client) =>
+      assertNoRowWritten(attacker, table, (client) =>
         client.from(table.name).insert(row, { count: "exact" }),
       ),
     ),
   );
+}
+
+/** Con un `grant insert (columna)`, la fila entera se niega por las columnas
+ * que faltan y tapa que las otras sí entran. Si fue el permiso quien la negó,
+ * manda sólo `requiredColumns`, sin las que ninguna fila podría entrar: la
+ * única respuesta buena es otra vez la falta de permiso. */
+export async function assertNoColumnInsertable(
+  attacker: RlsClient,
+  table: SchemaTable,
+  {
+    row,
+    requiredColumns,
+  }: { readonly row: Row; readonly requiredColumns: Row },
+): Promise<void> {
+  const whole = await attacker.client.from(table.name).insert(row);
+  if (
+    whole.error === null ||
+    !isTablePrivilegeDenial(table.name, whole.error.message)
+  ) {
+    return;
+  }
+  const { error } = await attacker.client
+    .from(table.name)
+    .insert(requiredColumns);
+  if (error === null || !isTablePrivilegeDenial(table.name, error.message)) {
+    throw new Error(
+      `${table.name} deja insertar ${Object.keys(requiredColumns).join(", ")}: ${error?.message ?? "la fila entró"}`,
+    );
+  }
 }
 
 export async function assertUpdateDenied(
@@ -170,7 +219,7 @@ export async function assertUpdateDenied(
 ): Promise<void> {
   await Promise.all(
     rows.map((row) =>
-      assertNoRowWritten(attacker, (client) =>
+      assertNoRowWritten(attacker, table, (client) =>
         client
           .from(table.name)
           .update(changes, { count: "exact" })
@@ -206,7 +255,7 @@ export async function assertDeleteDenied(
 ): Promise<void> {
   await Promise.all(
     rows.map((row) =>
-      assertNoRowWritten(attacker, (client) =>
+      assertNoRowWritten(attacker, table, (client) =>
         client
           .from(table.name)
           .delete({ count: "exact" })
