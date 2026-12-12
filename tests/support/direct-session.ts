@@ -23,6 +23,12 @@ const GENERATED_COLUMNS: Readonly<Record<string, readonly string[]>> = {
 
 export const PERMISSION_DENIED_CODE = "42501";
 
+/** Una restricción que llama a una función sin permiso da el mismo código
+ * (`event_series` tiene una), pero para entonces la política ya dejó pasar la
+ * fila. Sólo cuenta la negación de la tabla o la de la política. */
+const TABLE_DENIAL =
+  /^(permission denied for table|new row violates row-level security policy)/;
+
 export function writableColumns(table: SchemaTable): readonly string[] {
   const generated = GENERATED_COLUMNS[table.name] ?? [];
   return table.columns.filter((column) => !generated.includes(column));
@@ -84,12 +90,20 @@ export async function assertNothingReadable(
 /** `assertDenied` mira las filas devueltas, y una escritura no devuelve
  * ninguna. Pedirlas haría pasar por negada una escritura que sí ocurrió y que
  * quien ataca no puede leer, así que se cuentan las afectadas. */
-function assertNoRowWritten(
+async function assertNoRowWritten(
   attacker: RlsClient,
   write: (client: SupabaseClient) => PromiseLike<CountedResult>,
 ): Promise<void> {
-  return assertDenied(attacker, async (client) => {
+  await assertDenied(attacker, async (client) => {
     const { count, error } = await write(client);
+    if (
+      error?.code === PERMISSION_DENIED_CODE &&
+      !TABLE_DENIAL.test(error.message)
+    ) {
+      throw new Error(
+        `La tabla dejó pasar la escritura y la paró otra cosa: ${error.message}`,
+      );
+    }
     if (error === null && count === null) {
       throw new Error("La base no dijo cuántas filas cambió la escritura.");
     }
