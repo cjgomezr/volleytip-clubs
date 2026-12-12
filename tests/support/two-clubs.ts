@@ -68,6 +68,8 @@ const CLUB_FOLDERS: readonly {
 export type TestClubMember = {
   readonly userId: string;
   readonly email: string;
+  /** Para abrir una sesión directa a la base con `createRlsClient`. */
+  readonly password: string;
   readonly role: ClubMemberRole;
   readonly isActive: boolean;
   /** La cabecera `Cookie` con su sesión abierta. */
@@ -229,9 +231,12 @@ async function leaseClubMembers(
   for (const { key, role, isActive } of CLUB_MEMBERS) {
     const lease = await leasePooledMember(deps.pool, POOL_NAMESPACE);
     onLease(lease);
-    const { id, email } = lease.member;
+    const { id, email, password } = lease.member;
     const cookieHeader = await deps.openSession(lease.member);
-    members.push([key, { userId: id, email, role, isActive, cookieHeader }]);
+    members.push([
+      key,
+      { userId: id, email, password, role, isActive, cookieHeader },
+    ]);
   }
   return Object.fromEntries(members) as TestClub["members"];
 }

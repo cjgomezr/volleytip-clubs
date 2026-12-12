@@ -280,7 +280,7 @@ export async function assertDenied(
   const rowCount = Array.isArray(data) ? data.length : data == null ? 0 : 1;
   if (rowCount > 0) {
     throw new Error(
-      `Se esperaba que RLS negara la consulta, pero devolvió ${rowCount} fila(s).`,
+      `Se esperaba que RLS negara la consulta, pero devolvió ${rowCount} fila(s). La primera: ${JSON.stringify(Array.isArray(data) ? data[0] : data)}`,
     );
   }
 }
