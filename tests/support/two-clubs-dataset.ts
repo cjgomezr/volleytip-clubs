@@ -125,6 +125,16 @@ function mondayOf(now: Date): string {
   return dateInDays(now, -daysSinceMonday);
 }
 
+/** A quién se dirige la fila `index`: la primera, a los grupos del club; las
+ * demás, a todo el club. Así B tiene de las dos clases, y una política que se
+ * olvide del club en cualquiera de sus dos ramas deja ver algo. */
+function audienceOf<Wide extends string>(
+  index: number,
+  wide: Wide,
+): "groups" | Wide {
+  return index === 0 ? "groups" : wide;
+}
+
 function newIds(count: number): readonly string[] {
   return Array.from({ length: count }, () => randomUUID());
 }
@@ -281,7 +291,7 @@ function seedCalendar(
     location: label("Piscina", index),
     notes: label("Notas", index),
     start_time: "19:00",
-    audience: "groups",
+    audience: audienceOf(index, "all"),
   });
   return {
     files: ids.covers.flatMap((id) =>
@@ -304,10 +314,10 @@ function seedCalendar(
         ends_on: nextWeek,
         weekdays: [1],
       })),
-      event_series_groups: ids.series.map((seriesId, index) => ({
+      event_series_groups: groupIds.map((groupId) => ({
         club_id: clubId,
-        series_id: seriesId,
-        group_id: groupIds[index],
+        series_id: ids.series[0],
+        group_id: groupId,
       })),
       events: [
         ...ids.past.map((id, index) => ({
@@ -325,10 +335,10 @@ function seedCalendar(
           cover_upload_id: ids.covers[index],
         })),
       ],
-      event_groups: ids.upcoming.map((eventId, index) => ({
+      event_groups: groupIds.map((groupId) => ({
         club_id: clubId,
-        event_id: eventId,
-        group_id: groupIds[index],
+        event_id: ids.upcoming[0],
+        group_id: groupId,
       })),
     },
   };
@@ -342,7 +352,7 @@ function seedParticipation(
 ): SeedPart<
   "event_rsvps" | "attendance_records" | "team_splits" | "team_split_members"
 > {
-  const { clubId, size, members, label } = context;
+  const { clubId, size, members, now, label } = context;
   const splitIds = newIds(size);
   return {
     files: [],
@@ -370,6 +380,9 @@ function seedParticipation(
         team_b_name: label("Oro", index),
         team_b_color: "#C99A3E",
         created_by: members.coach.userId,
+        // Sin publicar no los ve nadie, y no habría fuga que encontrar.
+        published_at: now.toISOString(),
+        published_by: members.coach.userId,
       })),
       team_split_members: splitIds.map((splitId) => ({
         club_id: clubId,
@@ -502,13 +515,13 @@ function seedNews(
         title: label("Noticia", index),
         body: label("Cuerpo", index),
         category: "news",
-        audience: "groups",
+        audience: audienceOf(index, "club"),
         cover_upload_id: plan.coverIds[index],
       })),
-      news_post_groups: plan.posts.map(({ id }, index) => ({
+      news_post_groups: groupIds.map((groupId) => ({
         club_id: clubId,
-        post_id: id,
-        group_id: groupIds[index],
+        post_id: plan.posts[0]?.id,
+        group_id: groupId,
       })),
       news_post_attachments: plan.posts.map(({ id, pdfPath }) => ({
         club_id: clubId,
@@ -551,13 +564,13 @@ function seedCycles(
         start_date: mondayOf(now),
         weeks: 4,
         status: "active",
-        audience: "groups",
+        audience: audienceOf(index, "club"),
         created_by: members.coach.userId,
       })),
-      training_cycle_groups: cycleIds.map((cycleId, index) => ({
+      training_cycle_groups: groupIds.map((groupId) => ({
         club_id: clubId,
-        cycle_id: cycleId,
-        group_id: groupIds[index],
+        cycle_id: cycleIds[0],
+        group_id: groupId,
       })),
       training_cycle_weeks: cycleIds.map((cycleId, index) => ({
         club_id: clubId,
