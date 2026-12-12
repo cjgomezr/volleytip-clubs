@@ -266,8 +266,8 @@ serie) puede llevar un enlace de YouTube.
 - Accesibilidad: axe sin violaciones en cada pantalla tocada. Los iconos son
   enlaces con nombre propio, no imágenes sueltas.
 - Seguridad:
-  - Las redes son públicas a propósito (`anon` las lee). No son datos de
-    ninguna persona.
+  - Las redes se enseñan sin sesión a propósito, pero las lee el servidor
+    (`0097`). No son datos de ninguna persona.
   - El vídeo se guarda solo como enlace. La app no comprueba si el vídeo de
     YouTube es público o privado.
   - Escribir el vídeo es de Coach, Committee y Admin del club del evento. Hoy

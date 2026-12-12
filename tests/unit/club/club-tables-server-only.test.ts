@@ -18,15 +18,17 @@ const TABLE_CONSTANT = new RegExp(
   `const\\s+(\\w+)\\s*(?::[^=]+)?=\\s*["'\`](?:${TABLES})["'\`]`,
   "g",
 );
-/** `cliente.from(TABLA)`: quién pregunta y por qué tabla. */
-const TABLE_QUERY = /(\w+)\s*\.from\(\s*([\w"'`]+)\s*,?\s*\)/g;
+/** `cliente.from(TABLA)`: quién pregunta y por qué tabla. Un cliente recién
+ * creado, `createClient(...).from(TABLA)`, no tiene nombre y sale como `)`. */
+const TABLE_QUERY = /(\w+|\))\s*\.from\(\s*([\w"'`]+)\s*,?\s*\)/g;
 const TABLE_LITERAL = new RegExp(`^["'\`](?:${TABLES})["'\`]$`);
 /** La tabla incrustada en el `select` de otra: `clubs(name)`, `clubs!fk(id)`. */
 const EMBEDDED_TABLE = new RegExp(
   `["'\`,:\\s](?:${TABLES})(?:!\\w+)?\\([\\w*]`,
 );
 const CLIENT_COMPONENT = /^\s*["']use client["']/;
-const SESSION_CLIENT = /\bcreate(?:Session|Browser|Server)Client\b/;
+/** Los que llevan la llave anónima, con sesión o sin ella. */
+const ANON_KEY_CLIENT = /\bcreate(?:Session|Browser|Server)?Client\(/;
 
 type SourceFile = { readonly file: string; readonly source: string };
 
@@ -59,7 +61,7 @@ function findQueryingClients(source: string): readonly string[] {
 function isServiceClient(source: string, client: string): boolean {
   return (
     client === "serviceClient" ||
-    new RegExp(`const ${client} = createServiceRoleClient\\(`).test(source)
+    source.includes(`const ${client} = createServiceRoleClient(`)
   );
 }
 
@@ -71,8 +73,8 @@ function findUnsafeReads({ source }: SourceFile): readonly string[] {
   }
   return [
     ...(CLIENT_COMPONENT.test(source) ? ["componente de cliente"] : []),
-    ...(embedsTable && SESSION_CLIENT.test(source)
-      ? ["la incrusta junto a un cliente de sesión"]
+    ...(embedsTable && ANON_KEY_CLIENT.test(source)
+      ? ["la incrusta junto a un cliente con la llave anónima"]
       : []),
     ...clients
       .filter((client) => !isServiceClient(source, client))
@@ -94,6 +96,19 @@ describe("las tablas de la marca se leen sólo en el servidor", () => {
     expect(findUnsafeReads({ file: "b.tsx", source: inBrowser })).toEqual([
       "componente de cliente",
       "la lee con supabase",
+    ]);
+  });
+
+  it("reconoce un cliente anónimo sin nombre y una tabla incrustada", () => {
+    const unnamed = `createClient(url, anonKey).from("clubs").select("name");`;
+    const embedded = `const anon = createClient(url, anonKey);
+      anon.from("members").select("id, clubs(name)");`;
+
+    expect(findUnsafeReads({ file: "a.ts", source: unnamed })).toEqual([
+      "la lee con )",
+    ]);
+    expect(findUnsafeReads({ file: "b.ts", source: embedded })).toEqual([
+      "la incrusta junto a un cliente con la llave anónima",
     ]);
   });
 
