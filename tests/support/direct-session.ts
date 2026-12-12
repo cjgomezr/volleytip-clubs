@@ -196,10 +196,12 @@ export async function assertNoColumnInsertable(
   }: { readonly row: Row; readonly requiredColumns: Row },
 ): Promise<void> {
   const whole = await attacker.client.from(table.name).insert(row);
-  if (
-    whole.error === null ||
-    !isTablePrivilegeDenial(table.name, whole.error.message)
-  ) {
+  if (whole.error === null || !isDenialOf(table.name, whole.error.message)) {
+    throw new Error(
+      `${table.name} no negó la fila entera: ${whole.error?.message ?? "la fila entró"}`,
+    );
+  }
+  if (!isTablePrivilegeDenial(table.name, whole.error.message)) {
     return;
   }
   const { error } = await attacker.client

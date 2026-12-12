@@ -101,4 +101,10 @@ describe("el permiso de inserción por columna", () => {
   it("no se busca si quien juzga la fila es la política", async () => {
     await expect(attempt(() => POLICY_DENIED)).resolves.toBeUndefined();
   });
+
+  it("no se da por bueno si la fila entera falló por otra cosa", async () => {
+    await expect(
+      attempt(() => ({ message: "TypeError: fetch failed" })),
+    ).rejects.toThrow(/fetch failed/);
+  });
 });
