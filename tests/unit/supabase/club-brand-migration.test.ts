@@ -12,16 +12,15 @@ import {
  * `0022_club_brand.sql` contra un Postgres desechable (#291, RF-1 del PRD de
  * E18a). La marca del club deja de vivir en el código: nombre, iniciales,
  * color de acento y ruta del logo pasan a `public.clubs`, sembrados con lo que
- * el código tiene escrito hoy. La pantalla de entrar la enseña sin sesión, así
- * que `anon` la lee; escribirla sólo puede la llave de servicio.
+ * el código tiene escrito hoy. Escribirla sólo puede la llave de servicio.
+ * Quién la lee lo cambió `0097_clubs_private_read.sql` (#19) y lo comprueba
+ * `clubs-public-read-migration.test.ts`.
  */
 
 const THIS_TICKETS_MIGRATION = "0022";
 
 /** El valor de `--color-accent` del tema claro en `src/app/globals.css`. */
 const TODAYS_ACCENT_COLOR = "#1c6ea4";
-
-const BRAND_COLUMNS = "name, initials, accent_color, logo_path";
 
 /** Envuelve `sql` en el `set role` que PostgREST hace antes de cada consulta. */
 function asRole(
@@ -174,33 +173,6 @@ describeConPostgres("las restricciones de la marca", () => {
 });
 
 describeConPostgres("privilegios de la marca", () => {
-  it("deja a anon leer la marca sin sesión", async () => {
-    const database = await migratedDatabase();
-
-    const reading = await database.attempt(
-      asRole(
-        "anon",
-        `select concat_ws('|', ${BRAND_COLUMNS}) from public.clubs`,
-      ),
-    );
-
-    expect(reading.code, reading.stderr).toBe(0);
-    expect(reading.stdout).toContain(
-      `Victoria Seadragons|VS|${TODAYS_ACCENT_COLOR}`,
-    );
-  });
-
-  it("no deja a anon leer lo que no es la marca", async () => {
-    const database = await migratedDatabase();
-
-    const reading = await database.attempt(
-      asRole("anon", "select slug from public.clubs"),
-    );
-
-    expect(reading.code).toBeGreaterThan(0);
-    expect(reading.stderr).toMatch(/permission denied for table clubs/);
-  });
-
   it("no deja a anon escribir la marca", async () => {
     const database = await migratedDatabase();
 
@@ -210,22 +182,6 @@ describeConPostgres("privilegios de la marca", () => {
 
     expect(update.code).toBeGreaterThan(0);
     expect(update.stderr).toMatch(/permission denied for table clubs/);
-  });
-
-  it("deja a authenticated leer la marca", async () => {
-    const database = await migratedDatabase();
-
-    const reading = await database.attempt(
-      asRole(
-        "authenticated",
-        `select concat_ws('|', ${BRAND_COLUMNS}) from public.clubs`,
-      ),
-    );
-
-    expect(reading.code, reading.stderr).toBe(0);
-    expect(reading.stdout).toContain(
-      `Victoria Seadragons|VS|${TODAYS_ACCENT_COLOR}`,
-    );
   });
 
   it("no deja a authenticated escribir la marca", async () => {
@@ -257,15 +213,6 @@ describeConPostgres("privilegios de la marca", () => {
           where slug = 'victoria-seadragons'`,
       ),
     ).toBe("VSD|brand/logo.svg");
-  });
-
-  it("queda en el contrato congelado la lectura de anon por columnas", async () => {
-    const database = await migratedDatabase();
-
-    const snapshot = await database.snapshot();
-
-    expect(snapshot).toMatch(/grant-columna clubs\.initials anon SELECT/);
-    expect(snapshot).not.toMatch(/grant-columna clubs\.slug anon/);
   });
 });
 

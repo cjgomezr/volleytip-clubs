@@ -36,11 +36,10 @@ const CLUB_BRAND_READ_TIMEOUT_MS = 3_000;
 
 /**
  * Lee la marca del club de esta instalación. Va con la llave de servicio, como
- * `findClubIdBySlug`, porque el club se encuentra por su `slug` y
- * `0022_club_brand.sql` no deja a `anon` leer esa columna. Sólo pide la marca,
- * y corre en el servidor. Lanza si Supabase no
- * contesta o no está configurado; decidir qué se pinta entonces es cosa de la
- * caché.
+ * `findClubIdBySlug`, porque las pantallas de entrada no tienen sesión y
+ * `0097_clubs_private_read.sql` no deja a `anon` leer nada del club. Sólo pide
+ * la marca, y corre en el servidor. Lanza si Supabase no contesta o no está
+ * configurado; decidir qué se pinta entonces es cosa de la caché.
  */
 export async function fetchClubBrandRow(
   env: Environment,
