@@ -41,8 +41,7 @@ async function privilegesOf(
 }
 
 /** Envuelve `sql` en el `set role` que PostgREST hace antes de cada consulta.
- * Sin claims del JWT a propósito: ninguna policy de estas dos tablas lee
- * `auth.uid()`, así que el rol es todo lo que hace falta para reproducirlas. */
+ * Sin claims del JWT a propósito: aquí se miran privilegios, no policies. */
 function asRole(
   role: "anon" | "authenticated" | "service_role",
   sql: string,
@@ -72,9 +71,10 @@ describeConPostgres("privilegios de clubs", () => {
   it("no deja a anon ningún privilegio sobre la tabla entera", async () => {
     // Hasta `0008_sonda_salud` conservaba `select` porque la sonda de
     // /api/v1/health leía esta tabla con la llave anónima. Ahora la sonda
-    // llama a `public.health_probe()`. Desde `0022_club_brand` `anon` lee las
-    // columnas de la marca, y sólo esas: lo comprueba
-    // `club-brand-migration.test.ts`.
+    // llama a `public.health_probe()`. Las columnas de la marca, que
+    // `0022_club_brand` le concedió aparte, se las quitó
+    // `0097_clubs_private_read`: lo comprueba
+    // `clubs-public-read-migration.test.ts`.
     const database = await migratedDatabase();
 
     expect(await privilegesOf(database, "clubs", "anon")).toEqual([]);
@@ -163,20 +163,6 @@ describeConPostgres("privilegios", () => {
 
     expect(lectura.code).toBeGreaterThan(0);
     expect(lectura.stderr).toMatch(/permission denied for table clubs/);
-  });
-
-  it("sigue dejando a una sesión autenticada leer el club sembrado", async () => {
-    const database = await migratedDatabase();
-
-    const lectura = await database.attempt(
-      asRole(
-        "authenticated",
-        "select slug from public.clubs where slug = 'victoria-seadragons'",
-      ),
-    );
-
-    expect(lectura.code, lectura.stderr).toBe(0);
-    expect(lectura.stdout).toMatch(/victoria-seadragons/);
   });
 
   it("sigue dejando a la llave de servicio escribir en la bitácora", async () => {

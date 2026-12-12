@@ -105,7 +105,7 @@ describeConPostgres("los equipos del club", () => {
     expect(change.code, change.stderr).toBe(0);
   });
 
-  it("no deja leerlos a anon, que sólo ve la marca", async () => {
+  it("no deja leerlos a anon", async () => {
     const database = await migratedDatabase();
 
     const reading = await database.attempt(
