@@ -178,6 +178,14 @@ describe("inventario · métodos que exporta un route.ts", () => {
     ]);
   });
 
+  it("busca por su nombre original el handler de un método renombrado", () => {
+    const source = `export const { GET: POST } = createApiModule({ GET: read });`;
+
+    expect(parseRouteMethods(source)).toEqual([
+      { method: "POST", isImplemented: true },
+    ]);
+  });
+
   it("se niega a leer un export * en vez de pasarlo por alto", () => {
     expect(() => parseRouteMethods(`export * from "./handlers";`)).toThrow(
       /export \*/,
@@ -245,6 +253,16 @@ describe("inventario · base", () => {
     });
   });
 
+  it("se niega a seguir con una vista, que tiene columnas pero no es tabla", () => {
+    const schema = [
+      "columna groups.name tipo=text null=NO default=-",
+      "columna member_emails.email tipo=text null=YES default=-",
+      "tabla groups rls=t",
+    ].join("\n");
+
+    expect(() => parseSchemaObjects(schema)).toThrow(/member_emails/);
+  });
+
   it("distingue por su firma dos funciones con el mismo nombre", () => {
     const schema = [
       "funcion club_places(p_club_id uuid)",
@@ -271,6 +289,12 @@ describe("inventario · base", () => {
     expect(parseBucketMigration(migration)).toEqual(["covers", "logos"]);
   });
 
+  it("lee un insert con el nombre de la tabla entre comillas", () => {
+    const migration = `insert into "storage"."buckets" (id, name) values ('covers', 'covers');`;
+
+    expect(parseBucketMigration(migration)).toEqual(["covers"]);
+  });
+
   it("se niega a seguir con un insert de bucket que no sabe leer", () => {
     const migration = `insert into storage.buckets (id, name) select id, id from nuevos;`;
 
@@ -280,10 +304,14 @@ describe("inventario · base", () => {
   it("lee los buckets de las constantes y descarta la que no es de Storage", () => {
     const source = `
       const COVERS_BUCKET = "event-covers";
+      const LOGO_BUCKET: string = "club-logos";
       export const SHARED_CLIENT_BUCKET = "(sin ip)";
     `;
 
-    expect(parseBucketConstants(source)).toEqual(["event-covers"]);
+    expect(parseBucketConstants(source)).toEqual([
+      "event-covers",
+      "club-logos",
+    ]);
   });
 });
 

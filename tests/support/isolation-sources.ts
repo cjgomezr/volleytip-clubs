@@ -82,9 +82,9 @@ function readDeclaredNames({
   const handlers = readModuleHandlers(initializer);
   return name.elements.flatMap((element) => {
     if (ts.isOmittedExpression(element)) return [];
-    const exportedName = element.name.getText();
-    const isImplemented = handlers === null || handlers.has(exportedName);
-    return [{ name: exportedName, isImplemented }];
+    const handlerName = (element.propertyName ?? element.name).getText();
+    const isImplemented = handlers === null || handlers.has(handlerName);
+    return [{ name: element.name.getText(), isImplemented }];
   });
 }
 
@@ -134,6 +134,19 @@ function captureAll(text: string, pattern: RegExp): readonly string[] {
   );
 }
 
+/** Una vista deja columnas en `schema-expected.txt` pero ninguna línea
+ * `tabla`, y por defecto se salta la RLS de las tablas que lee. Las vistas
+ * materializadas no dejan ni columnas: el esquema esperado no las describe. */
+function assertOnlyTables(schema: string, tables: readonly string[]): void {
+  const relations = new Set(captureAll(schema, /^columna ([^.\s]+)\./gm));
+  const unknown = [...relations].filter((name) => !tables.includes(name));
+  if (unknown.length > 0) {
+    throw new Error(
+      `El esquema tiene relaciones que no son tablas (¿vistas?) y el inventario no sabe declararlas: ${unknown.join(", ")}`,
+    );
+  }
+}
+
 /** Las tablas y las funciones de `schema-expected.txt`. Una función se llama
  * por su nombre; si hay varias con el mismo, por su firma, para que una
  * sobrecarga nueva no se esconda detrás de la que ya estaba declarada. */
@@ -143,8 +156,10 @@ export function parseSchemaObjects(
   const signatures = captureAll(schema, /^funcion (.+?)\r?$/gm);
   const nameOf = (signature: string): string => signature.replace(/\(.*$/, "");
   const names = signatures.map(nameOf);
+  const tables = captureAll(schema, /^tabla (\S+)/gm);
+  assertOnlyTables(schema, tables);
   return {
-    tables: captureAll(schema, /^tabla (\S+)/gm),
+    tables,
     functions: signatures.map((signature) => {
       const name = nameOf(signature);
       const isOverloaded = names.indexOf(name) !== names.lastIndexOf(name);
@@ -153,12 +168,14 @@ export function parseSchemaObjects(
   };
 }
 
+const BUCKET_INSERT = /insert\s+into\s+"?storage"?\s*\.\s*"?buckets"?/i;
+
 /** Los buckets que crea una migración: el primer valor de cada fila que
  * inserta en `storage.buckets`. */
 export function parseBucketMigration(migration: string): readonly string[] {
   const statements = migration.replace(/--.*$/gm, "").split(";");
   return statements
-    .filter((statement) => /insert\s+into\s+storage\.buckets/i.test(statement))
+    .filter((statement) => BUCKET_INSERT.test(statement))
     .flatMap((statement) => {
       const buckets = captureAll(statement, /\(\s*'([^']+)'\s*,/g);
       if (buckets.length === 0) {
@@ -172,13 +189,14 @@ export function parseBucketMigration(migration: string): readonly string[] {
 
 /** Los buckets que nombran las constantes `*_BUCKET` de un archivo. */
 export function parseBucketConstants(source: string): readonly string[] {
-  return [...source.matchAll(/\b(\w*_BUCKET)\s*=\s*"([^"]+)"/g)].flatMap(
-    ([, constant, bucket]) =>
-      constant === undefined ||
-      bucket === undefined ||
-      NON_STORAGE_CONSTANTS.includes(constant)
-        ? []
-        : [bucket],
+  return [
+    ...source.matchAll(/\b(\w*_BUCKET)(?:\s*:\s*\w+)?\s*=\s*"([^"]+)"/g),
+  ].flatMap(([, constant, bucket]) =>
+    constant === undefined ||
+    bucket === undefined ||
+    NON_STORAGE_CONSTANTS.includes(constant)
+      ? []
+      : [bucket],
   );
 }
 
