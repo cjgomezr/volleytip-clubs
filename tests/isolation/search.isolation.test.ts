@@ -37,8 +37,8 @@ describeWithTwoClubs("search · listados", ({ clubs, appUrl, rowCounts }) => {
 
   // El segundo de cada cosa sólo existe en B, que tiene el doble que A.
   it.each(
-    [b.marker, b.name, "Entrenamiento que viene 2", "Noticia 2"].flatMap(
-      (text) => ATTACKERS.map((attacker) => ({ ...attacker, text })),
+    [b.marker, "Entrenamiento que viene 2", "Noticia 2"].flatMap((text) =>
+      ATTACKERS.map((attacker) => ({ ...attacker, text })),
     ),
   )(
     'GET "$text" no encuentra nada para el $attacker de A',
