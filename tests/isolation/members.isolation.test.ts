@@ -338,6 +338,10 @@ describeWithTwoClubs("members", ({ clubs, appUrl }) => {
           body: { ...newMember, email },
         });
 
+        // Una avería no es la fuga: se lanza aparte para que no pase por ella.
+        if (answer.status >= 500) {
+          throw new Error(`POST ${MEMBERS} falló: ${answer.body}`);
+        }
         // 201 es lo que recibe un correo que nadie tiene. No se pide uno para
         // compararlo porque crearía una identidad nueva (#415).
         expect(

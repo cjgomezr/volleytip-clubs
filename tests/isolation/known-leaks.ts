@@ -18,8 +18,7 @@ export const KNOWN_TABLE_READ_LEAKS: readonly KnownTableReadLeak[] = [];
 /** Un caso de la suite contra la API que encuentra algo de otro club. */
 export type KnownLeak = { readonly caso: string; readonly issue: number };
 
-/** Los nombres que comparten el test y la lista: si el caso se borra, su
- * constante se queda sin uso a la vista. */
+/** El nombre del caso, que comparten el test y la lista. */
 export const FOREIGN_EMAIL_ON_NEW_MEMBER =
   "POST /api/v1/members · correo de un socio de otro club";
 

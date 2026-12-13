@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  type TestContext,
+} from "vitest";
 import { hashRegistrationSubject } from "@/lib/auth/supabase-registration-request-log";
 import { hashEmailForRequestLog } from "@/lib/auth/supabase-email-request-log";
 import { createServiceRoleClient } from "@/lib/supabase/service-client";
@@ -18,7 +25,6 @@ import {
   expectNoTraceOf,
   expectSameAnswerAsUnknown,
   expectUnchangedByNewClub,
-  findSeededId,
 } from "../support/cross-club-attack";
 import { readRowsAsService } from "../support/direct-session";
 import { runWithCleanup } from "../support/run-with-cleanup";
@@ -109,7 +115,14 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
     let foreignMemberId: string;
 
     beforeAll(async () => {
-      foreignMemberId = await findSeededId(service, "members", b);
+      const [row] = await readRowsAsService(service, "members", {
+        column: "user_id",
+        value: foreign.userId,
+      });
+      if (row === undefined) {
+        throw new Error(`la Player de ${b.name} no tiene ficha de socia`);
+      }
+      foreignMemberId = String(row.id);
     });
 
     const attackWith = (
@@ -265,7 +278,9 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
     const emails = [foreign.email, unknown];
 
     /** Borra del club sembrado los intentos que anotó este archivo. Los
-     * correos de la reserva se repiten entre corridas y agotarían su cupo. */
+     * correos de la reserva se repiten entre corridas y agotarían su cupo.
+     * Quedan unas cinco filas por corrida en `email_send_requests`, que nadie
+     * puede borrar: contra una base compartida gastan el tope diario. */
     async function forgetAttempts(): Promise<void> {
       const secret = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
       const subjectHashes = [
@@ -318,6 +333,20 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
       },
     });
 
+    /** Sin proveedor de correo, la app contesta antes de mirar la base, y que
+     * las dos respuestas sean iguales no prueba nada. En CI no se salta: el
+     * test falla. */
+    function skipWithoutEmailProvider(
+      context: TestContext,
+      isUnavailable: boolean,
+    ): void {
+      if (isUnavailable && (process.env.CI ?? "") === "") {
+        context.skip(
+          'arranca la app con NODE_OPTIONS="--require ./tests/support/fake-email-provider.cjs"',
+        );
+      }
+    }
+
     async function attackByEmail(
       requestFor: (email: string) => ApiRequest,
     ): Promise<ApiAnswer> {
@@ -355,14 +384,19 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
       expect((await signIn(foreign.password)).status).toBe(200);
     });
 
-    it("POST confirmation-email contesta igual que a un correo desconocido", async () => {
+    it("POST confirmation-email contesta igual que a un correo desconocido", async (context) => {
       const answer = await attackByEmail((email) => ({
         method: "POST",
         path: `${AUTH}/confirmation-email`,
         body: { email },
       }));
 
+      skipWithoutEmailProvider(
+        context,
+        answer.body.includes("email_unavailable"),
+      );
       expect(answer.status, answer.body).toBe(200);
+      expect(answer.body).toContain("confirmation_pending");
       expectNoTraceOf(b, answer, `POST ${AUTH}/confirmation-email`);
     });
 
@@ -373,13 +407,7 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
         body: { email },
       }));
 
-      // Sin proveedor de correo contesta 503 antes de mirar la base, y que las
-      // dos respuestas sean iguales no prueba nada. En CI eso es un fallo.
-      if (answer.status === 503 && (process.env.CI ?? "") === "") {
-        context.skip(
-          'arranca la app con NODE_OPTIONS="--require ./tests/support/fake-email-provider.cjs"',
-        );
-      }
+      skipWithoutEmailProvider(context, answer.status === 503);
       expect(answer.status, answer.body).toBe(200);
       expectNoTraceOf(b, answer, `POST ${AUTH}/password-recovery`);
     });
