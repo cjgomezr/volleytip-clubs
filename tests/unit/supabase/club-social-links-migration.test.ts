@@ -9,8 +9,9 @@ import {
 /**
  * `0091_club_social_links.sql` contra un Postgres desechable (#963, RF-1 del
  * PRD de E37). Un enlace por red, de una de las seis redes y de 1 a 300
- * caracteres. Los lee cualquiera, porque son públicas, y sólo los escribe la
- * llave de servicio.
+ * caracteres. Sólo los escribe la llave de servicio. Quién los lee lo cambió
+ * `0097_clubs_private_read.sql` (#19) y lo comprueba
+ * `clubs-public-read-migration.test.ts`.
  */
 
 const SEEDED_CLUB = "victoria-seadragons";
@@ -110,24 +111,6 @@ describeConPostgres("las redes del club en la base", () => {
 
     expect(writing.code, writing.stderr).toBe(0);
   });
-
-  it.each(["anon", "authenticated"] as const)(
-    "deja a %s leerlas, porque son públicas",
-    async (role) => {
-      const database = await migratedDatabase();
-      const clubId = await clubIdOf(database);
-      await database.query(
-        insertLink(clubId, "youtube", "'https://youtu.be/abc'"),
-      );
-
-      const reading = await database.attempt(
-        asRole(role, "select url from public.club_social_links"),
-      );
-
-      expect(reading.code, reading.stderr).toBe(0);
-      expect(reading.stdout.trim()).toBe("https://youtu.be/abc");
-    },
-  );
 
   it.each([
     ["anon", "insert"],

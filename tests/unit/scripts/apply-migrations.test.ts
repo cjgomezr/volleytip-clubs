@@ -373,9 +373,7 @@ describeConPostgres(
       // La comparación sólo vale si la descripción del esquema trae algo: dos
       // cadenas vacías también son iguales.
       expect(despuesDeLaPrimera).toMatch(/tabla clubs rls=t/);
-      expect(despuesDeLaPrimera).toMatch(
-        /policy clubs\.clubs_select_authenticated/,
-      );
+      expect(despuesDeLaPrimera).toMatch(/policy clubs\.clubs_select_own_club/);
       expect(await database.snapshot()).toBe(despuesDeLaPrimera);
       expect(await database.query("select count(*) from public.clubs")).toBe(
         "1",

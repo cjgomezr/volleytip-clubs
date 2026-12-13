@@ -13,11 +13,4 @@ export type KnownTableReadLeak = {
   readonly issue: number;
 };
 
-export const KNOWN_TABLE_READ_LEAKS: readonly KnownTableReadLeak[] = [
-  { table: "clubs", reader: "sin sesión", issue: 19 },
-  { table: "clubs", reader: "con sesión", issue: 19 },
-  { table: "club_sign_in_texts", reader: "sin sesión", issue: 19 },
-  { table: "club_sign_in_texts", reader: "con sesión", issue: 19 },
-  { table: "club_social_links", reader: "sin sesión", issue: 19 },
-  { table: "club_social_links", reader: "con sesión", issue: 19 },
-];
+export const KNOWN_TABLE_READ_LEAKS: readonly KnownTableReadLeak[] = [];

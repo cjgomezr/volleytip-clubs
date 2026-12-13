@@ -557,7 +557,6 @@ grant club_session_pack_options service_role SELECT
 grant club_session_pack_options service_role TRIGGER
 grant club_session_pack_options service_role TRUNCATE
 grant club_session_pack_options service_role UPDATE
-grant club_sign_in_texts anon SELECT
 grant club_sign_in_texts authenticated SELECT
 grant club_sign_in_texts postgres DELETE
 grant club_sign_in_texts postgres INSERT
@@ -573,7 +572,6 @@ grant club_sign_in_texts service_role SELECT
 grant club_sign_in_texts service_role TRIGGER
 grant club_sign_in_texts service_role TRUNCATE
 grant club_sign_in_texts service_role UPDATE
-grant club_social_links anon SELECT
 grant club_social_links authenticated SELECT
 grant club_social_links postgres DELETE
 grant club_social_links postgres INSERT
@@ -1172,10 +1170,6 @@ grant training_routines service_role SELECT
 grant training_routines service_role TRIGGER
 grant training_routines service_role TRUNCATE
 grant training_routines service_role UPDATE
-grant-columna clubs.accent_color anon SELECT
-grant-columna clubs.initials anon SELECT
-grant-columna clubs.logo_path anon SELECT
-grant-columna clubs.name anon SELECT
 grant-columna directory_email_sends.sent_count service_role UPDATE
 indice attendance_records_pkey CREATE UNIQUE INDEX attendance_records_pkey ON public.attendance_records USING btree (event_id, user_id)
 indice attendance_records_recorded_by_club_id_idx CREATE INDEX attendance_records_recorded_by_club_id_idx ON public.attendance_records USING btree (recorded_by, club_id)
@@ -1332,10 +1326,15 @@ policy club_positions.club_positions_select_own_club cmd=SELECT roles={authentic
 policy club_session_pack_options.club_session_pack_options_select_own_club cmd=SELECT roles={authenticated} using=(club_id IN ( SELECT m.club_id
    FROM members m
   WHERE ((m.user_id = ( SELECT auth.uid() AS uid)) AND (m.account_status = 'active'::text)))) check=-
-policy club_sign_in_texts.club_sign_in_texts_select_public cmd=SELECT roles={anon,authenticated} using=true check=-
-policy club_social_links.club_social_links_select_public cmd=SELECT roles={anon,authenticated} using=true check=-
-policy clubs.clubs_select_anon cmd=SELECT roles={anon} using=true check=-
-policy clubs.clubs_select_authenticated cmd=SELECT roles={authenticated} using=true check=-
+policy club_sign_in_texts.club_sign_in_texts_select_own_club cmd=SELECT roles={authenticated} using=(club_id IN ( SELECT m.club_id
+   FROM members m
+  WHERE (m.user_id = ( SELECT auth.uid() AS uid)))) check=-
+policy club_social_links.club_social_links_select_own_club cmd=SELECT roles={authenticated} using=(club_id IN ( SELECT m.club_id
+   FROM members m
+  WHERE (m.user_id = ( SELECT auth.uid() AS uid)))) check=-
+policy clubs.clubs_select_own_club cmd=SELECT roles={authenticated} using=(id IN ( SELECT m.club_id
+   FROM members m
+  WHERE (m.user_id = ( SELECT auth.uid() AS uid)))) check=-
 policy confirmation_email_requests.confirmation_email_requests_select_denied cmd=SELECT roles={authenticated} using=false check=-
 policy directory_email_sends.directory_email_sends_select_denied cmd=SELECT roles={authenticated} using=false check=-
 policy email_send_requests.email_send_requests_select_denied cmd=SELECT roles={authenticated} using=false check=-

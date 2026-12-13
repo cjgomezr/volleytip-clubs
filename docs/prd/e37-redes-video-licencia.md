@@ -211,9 +211,10 @@ serie) puede llevar un enlace de YouTube.
   de validar. Mayúsculas en el dominio valen (`Instagram.com`).
 - **Redes, subdominios:** `www.`, `m.` y `vm.` (TikTok) valen; un dominio que
   solo contiene el nombre (`instagram.com.evil.example`) no.
-- **Redes, sin sesión:** la entrada las lee como `anon`, igual que la marca y
-  los textos de entrada (`0022`, `0028`). Escribir es solo de la llave de
-  servicio, por el servidor.
+- **Redes, sin sesión:** la entrada las enseña sin sesión, pero las lee el
+  servidor con la llave de servicio, igual que la marca y los textos de entrada.
+  Desde `0097` (RF-7 de V1) `anon` no puede leer ninguna de las tres tablas.
+  Escribir también es solo de la llave de servicio.
 - **Vídeo, enlaces de YouTube válidos:** `youtube.com/watch?v=…`,
   `youtu.be/…`, `youtube.com/live/…` y `youtube.com/shorts/…`, con o sin
   `www.` o `m.`. Una lista de reproducción o un canal no son el vídeo de una
@@ -265,8 +266,8 @@ serie) puede llevar un enlace de YouTube.
 - Accesibilidad: axe sin violaciones en cada pantalla tocada. Los iconos son
   enlaces con nombre propio, no imágenes sueltas.
 - Seguridad:
-  - Las redes son públicas a propósito (`anon` las lee). No son datos de
-    ninguna persona.
+  - Las redes se enseñan sin sesión a propósito, pero las lee el servidor
+    (`0097`). No son datos de ninguna persona.
   - El vídeo se guarda solo como enlace. La app no comprueba si el vídeo de
     YouTube es público o privado.
   - Escribir el vídeo es de Coach, Committee y Admin del club del evento. Hoy

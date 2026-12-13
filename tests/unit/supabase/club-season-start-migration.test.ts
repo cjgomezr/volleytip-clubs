@@ -65,7 +65,7 @@ describeConPostgres("el inicio de la temporada", () => {
     ).toBe("2026-03-02");
   });
 
-  it("no deja leerla a anon, que sólo ve la marca", async () => {
+  it("no deja leerla a anon", async () => {
     const database = await migratedDatabase();
 
     const reading = await database.attempt(

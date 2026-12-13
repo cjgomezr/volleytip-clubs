@@ -9,9 +9,9 @@ import {
 /**
  * `0028_club_sign_in_texts.sql` contra un Postgres desechable (#301, RF-5 del
  * PRD de E18a). El lema y el párrafo del inicio de sesión, una fila por
- * idioma, con los límites de 140 y 320 caracteres. Los lee cualquiera, porque
- * la pantalla de entrar se sirve sin sesión, y sólo los escribe la llave de
- * servicio.
+ * idioma, con los límites de 140 y 320 caracteres. Sólo los escribe la llave
+ * de servicio. Quién los lee lo cambió `0097_clubs_private_read.sql` (#19) y
+ * lo comprueba `clubs-public-read-migration.test.ts`.
  */
 
 const SEEDED_CLUB = "victoria-seadragons";
@@ -113,25 +113,6 @@ describeConPostgres("los textos del inicio de sesión en la base", () => {
     );
 
     expect(writing.stderr).toMatch(/club_sign_in_texts_locale_check/);
-  });
-
-  it("deja a anon leerlos, porque la pantalla de entrar no tiene sesión", async () => {
-    const database = await migratedDatabase();
-    const clubId = await clubIdOf(database);
-    await database.query(
-      insertTexts(clubId, {
-        locale: "en",
-        tagline: "'Dive in.'",
-        welcome: "null",
-      }),
-    );
-
-    const reading = await database.attempt(
-      asRole("anon", "select tagline from public.club_sign_in_texts"),
-    );
-
-    expect(reading.code, reading.stderr).toBe(0);
-    expect(reading.stdout.trim()).toBe("Dive in.");
   });
 
   it.each([
