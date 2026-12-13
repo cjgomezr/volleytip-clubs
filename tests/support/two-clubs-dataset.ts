@@ -103,6 +103,9 @@ export type ClubDataset = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAYS_PER_WEEK = 7;
+/** Antes del entrenamiento pasado: la asistencia sólo cuenta las sesiones
+ * desde que el socio ingresó. */
+const JOINED_DAYS_AGO = 30;
 /** Detrás de las posiciones, categorías y packs que siembra el alta del club
  * (`clubs_seed_default_*`), para no chocar con su orden. */
 const AFTER_DEFAULTS = 100;
@@ -205,7 +208,7 @@ function seedPeople(
 ): SeedPart<
   "members" | "memberships" | "role_requests" | "groups" | "group_memberships"
 > {
-  const { clubId, size, marker, members, groupIds, label } = context;
+  const { clubId, size, marker, members, groupIds, now, label } = context;
   const photoPath = `${members.player.userId}/${randomUUID()}.webp`;
   // Sin membresía al día la frontera trata al socio como quien no pagó, así
   // que los activos la tienen siempre; el inactivo, sólo en el club grande.
@@ -223,6 +226,7 @@ function seedPeople(
         account_status: isActive ? "active" : "inactive",
         country: "AU",
         date_of_birth: "1994-03-02",
+        joined_on: dateInDays(now, -JOINED_DAYS_AGO),
         membership_type: "Full",
         photo_path: key === "player" ? photoPath : null,
       })),
@@ -269,7 +273,8 @@ function newEventIds(size: number): EventIds {
 }
 
 /** El calendario: por cada serie, un evento pasado y uno que viene, éste con
- * portada. Los grupos son del primero de los que vienen. */
+ * portada. Los grupos son del primer evento pasado y del primero que viene,
+ * que son los dirigidos a grupos. */
 function seedCalendar(
   context: SeedContext,
   ids: EventIds,
@@ -335,11 +340,13 @@ function seedCalendar(
           cover_upload_id: ids.covers[index],
         })),
       ],
-      event_groups: groupIds.map((groupId) => ({
-        club_id: clubId,
-        event_id: ids.upcoming[0],
-        group_id: groupId,
-      })),
+      event_groups: [ids.past[0], ids.upcoming[0]].flatMap((eventId) =>
+        groupIds.map((groupId) => ({
+          club_id: clubId,
+          event_id: eventId,
+          group_id: groupId,
+        })),
+      ),
     },
   };
 }
