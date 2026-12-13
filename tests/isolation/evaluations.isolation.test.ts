@@ -31,6 +31,7 @@ const EVALUATORS: readonly AttackerKey[] = ["admin", "coach"];
 
 type Category = { readonly id: string; readonly name: string };
 type Evaluation = {
+  readonly isCurrent: boolean;
   readonly ratings: readonly { readonly categoryId: string }[];
 };
 
@@ -254,10 +255,12 @@ describeWithTwoClubs("evaluations", ({ clubs, appUrl }) => {
       for (const answer of answers) {
         expectNoTraceOf(b, answer, `${evaluation} como Coach`);
       }
-      const { ratings } = dataOf<Evaluation>(answers[2]!);
+      const { ratings, isCurrent } = dataOf<Evaluation>(answers[2]!);
       expect(ratings.map(({ categoryId }) => categoryId).sort()).toEqual(
         [...ownCategoryIds].sort(),
       );
+      // Con las categorías de B en la cuenta, siempre le faltaría alguna.
+      expect(isCurrent).toBe(true);
     });
 
     it("una categoría de A puede llamarse como una de B: no se dice que ya existe", async () => {
