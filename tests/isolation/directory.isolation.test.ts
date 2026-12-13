@@ -273,6 +273,8 @@ describeWithTwoClubs("directory", ({ clubs, appUrl, unseededTables }) => {
       },
     );
 
+    // La siembra no sube la versión grande, así que su dirección llega vacía.
+    // Lo que importa es que aquí contesta 200, y arriba 404.
     it("GET sí encuentra a la Player de A", async () => {
       const answer = await ask(asMemberOfA("player"), {
         method: "GET",
@@ -396,7 +398,11 @@ describeWithTwoClubs("directory", ({ clubs, appUrl, unseededTables }) => {
       });
 
       it(FOREIGN_EMAIL_REQUEST_ID, async (context) => {
-        const [foreignSend] = await readEmailSends(b);
+        const foreignSends = await readEmailSends(b);
+        const [foreignSend] = foreignSends;
+        if (foreignSend === undefined) {
+          throw new Error(`${b.name} no tiene envíos: no hay qué atacar`);
+        }
         const send = (requestId: string) =>
           ask(
             asMemberOfA("admin"),
@@ -405,9 +411,11 @@ describeWithTwoClubs("directory", ({ clubs, appUrl, unseededTables }) => {
 
         const unknownAnswer = await send(randomUUID());
         skipWithoutEmailProvider(context, unknownAnswer);
+        expect(unknownAnswer.status, unknownAnswer.body).toBe(200);
         const foreignAnswer = await expectClubsIntact(service, [b], () =>
-          send(String(foreignSend?.request_id)),
+          send(String(foreignSend.request_id)),
         );
+        expect(await readEmailSends(b)).toEqual(foreignSends);
 
         // No se comparan los cuerpos: cada envío que sale resta uno al cupo.
         await expectIsolated(FOREIGN_EMAIL_REQUEST_ID, async () => {

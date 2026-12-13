@@ -54,14 +54,16 @@ describeWithTwoClubs("notifications", ({ clubs, appUrl }) => {
     )(
       "GET $path no enseña nada de B al $attacker de A, ni con el id de un socio de B",
       async ({ key, attacker, path }) => {
-        const answer = await expectSameAnswerAsUnknown(asMemberOfA(key), {
-          attacker,
-          foreign: b.members.player.userId,
-          requestFor: (userId) => ({
-            method: "GET",
-            path: `${path}?userId=${userId}`,
+        const answer = await expectClubsIntact(service, [b], () =>
+          expectSameAnswerAsUnknown(asMemberOfA(key), {
+            attacker,
+            foreign: b.members.player.userId,
+            requestFor: (userId) => ({
+              method: "GET",
+              path: `${path}?userId=${userId}`,
+            }),
           }),
-        });
+        );
 
         expect(answer.status, answer.body).toBe(expectedStatus(key, 200));
         expectNoTraceOf(b, answer, `GET ${path} como ${attacker}`);

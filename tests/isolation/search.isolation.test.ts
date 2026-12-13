@@ -1,11 +1,13 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
+import { createServiceRoleClient } from "@/lib/supabase/service-client";
 import {
   ask,
   ATTACKERS,
   type AttackerKey,
   clientOf,
   dataOf,
+  expectClubsIntact,
   expectedStatus,
   expectNoTraceOf,
   expectUnchangedByNewClub,
@@ -32,6 +34,7 @@ function searchFor(text: string): string {
 }
 
 describeWithTwoClubs("search · listados", ({ clubs, appUrl, rowCounts }) => {
+  const service = createServiceRoleClient(process.env);
   const { a, b } = clubs;
   const asMemberOfA = (key: AttackerKey) => clientOf(appUrl, a, key);
 
@@ -45,7 +48,9 @@ describeWithTwoClubs("search · listados", ({ clubs, appUrl, rowCounts }) => {
     async ({ key, attacker, text }) => {
       const path = searchFor(text);
 
-      const answer = await ask(asMemberOfA(key), { method: "GET", path });
+      const answer = await expectClubsIntact(service, [b], () =>
+        ask(asMemberOfA(key), { method: "GET", path }),
+      );
 
       const attack = `GET ${path} como ${attacker}`;
       expect(answer.status, `${attack}: ${answer.body}`).toBe(
@@ -67,7 +72,9 @@ describeWithTwoClubs("search · listados", ({ clubs, appUrl, rowCounts }) => {
     async ({ key, attacker, text }) => {
       const path = searchFor(text);
 
-      const answer = await ask(asMemberOfA(key), { method: "GET", path });
+      const answer = await expectClubsIntact(service, [b], () =>
+        ask(asMemberOfA(key), { method: "GET", path }),
+      );
 
       expect(answer.status, answer.body).toBe(expectedStatus(key, 200));
       expectNoTraceOf(b, answer, `GET ${path} como ${attacker}`);

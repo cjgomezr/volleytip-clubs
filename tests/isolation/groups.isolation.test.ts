@@ -99,7 +99,9 @@ describeWithTwoClubs("groups", ({ clubs, appUrl }) => {
       async ({ key, attacker, pathOf }) => {
         const path = pathOf();
 
-        const answer = await ask(asMemberOfA(key), { method: "GET", path });
+        const answer = await expectClubsIntact(service, [b], () =>
+          ask(asMemberOfA(key), { method: "GET", path }),
+        );
 
         expect(answer.status, answer.body).toBe(
           expectedStatus(key, 200, MANAGERS),
@@ -355,13 +357,9 @@ describeWithTwoClubs("groups", ({ clubs, appUrl }) => {
       },
     );
 
-    it.each([
-      { key: "player", attacker: "Player", status: 403 },
-      { key: "inactive", attacker: "Player de baja", status: 401 },
-      { key: "anonymous", attacker: "visitante sin sesión", status: 401 },
-    ] as const)(
-      "POST groups con el club de B responde $status al $attacker de A",
-      async ({ key, attacker, status }) => {
+    it.each(ATTACKERS.filter(({ key }) => !MANAGERS.includes(key)))(
+      "POST groups con el club de B no crea nada como $attacker de A",
+      async ({ key, attacker }) => {
         const answer = await expectClubsIntact(service, [a, b], () =>
           ask(asMemberOfA(key), {
             method: "POST",
@@ -370,7 +368,9 @@ describeWithTwoClubs("groups", ({ clubs, appUrl }) => {
           }),
         );
 
-        expect(answer.status, answer.body).toBe(status);
+        expect(answer.status, answer.body).toBe(
+          expectedStatus(key, 201, MANAGERS),
+        );
         expectNoTraceOf(b, answer, `POST ${GROUPS} como ${attacker}`);
       },
     );
