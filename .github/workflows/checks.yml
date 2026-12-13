@@ -232,6 +232,9 @@ jobs:
       - name: Arranca la aplicación
         if: steps.repo.outputs.bootstrapped == 'true' && steps.texto.outputs.solo_texto != 'true'
         run: |
+          # Sin proveedor de correo, la recuperación de contraseña contesta 503
+          # antes de mirar la base. Éste es de mentira y no manda nada (#11).
+          export NODE_OPTIONS="--require ./tests/support/fake-email-provider.cjs"
           nohup npm run start > app.log 2>&1 &
           for _ in $(seq 1 60); do
             curl -sf http://localhost:3417/api/v1/health > /dev/null && exit 0

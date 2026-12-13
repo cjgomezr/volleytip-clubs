@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
@@ -51,6 +51,15 @@ describe("la suite de aislamiento en checks", () => {
     expect(run).toMatch(/npm run start/);
     expect(run).toMatch(/\/api\/v1\/health/);
     expect(run).toMatch(/exit 1/);
+  });
+
+  it("la arranca con el proveedor de correo de mentira", () => {
+    const { run, env } = stepNamed(START_STEP);
+    const preload = "./tests/support/fake-email-provider.cjs";
+
+    expect(run).toContain(`NODE_OPTIONS="--require ${preload}"`);
+    expect(existsSync(path.join(REPO_ROOT, preload))).toBe(true);
+    expect(JSON.stringify({ run, env })).not.toMatch(/RESEND_API_KEY/);
   });
 
   it("la arranca después de compilarla y de levantar Supabase", () => {

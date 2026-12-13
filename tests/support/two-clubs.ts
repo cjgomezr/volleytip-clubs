@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { readClubTables } from "./club-tables";
+import { runWithCleanup } from "./run-with-cleanup";
 import { describeSupabaseFailure, withSupabaseRetry } from "./supabase-retry";
 import {
   describeFailure,
@@ -393,6 +394,25 @@ async function deleteClubs(
       .in("id", [...clubIds]),
   );
   return joinFailures([...filesFailures, rowsFailure, clubsFailure]);
+}
+
+/** Pasa por `run` con un club más en la base, recién creado: sin socios ni más
+ * datos que los que siembra su alta. Lo borra al terminar, aunque `run` falle. */
+export async function withEmptyTestClub<Result>(
+  deps: TwoClubsDependencies,
+  run: () => Promise<Result>,
+): Promise<Result> {
+  const club = planClub(deps.runId, "b");
+  await assertSupabaseSucceeds("crear un club vacío", () =>
+    deps.client
+      .from(CLUBS_TABLE)
+      .insert({ id: club.id, slug: club.slug, name: clubNameOf(club.marker) }),
+  );
+  return runWithCleanup(
+    run,
+    () => deleteClubs(deps, [club.id]),
+    `No se pudo borrar el club vacío ${club.slug}`,
+  );
 }
 
 /** Borra los clubes de prueba que dejó una corrida muerta. */
