@@ -294,6 +294,8 @@ function seedCalendar(
     event_type: "training",
     title: label(title, index),
     location: label("Piscina", index),
+    // El buscador de lugares sólo enseña los elegidos, no el texto libre.
+    place_name: label("Piscina", index),
     notes: label("Notas", index),
     start_time: "19:00",
     audience: audienceOf(index, "all"),
