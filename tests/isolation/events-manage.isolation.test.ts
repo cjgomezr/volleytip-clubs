@@ -63,6 +63,13 @@ const WEEKLY_SERIES = {
   endsOn: addClubDays(TODAY, 14),
 };
 
+async function createImage(): Promise<Uint8Array<ArrayBuffer>> {
+  const image = sharp({
+    create: { width: 8, height: 8, channels: 3, background: "#1c6ea4" },
+  });
+  return new Uint8Array(await image.png().toBuffer());
+}
+
 describeWithTwoClubs("events/manage", ({ clubs, appUrl, rowCounts }) => {
   const service = createServiceRoleClient(process.env);
   const run = { service, clubs, appUrl };
@@ -71,6 +78,8 @@ describeWithTwoClubs("events/manage", ({ clubs, appUrl, rowCounts }) => {
     ask(clientOf(appUrl, a, key), request);
   let ownEventId: string;
   let ownSeriesId: string;
+  let ownGroupId: string;
+  let ownCoverId: string;
   let foreignEventId: string;
   let foreignSeriesId: string;
   let foreignSessionId: string;
@@ -84,6 +93,8 @@ describeWithTwoClubs("events/manage", ({ clubs, appUrl, rowCounts }) => {
       audience: "groups",
     });
     ownSeriesId = await findSeededId(service, "event_series", a);
+    ownGroupId = await findSeededId(service, "groups", a);
+    ownCoverId = await findSeededId(service, "event_cover_uploads", a);
     foreignEventId = await findTraining(service, b, {
       when: "upcoming",
       audience: "all",
@@ -215,10 +226,13 @@ describeWithTwoClubs("events/manage", ({ clubs, appUrl, rowCounts }) => {
       run,
       writes.flatMap(({ name, requestWith }): readonly ForeignIdAttack[] => [
         {
+          // Junto a uno de A: uno propio no puede colar el ajeno.
           name: `${name} con un grupo`,
           foreignId: () => foreignGroupId,
           requestFor: (id) =>
-            requestWith({ audience: { kind: "groups", groupIds: [id] } }),
+            requestWith({
+              audience: { kind: "groups", groupIds: [ownGroupId, id] },
+            }),
           reachableBy: ORGANIZERS,
           refusal: { status: 422, proof: "event_audience_foreign_group" },
         },
@@ -258,138 +272,141 @@ describeWithTwoClubs("events/manage", ({ clubs, appUrl, rowCounts }) => {
   });
 
   describe("lo que A hace con lo suyo", () => {
-    /** Corre los pasos en orden, con B vigilado, y afirma que todos valen,
-     * que ninguno enseña a B y que todo aviso fue a alguien de A. */
-    async function expectOnlyOwnNotices(
-      steps: () => AsyncGenerator<ApiAnswer>,
+    type Step = readonly [AttackerKey, ApiRequest];
+
+    /** Crea algo en A y da después los pasos, con B vigilado. Afirma que todos
+     * valen, que ninguno enseña a B y que cada aviso fue a un socio de A. */
+    async function expectOnlyOwnEffects(
+      creation: ApiRequest,
+      stepsAfter: (created: ApiAnswer) => readonly Step[],
     ): Promise<void> {
-      const answers = await expectNothingWritten(service, [b], async () => {
-        const collected: ApiAnswer[] = [];
-        for await (const answer of steps()) {
-          expect(answer.status, answer.body).toBeLessThan(300);
-          collected.push(answer);
+      await expectNothingWritten(service, [b], async () => {
+        const created = await askAs("admin", creation);
+        expect(created.status, created.body).toBe(201);
+        expectNoTraceOf(b, created, "crear en A");
+        for (const [key, request] of stepsAfter(created)) {
+          const step = `${request.method} ${request.path} como ${key}`;
+          const answer = await askAs(key, request);
+          expect(answer.status, `${step}: ${answer.body}`).toBeLessThan(300);
+          expectNoTraceOf(b, answer, step);
         }
-        return collected;
       });
-      for (const answer of answers) {
-        expectNoTraceOf(b, answer, "una acción de A sobre lo suyo");
-      }
+
       const notices = await readRowsAsService(service, "notifications", {
         column: "club_id",
         value: a.id,
       });
       expect(notices.length).toBeGreaterThan(rowCounts.a.notifications ?? 0);
+      const ownUserIds = Object.values(a.members).map(({ userId }) => userId);
+      expect(ownUserIds).toEqual(
+        expect.arrayContaining(notices.map((notice) => notice.user_id)),
+      );
     }
 
-    it("un evento suelto, de crearlo a cancelarlo, no escribe ni avisa en B aunque el cuerpo nombre su club", async () => {
-      await expectOnlyOwnNotices(async function* () {
-        const created = await askAs("admin", {
+    /** Lo que le pasa a un evento de A hasta cancelarlo. La imagen es de A: si
+     * no valiera, rechazar la de B no probaría nada. */
+    function singleEventSteps(id: string): readonly Step[] {
+      const event = `${EVENTS}/${id}`;
+      const managed = `${MANAGE}/${id}`;
+      const teams = `${TEAMS}/${id}`;
+      const change = { startTime: "18:00", coverUploadId: ownCoverId };
+      const video = { url: "https://youtu.be/aislamiento" };
+      return [
+        ["committee", { method: "PATCH", path: managed, body: change }],
+        ["coach", { method: "PUT", path: `${event}/video`, body: video }],
+        [
+          "player",
+          { method: "PUT", path: `${event}/rsvp`, body: { response: "yes" } },
+        ],
+        ["coach", { method: "POST", path: `${teams}/auto-balance` }],
+        ["coach", { method: "POST", path: `${teams}/publication` }],
+        ["admin", { method: "POST", path: `${managed}/cancellation` }],
+      ];
+    }
+
+    it("un evento suelto, de crearlo a cancelarlo, no escribe ni avisa en B", async () => {
+      await expectOnlyOwnEffects(
+        { method: "POST", path: MANAGE, body: SINGLE_EVENT },
+        (created) =>
+          singleEventSteps(dataOf<{ event: { id: string } }>(created).event.id),
+      );
+    });
+
+    it("POST events/manage con el club de B en el cuerpo crea el evento en A", async () => {
+      const created = await expectNothingWritten(service, [b], () =>
+        askAs("admin", {
           method: "POST",
           path: MANAGE,
           body: { ...SINGLE_EVENT, clubId: b.id, club_id: b.id },
-        });
-        yield created;
-        const { id } = dataOf<{ event: { id: string } }>(created).event;
-        const [row] = await readRowsAsService(service, "events", {
-          column: "id",
-          value: id,
-        });
-        expect(row?.club_id).toBe(a.id);
+        }),
+      );
 
-        yield await askAs("committee", {
-          method: "PATCH",
-          path: `${MANAGE}/${id}`,
-          body: { startTime: "18:00" },
-        });
-        yield await askAs("coach", {
-          method: "PUT",
-          path: `${EVENTS}/${id}/video`,
-          body: { url: "https://youtu.be/aislamiento" },
-        });
-        yield await askAs("player", {
-          method: "PUT",
-          path: `${EVENTS}/${id}/rsvp`,
-          body: { response: "yes" },
-        });
-        yield await askAs("coach", {
-          method: "POST",
-          path: `${TEAMS}/${id}/auto-balance`,
-        });
-        yield await askAs("coach", {
-          method: "POST",
-          path: `${TEAMS}/${id}/publication`,
-        });
-        yield await askAs("admin", {
-          method: "POST",
-          path: `${MANAGE}/${id}/cancellation`,
-        });
+      const [row] = await readRowsAsService(service, "events", {
+        column: "id",
+        value: dataOf<{ event: { id: string } }>(created).event.id,
       });
+      expect(row).toMatchObject({ club_id: a.id });
     });
 
-    it("una serie, de crearla a cancelarla, no escribe ni avisa en B", async () => {
-      await expectOnlyOwnNotices(async function* () {
-        const created = await askAs("admin", {
-          method: "POST",
-          path: MANAGE,
-          body: WEEKLY_SERIES,
-        });
-        yield created;
-        const { id } = dataOf<{ series: { id: string } }>(created).series;
-
-        yield await askAs("admin", {
-          method: "PATCH",
-          path: `${SERIES}/${id}`,
-          body: { startTime: "18:00" },
-        });
-        yield await askAs("admin", {
-          method: "POST",
-          path: `${SERIES}/${id}/cancellation`,
-        });
-      });
+    it("una serie, de crearla a partirla y cancelarla, no escribe ni avisa en B", async () => {
+      await expectOnlyOwnEffects(
+        { method: "POST", path: MANAGE, body: WEEKLY_SERIES },
+        (created) => {
+          const { series, occurrences } = dataOf<{
+            series: { id: string };
+            occurrences: readonly { id: string }[];
+          }>(created);
+          const path = `${SERIES}/${series.id}`;
+          const split = {
+            fromOccurrenceId: occurrences[1]?.id,
+            weekdays: [1, 3],
+            endsOn: addClubDays(TODAY, 30),
+          };
+          return [
+            ["admin", { method: "PATCH", path, body: { startTime: "18:00" } }],
+            ["admin", { method: "PATCH", path, body: split }],
+            ["admin", { method: "POST", path: `${path}/cancellation` }],
+          ];
+        },
+      );
     });
+
+    /** Borra la imagen recién subida y devuelve sus dos archivos. */
+    async function removeUploadedCover(id: string): Promise<readonly string[]> {
+      const paths = ["large", "thumb"].map(
+        (variant) => `${a.id}/${id}-${variant}.webp`,
+      );
+      const { error } = await service.storage.from(COVERS_BUCKET).remove(paths);
+      expect(error).toBeNull();
+      return paths.map((path) => `${COVERS_BUCKET}/${path}`);
+    }
 
     it.each(ATTACKERS)(
       "POST events/manage/uploads del $attacker de A no deja nada en B",
       async ({ key, attacker }) => {
-        const image = await sharp({
-          create: { width: 8, height: 8, channels: 3, background: "#1c6ea4" },
-        })
-          .png()
-          .toBuffer();
-        const [ownFiles, foreignFiles] = await Promise.all(
-          [a, b].map((club) => listClubFiles(service, club.id)),
-        );
+        const ownBefore = await listClubFiles(service, a.id);
+        const foreignBefore = await listClubFiles(service, b.id);
 
-        const answer = await expectNothingWritten(service, [b], () =>
+        const answer = await expectNothingWritten(service, [b], async () =>
           askAs(key, {
             method: "POST",
             path: `${UPLOADS}?clubId=${b.id}`,
-            body: new Uint8Array(image),
-            headers: { "content-type": "image/png" },
+            body: await createImage(),
           }),
         );
 
-        expect(answer.status, answer.body).toBe(
-          expectedStatus(key, 201, ORGANIZERS),
-        );
+        const expected = expectedStatus(key, 201, ORGANIZERS);
+        expect(answer.status, answer.body).toBe(expected);
         expectNoTraceOf(b, answer, `POST ${UPLOADS} como ${attacker}`);
-        expect(await listClubFiles(service, b.id)).toEqual(foreignFiles);
-        if (answer.status === 201) {
-          const { id } = dataOf<{ id: string }>(answer);
-          const added = (await listClubFiles(service, a.id)).filter(
-            (file) => !ownFiles?.includes(file),
-          );
-          const paths = ["large", "thumb"].map(
-            (variant) => `${a.id}/${id}-${variant}.webp`,
-          );
-          const { error } = await service.storage
-            .from(COVERS_BUCKET)
-            .remove(paths);
-          expect(error).toBeNull();
-          expect([...added].sort()).toEqual(
-            paths.map((path) => `${COVERS_BUCKET}/${path}`),
-          );
-        }
+        const ownAfter = await listClubFiles(service, a.id);
+        const uploaded =
+          expected === 201
+            ? await removeUploadedCover(dataOf<{ id: string }>(answer).id)
+            : [];
+        expect(await listClubFiles(service, b.id)).toEqual(foreignBefore);
+        expect([...ownAfter].sort()).toEqual(
+          [...ownBefore, ...uploaded].sort(),
+        );
       },
     );
   });

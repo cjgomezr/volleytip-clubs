@@ -241,21 +241,26 @@ describeWithTwoClubs("evaluations", ({ clubs, appUrl }) => {
         ratings: [{ categoryId: foreignCategoryId, rating: 1 }],
       };
 
-      const answers = await expectNothingWritten(service, [b], async () => [
-        await asCoachOfA({ method: "POST", path: evaluation, body }),
-        await asCoachOfA({
-          method: "POST",
-          path: `${evaluation}/refresh`,
-          body,
-        }),
-        await asCoachOfA({ method: "GET", path: evaluation }),
-      ]);
+      const [created, refreshed, read] = await expectNothingWritten(
+        service,
+        [b],
+        async () =>
+          [
+            await asCoachOfA({ method: "POST", path: evaluation, body }),
+            await asCoachOfA({
+              method: "POST",
+              path: `${evaluation}/refresh`,
+              body,
+            }),
+            await asCoachOfA({ method: "GET", path: evaluation }),
+          ] as const,
+      );
 
-      expect(answers.map(({ status }) => status)).toEqual([201, 200, 200]);
-      for (const answer of answers) {
+      expect([created.status, refreshed.status]).toEqual([201, 200]);
+      for (const answer of [created, refreshed, read]) {
         expectNoTraceOf(b, answer, `${evaluation} como Coach`);
       }
-      const { ratings, isCurrent } = dataOf<Evaluation>(answers[2]!);
+      const { ratings, isCurrent } = dataOf<Evaluation>(read);
       expect(ratings.map(({ categoryId }) => categoryId).sort()).toEqual(
         [...ownCategoryIds].sort(),
       );

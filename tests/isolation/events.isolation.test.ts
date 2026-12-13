@@ -26,6 +26,14 @@ const VIDEO_POSTERS: readonly AttackerKey[] = ["admin", "coach", "committee"];
 /** Los eventos de A van a su grupo, y el Coach no está en él. */
 const OUT_OF_AUDIENCE: readonly AttackerKey[] = ["coach"];
 
+/** El cursor de la página que sigue a un evento. Es opaco para quien usa la
+ * API, pero cualquiera puede fabricarlo con el id que quiera. */
+function cursorAfter(eventId: string, startsAt: Date): string {
+  return Buffer.from(
+    JSON.stringify({ startsAt: startsAt.toISOString(), id: eventId }),
+  ).toString("base64url");
+}
+
 type Agenda = {
   readonly events: readonly {
     readonly id: string;
@@ -64,6 +72,16 @@ describeWithTwoClubs("events", ({ clubs, appUrl }) => {
     itListsNothingForeign(run, [
       { name: "events", pathOf: () => EVENTS },
       { name: "events?period=past", pathOf: () => PAST_EVENTS },
+      {
+        name: "events?cursor= con un evento de B",
+        pathOf: () =>
+          `${EVENTS}?cursor=${cursorAfter(foreignUpcomingId, new Date(0))}`,
+      },
+      {
+        name: "events?period=past&cursor= con un evento de B",
+        pathOf: () =>
+          `${PAST_EVENTS}&cursor=${cursorAfter(foreignPastId, new Date())}`,
+      },
       {
         name: "events/[id]",
         pathOf: () => `${EVENTS}/${ownUpcomingId}`,
