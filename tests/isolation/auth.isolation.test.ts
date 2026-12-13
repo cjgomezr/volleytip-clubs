@@ -14,10 +14,11 @@ import {
   clientOf,
   dataOf,
   expectClubsIntact,
+  expectedStatus,
   expectNoTraceOf,
   expectSameAnswerAsUnknown,
   expectUnchangedByNewClub,
-  OUTSIDERS,
+  findSeededId,
 } from "../support/cross-club-attack";
 import { readRowsAsService } from "../support/direct-session";
 import { runWithCleanup } from "../support/run-with-cleanup";
@@ -46,9 +47,6 @@ const MINOR_AGE_YEARS = 12;
 function unknownEmail(): string {
   return `${"x".repeat(250)}-${randomUUID()}@example.test`;
 }
-
-const expectedStatus = (key: AttackerKey, reachedStatus: number): number =>
-  OUTSIDERS.some((outsider) => outsider.key === key) ? 401 : reachedStatus;
 
 describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
   const service = createServiceRoleClient(process.env);
@@ -111,11 +109,7 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
     let foreignMemberId: string;
 
     beforeAll(async () => {
-      const [row] = await readRowsAsService(service, "members", {
-        column: "user_id",
-        value: foreign.userId,
-      });
-      foreignMemberId = String(row?.id);
+      foreignMemberId = await findSeededId(service, "members", b);
     });
 
     const attackWith = (
@@ -311,6 +305,19 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
     beforeAll(forgetAttempts);
     afterAll(forgetAttempts);
 
+    const registrationOf = (email: string): ApiRequest => ({
+      method: "POST",
+      path: `${AUTH}/register`,
+      headers: { "x-forwarded-for": newBucket() },
+      body: {
+        email,
+        fullName: "Visitante de prueba",
+        country: "AU",
+        password: PASSWORD,
+        dateOfBirth: "1990-01-01",
+      },
+    });
+
     async function attackByEmail(
       requestFor: (email: string) => ApiRequest,
     ): Promise<ApiAnswer> {
@@ -327,18 +334,7 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
     }
 
     it("POST register contesta igual que a un correo desconocido", async () => {
-      const answer = await attackByEmail((email) => ({
-        method: "POST",
-        path: `${AUTH}/register`,
-        headers: { "x-forwarded-for": newBucket() },
-        body: {
-          email,
-          fullName: "Visitante de prueba",
-          country: "AU",
-          password: PASSWORD,
-          dateOfBirth: "1990-01-01",
-        },
-      }));
+      const answer = await attackByEmail(registrationOf);
 
       expect(answer.status, answer.body).toBe(200);
       expectNoTraceOf(b, answer, `POST ${AUTH}/register`);
@@ -352,18 +348,7 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
           body: { email: foreign.email, password },
         });
 
-      await ask(anonymous, {
-        method: "POST",
-        path: `${AUTH}/register`,
-        headers: { "x-forwarded-for": newBucket() },
-        body: {
-          email: foreign.email,
-          fullName: "Visitante de prueba",
-          country: "AU",
-          password: PASSWORD,
-          dateOfBirth: "1990-01-01",
-        },
-      });
+      await ask(anonymous, registrationOf(foreign.email));
       await wait(AFTER_RESPONSE_GRACE_MS);
 
       expect((await signIn(PASSWORD)).status).toBe(401);
@@ -381,15 +366,21 @@ describeWithTwoClubs("auth", ({ clubs, appUrl }) => {
       expectNoTraceOf(b, answer, `POST ${AUTH}/confirmation-email`);
     });
 
-    it("POST password-recovery contesta igual que a un correo desconocido", async () => {
+    it("POST password-recovery contesta igual que a un correo desconocido", async (context) => {
       const answer = await attackByEmail((email) => ({
         method: "POST",
         path: `${AUTH}/password-recovery`,
         body: { email },
       }));
 
-      // 503 donde no hay proveedor de correo, que es el caso de CI.
-      expect([200, 503], answer.body).toContain(answer.status);
+      // Sin proveedor de correo contesta 503 antes de mirar la base, y que las
+      // dos respuestas sean iguales no prueba nada. En CI eso es un fallo.
+      if (answer.status === 503 && (process.env.CI ?? "") === "") {
+        context.skip(
+          'arranca la app con NODE_OPTIONS="--require ./tests/support/fake-email-provider.cjs"',
+        );
+      }
+      expect(answer.status, answer.body).toBe(200);
       expectNoTraceOf(b, answer, `POST ${AUTH}/password-recovery`);
     });
 

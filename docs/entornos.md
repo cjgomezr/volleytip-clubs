@@ -399,6 +399,9 @@ mandaría correos de verdad a direcciones de prueba y gastaría el cupo del mes.
 En `entornos.json` las dos salen del origen `resend`, marcado como de
 producción, así que la regla 1 del manifiesto deja el test en rojo si alguien
 las declara en otro entorno. Los tests usan un doble y no necesitan la clave.
+La app que ataca la suite de aislamiento en CI arranca con
+`tests/support/fake-email-provider.cjs`, que pone valores de mentira a las dos
+y contesta en lugar de Resend.
 Ninguna de las dos lleva el prefijo `NEXT_PUBLIC_`: el navegador no manda
 correos, y `npm run check:client-bundle` busca `RESEND_API_KEY` en el bundle
 como a cualquier otra variable secreta.

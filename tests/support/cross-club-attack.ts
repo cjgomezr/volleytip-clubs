@@ -33,6 +33,38 @@ export const OUTSIDERS = ATTACKERS.filter(
   ({ key }) => key === "inactive" || key === "anonymous",
 );
 
+/** 401 a quien no pasa de la frontera, 403 al rol que no alcanza la ruta y
+ * `reached` a los demás. Sin `reachableBy`, la alcanzan todos los activos. */
+export function expectedStatus(
+  key: AttackerKey,
+  reached: number,
+  reachableBy?: readonly AttackerKey[],
+): number {
+  if (OUTSIDERS.some((outsider) => outsider.key === key)) {
+    return 401;
+  }
+  return reachableBy === undefined || reachableBy.includes(key) ? reached : 403;
+}
+
+/** El identificador de una fila del club. Lanza si no hay ninguna: atacar con
+ * un id vacío respondería como uno inventado sin haber probado nada. */
+export async function findSeededId(
+  service: SupabaseClient,
+  table: string,
+  club: TestClub,
+): Promise<string> {
+  const [row] = await readRowsAsService(service, table, {
+    column: "club_id",
+    value: club.id,
+  });
+  if (row === undefined) {
+    throw new Error(
+      `${table} no tiene filas de ${club.name}: no hay qué atacar`,
+    );
+  }
+  return String(row.id);
+}
+
 export function clientOf(
   appUrl: string,
   club: TestClub,

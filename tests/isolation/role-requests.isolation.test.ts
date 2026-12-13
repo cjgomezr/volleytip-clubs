@@ -8,9 +8,11 @@ import {
   clientOf,
   dataOf,
   expectClubsIntact,
+  expectedStatus,
   expectNoTraceOf,
   expectSameAnswerAsUnknown,
   expectUnchangedByNewClub,
+  findSeededId,
   OUTSIDERS,
 } from "../support/cross-club-attack";
 import { readRowsAsService } from "../support/direct-session";
@@ -23,12 +25,15 @@ import { describeWithTwoClubs } from "../support/two-clubs-context";
 const ROLE_REQUESTS = "/api/v1/role-requests";
 const PENDING = `${ROLE_REQUESTS}?status=pending`;
 
-function expectedStatus(key: AttackerKey, adminStatus: number): number {
-  if (OUTSIDERS.some((outsider) => outsider.key === key)) {
-    return 401;
-  }
-  return key === "admin" ? adminStatus : 403;
-}
+const ADMIN_ONLY: readonly AttackerKey[] = ["admin"];
+/** Lo que recibe quien pide ser Committee: la Player ya tiene una pendiente,
+ * la Committee ya lo es y un Admin no tiene nada que pedir. */
+const REFUSALS = [
+  { key: "player", attacker: "Player", status: 409 },
+  { key: "committee", attacker: "Committee", status: 422 },
+  { key: "admin", attacker: "Admin", status: 422 },
+  ...OUTSIDERS.map((outsider) => ({ ...outsider, status: 401 })),
+] as const;
 
 describeWithTwoClubs("role-requests", ({ clubs, appUrl }) => {
   const service = createServiceRoleClient(process.env);
@@ -52,7 +57,7 @@ describeWithTwoClubs("role-requests", ({ clubs, appUrl }) => {
           path: PENDING,
         });
 
-        expect(answer.status).toBe(expectedStatus(key, 200));
+        expect(answer.status).toBe(expectedStatus(key, 200, ADMIN_ONLY));
         expectNoTraceOf(b, answer, `GET ${PENDING} como ${attacker}`);
       },
     );
@@ -83,7 +88,7 @@ describeWithTwoClubs("role-requests", ({ clubs, appUrl }) => {
     let foreignRequestId: string;
 
     beforeAll(async () => {
-      foreignRequestId = (await requestIdsOf(b))[0] ?? "";
+      foreignRequestId = await findSeededId(service, "role_requests", b);
     });
 
     it.each(
@@ -105,7 +110,9 @@ describeWithTwoClubs("role-requests", ({ clubs, appUrl }) => {
           }),
         );
 
-        expect(answer.status, answer.body).toBe(expectedStatus(key, 404));
+        expect(answer.status, answer.body).toBe(
+          expectedStatus(key, 404, ADMIN_ONLY),
+        );
         if (key === "admin") {
           expect(answer.body).toContain("en tu club");
         }
@@ -173,9 +180,9 @@ describeWithTwoClubs("role-requests", ({ clubs, appUrl }) => {
       ]);
     });
 
-    it.each(OUTSIDERS)(
-      "POST role-requests responde 401 al $attacker de A",
-      async ({ key }) => {
+    it.each(REFUSALS)(
+      "POST role-requests con el id de un socio de B responde $status al $attacker de A",
+      async ({ key, attacker, status }) => {
         const answer = await expectClubsIntact(service, [a, b], () =>
           ask(asMemberOfA(key), {
             method: "POST",
@@ -187,8 +194,8 @@ describeWithTwoClubs("role-requests", ({ clubs, appUrl }) => {
           }),
         );
 
-        expect(answer.status).toBe(401);
-        expectNoTraceOf(b, answer, `POST ${ROLE_REQUESTS}`);
+        expect(answer.status, answer.body).toBe(status);
+        expectNoTraceOf(b, answer, `POST ${ROLE_REQUESTS} como ${attacker}`);
       },
     );
   });

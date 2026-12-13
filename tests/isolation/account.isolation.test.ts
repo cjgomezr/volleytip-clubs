@@ -11,10 +11,11 @@ import {
   clientOf,
   dataOf,
   expectClubsIntact,
+  expectedStatus,
   expectNoTraceOf,
   expectSameAnswerAsUnknown,
   expectUnchangedByNewClub,
-  OUTSIDERS,
+  findSeededId,
 } from "../support/cross-club-attack";
 import { readRowsAsService, type Row } from "../support/direct-session";
 import type { TestClub } from "../support/two-clubs";
@@ -32,9 +33,6 @@ const OWN_LISTINGS = [`${ACCOUNT}/groups`, `${ACCOUNT}/attendance`] as const;
 /** Los nombres con los que alguien probaría a pedir lo de otro. */
 const TARGET_PARAMS = ["userId", "memberId"] as const;
 const PHOTO_BUCKET = "member-photos";
-
-const expectedStatus = (key: AttackerKey, reachedStatus: number): number =>
-  OUTSIDERS.some((outsider) => outsider.key === key) ? 401 : reachedStatus;
 
 describeWithTwoClubs("account", ({ clubs, appUrl }) => {
   const service = createServiceRoleClient(process.env);
@@ -152,7 +150,7 @@ describeWithTwoClubs("account", ({ clubs, appUrl }) => {
     let foreignPositionId: string;
 
     beforeAll(async () => {
-      foreignPositionId = String((await rowsOf("club_positions", b))[0]?.id);
+      foreignPositionId = await findSeededId(service, "club_positions", b);
     });
 
     it.each(ATTACKERS)(

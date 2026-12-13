@@ -9,15 +9,15 @@ import {
   clientOf,
   dataOf,
   expectClubsIntact,
+  expectedStatus,
   expectNoTraceOf,
   expectSameAnswerAsUnknown,
   expectUnchangedByNewClub,
-  OUTSIDERS,
+  findSeededId,
 } from "../support/cross-club-attack";
-import { readRowsAsService } from "../support/direct-session";
 import { describeWithTwoClubs } from "../support/two-clubs-context";
 import type { ClubMemberKey } from "../support/two-clubs-dataset";
-import { expectIsolated } from "./known-leaks";
+import { expectIsolated, FOREIGN_EMAIL_ON_NEW_MEMBER } from "./known-leaks";
 
 /** Los socios de B, atacados por la API desde cada rol de A (#11). */
 
@@ -130,17 +130,6 @@ const MEMBER_ATTACKS: readonly MemberAttack[] = [
   },
 ];
 
-function expectedStatus(
-  key: AttackerKey,
-  reachableBy: readonly AttackerKey[],
-  reachedStatus: number,
-): number {
-  if (OUTSIDERS.some((outsider) => outsider.key === key)) {
-    return 401;
-  }
-  return reachableBy.includes(key) ? reachedStatus : 403;
-}
-
 describeWithTwoClubs("members", ({ clubs, appUrl }) => {
   const service = createServiceRoleClient(process.env);
   const { a, b } = clubs;
@@ -149,18 +138,10 @@ describeWithTwoClubs("members", ({ clubs, appUrl }) => {
   const foreignIds = { group: "", position: "" };
   let ownGroupId: string;
 
-  async function firstId(table: string, clubId: string): Promise<string> {
-    const [row] = await readRowsAsService(service, table, {
-      column: "club_id",
-      value: clubId,
-    });
-    return String(row?.id);
-  }
-
   beforeAll(async () => {
-    foreignIds.group = await firstId("groups", b.id);
-    foreignIds.position = await firstId("club_positions", b.id);
-    ownGroupId = await firstId("groups", a.id);
+    foreignIds.group = await findSeededId(service, "groups", b);
+    foreignIds.position = await findSeededId(service, "club_positions", b);
+    ownGroupId = await findSeededId(service, "groups", a);
   });
 
   describe("listados", () => {
@@ -172,7 +153,7 @@ describeWithTwoClubs("members", ({ clubs, appUrl }) => {
           path: MEMBERS,
         });
 
-        expect(answer.status).toBe(expectedStatus(key, ADMIN_ONLY, 200));
+        expect(answer.status).toBe(expectedStatus(key, 200, ADMIN_ONLY));
         expectNoTraceOf(b, answer, `GET ${MEMBERS} como ${attacker}`);
       },
     );
@@ -196,7 +177,7 @@ describeWithTwoClubs("members", ({ clubs, appUrl }) => {
         const answer = await ask(asMemberOfA(key), { method: "GET", path });
 
         expect(answer.status).toBe(
-          expectedStatus(key, ["admin", "coach", "committee"], 200),
+          expectedStatus(key, 200, ["admin", "coach", "committee"]),
         );
         expectNoTraceOf(b, answer, `GET ${path} como ${attacker}`);
       },
@@ -231,7 +212,7 @@ describeWithTwoClubs("members", ({ clubs, appUrl }) => {
           }),
         );
 
-        const status = expectedStatus(key, reachableBy, 404);
+        const status = expectedStatus(key, 404, reachableBy);
         expect(answer.status, answer.body).toBe(status);
         if (status === 404) {
           expect(answer.body).toContain(NOT_IN_YOUR_CLUB);
@@ -325,7 +306,7 @@ describeWithTwoClubs("members", ({ clubs, appUrl }) => {
         );
 
         expect(answer.status, answer.body).toBe(
-          expectedStatus(key, ADMIN_ONLY, rejectedWith),
+          expectedStatus(key, rejectedWith, ADMIN_ONLY),
         );
         if (key === "admin") {
           expect(answer.body).toContain(mentions);
@@ -350,21 +331,20 @@ describeWithTwoClubs("members", ({ clubs, appUrl }) => {
     it("POST members no revela que el correo de un socio de B ya tiene cuenta", async () => {
       const { email } = b.members.player;
 
-      await expectIsolated(
-        "POST /api/v1/members · correo de un socio de otro club",
-        async () => {
-          const answer = await ask(asAdmin, {
-            method: "POST",
-            path: MEMBERS,
-            body: { ...newMember, email },
-          });
+      await expectIsolated(FOREIGN_EMAIL_ON_NEW_MEMBER, async () => {
+        const answer = await ask(asAdmin, {
+          method: "POST",
+          path: MEMBERS,
+          body: { ...newMember, email },
+        });
 
-          expect(
-            answer.body,
-            `POST ${MEMBERS} como Admin: la respuesta a un correo de B delata su cuenta`,
-          ).not.toContain("email_taken");
-        },
-      );
+        // 201 es lo que recibe un correo que nadie tiene. No se pide uno para
+        // compararlo porque crearía una identidad nueva (#415).
+        expect(
+          answer.status,
+          `POST ${MEMBERS} como Admin: un correo de B no responde como uno desconocido: ${answer.body}`,
+        ).toBe(201);
+      });
     });
   });
 });
