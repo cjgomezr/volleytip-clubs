@@ -14,3 +14,47 @@ export type KnownTableReadLeak = {
 };
 
 export const KNOWN_TABLE_READ_LEAKS: readonly KnownTableReadLeak[] = [];
+
+/** Un caso de la suite contra la API que encuentra algo de otro club. */
+export type KnownLeak = { readonly caso: string; readonly issue: number };
+
+/** El nombre del caso, que comparten el test y la lista. */
+export const FOREIGN_EMAIL_ON_NEW_MEMBER =
+  "POST /api/v1/members · correo de un socio de otro club";
+
+export const KNOWN_LEAKS: readonly KnownLeak[] = [
+  {
+    caso: FOREIGN_EMAIL_ON_NEW_MEMBER,
+    issue: 31,
+  },
+];
+
+function isAssertionFailure(thrown: unknown): boolean {
+  return thrown instanceof Error && thrown.name === "AssertionError";
+}
+
+/** Corre la comprobación de un caso. Si su fuga es conocida, afirma lo
+ * contrario: que la comprobación sigue fallando. Un fallo que no sale de un
+ * `expect` (la red, la siembra) no es la fuga, y se relanza. */
+export async function expectIsolated(
+  caso: string,
+  check: () => Promise<void>,
+  leaks: readonly KnownLeak[] = KNOWN_LEAKS,
+): Promise<void> {
+  const leak = leaks.find((known) => known.caso === caso);
+  if (leak === undefined) {
+    await check();
+    return;
+  }
+  try {
+    await check();
+  } catch (failure) {
+    if (isAssertionFailure(failure)) {
+      return;
+    }
+    throw failure;
+  }
+  throw new Error(
+    `la fuga #${leak.issue} de "${caso}" ya no está: quítala de tests/isolation/known-leaks.ts`,
+  );
+}
