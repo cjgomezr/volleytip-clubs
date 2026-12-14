@@ -1,12 +1,14 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
+
+const covered = coveredBy("tests/isolation/dashboard.isolation.test.ts");
 
 export const dashboardRoutes: DomainRoutes<"dashboard"> = {
   dashboard: {
-    GET: pending(12),
+    GET: covered,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
 };

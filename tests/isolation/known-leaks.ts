@@ -18,7 +18,19 @@ export const KNOWN_TABLE_READ_LEAKS: readonly KnownTableReadLeak[] = [];
 /** Un caso de la suite contra la API que encuentra algo de otro club. */
 export type KnownLeak = { readonly caso: string; readonly issue: number };
 
-export const KNOWN_LEAKS: readonly KnownLeak[] = [];
+/** Los nombres de los casos, que comparten el test y la lista. */
+export const FOREIGN_EMAIL_ON_NEW_MEMBER =
+  "POST /api/v1/members · correo de un socio de otro club";
+export const FOREIGN_EMAIL_REQUEST_ID =
+  "POST /api/v1/directory/emails · requestId de un envío de otro club";
+export const FOREIGN_EMAIL_QUOTA =
+  "GET /api/v1/directory/emails · cupo gastado por otro club";
+
+export const KNOWN_LEAKS: readonly KnownLeak[] = [
+  { caso: FOREIGN_EMAIL_ON_NEW_MEMBER, issue: 31 },
+  { caso: FOREIGN_EMAIL_REQUEST_ID, issue: 33 },
+  { caso: FOREIGN_EMAIL_QUOTA, issue: 34 },
+];
 
 function isAssertionFailure(thrown: unknown): boolean {
   return thrown instanceof Error && thrown.name === "AssertionError";

@@ -1,25 +1,27 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
+
+const covered = coveredBy("tests/isolation/directory.isolation.test.ts");
 
 export const directoryRoutes: DomainRoutes<"directory"> = {
   directory: {
-    GET: pending(12),
+    GET: covered,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
   "directory/[id]/photo": {
-    GET: pending(12),
+    GET: covered,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
   "directory/emails": {
-    GET: pending(12),
-    POST: pending(12),
+    GET: covered,
+    POST: covered,
     ...notAllowed("PUT", "PATCH", "DELETE"),
   },
   "directory/export": {
-    GET: pending(12),
+    GET: covered,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
 };

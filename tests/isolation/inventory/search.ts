@@ -1,9 +1,11 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
 
+const covered = coveredBy("tests/isolation/search.isolation.test.ts");
+
 export const searchRoutes: DomainRoutes<"search"> = {
-  search: { GET: pending(12), ...notAllowed("POST", "PUT", "PATCH", "DELETE") },
+  search: { GET: covered, ...notAllowed("POST", "PUT", "PATCH", "DELETE") },
 };

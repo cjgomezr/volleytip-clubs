@@ -1,43 +1,45 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
+
+const covered = coveredBy("tests/isolation/members.isolation.test.ts");
 
 export const membersRoutes: DomainRoutes<"members"> = {
   members: {
-    GET: pending(11),
-    POST: pending(11),
+    GET: covered,
+    POST: covered,
     ...notAllowed("PUT", "PATCH", "DELETE"),
   },
   "members/[id]/invitation": {
-    POST: pending(11),
+    POST: covered,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
   "members/[id]/membership-waiver": {
-    POST: pending(11),
-    DELETE: pending(11),
+    POST: covered,
+    DELETE: covered,
     ...notAllowed("GET", "PUT", "PATCH"),
   },
   "members/[id]/record": {
-    GET: pending(11),
-    PATCH: pending(11),
+    GET: covered,
+    PATCH: covered,
     ...notAllowed("POST", "PUT", "DELETE"),
   },
   "members/[id]/record/auf-verification": {
-    POST: pending(11),
+    POST: covered,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
   "members/[id]/role": {
-    PATCH: pending(11),
+    PATCH: covered,
     ...notAllowed("GET", "POST", "PUT", "DELETE"),
   },
   "members/[id]/status": {
-    PATCH: pending(11),
+    PATCH: covered,
     ...notAllowed("GET", "POST", "PUT", "DELETE"),
   },
   "members/roles": {
-    POST: pending(11),
+    POST: covered,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
 };
