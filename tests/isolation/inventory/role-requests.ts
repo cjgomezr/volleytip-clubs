@@ -1,17 +1,19 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
+
+const covered = coveredBy("tests/isolation/role-requests.isolation.test.ts");
 
 export const roleRequestsRoutes: DomainRoutes<"role-requests"> = {
   "role-requests": {
-    GET: pending(11),
-    POST: pending(11),
+    GET: covered,
+    POST: covered,
     ...notAllowed("PUT", "PATCH", "DELETE"),
   },
   "role-requests/[id]/decision": {
-    POST: pending(11),
+    POST: covered,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
 };
