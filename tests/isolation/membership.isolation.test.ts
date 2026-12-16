@@ -82,8 +82,9 @@ function paymentIdsOf(
 }
 
 /** El handler del recibo, dentro del proceso del test. Va dentro de
- * `withFakeStripeEnv`, que pone las llaves de Stripe de mentira: así pasa la comprobación de Stripe y busca el pago, que es lo
- * que se ataca. Un pago que no ve se responde sin hablar con Stripe. */
+ * `withFakeStripeEnv`, que pone las llaves de Stripe de mentira: así pasa
+ * la comprobación de Stripe y busca el pago, que es lo que se ataca. Un pago
+ * que no ve se responde sin hablar con Stripe. */
 async function askReceiptInProcess(
   appUrl: string,
   cookieHeader: string,
