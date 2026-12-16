@@ -22,10 +22,7 @@ import {
   offeredPositions,
 } from "@/lib/club/club-positions";
 import { hasCapability } from "@/lib/auth/roles";
-import type {
-  EmailDeliveryAvailabilityCheck,
-  EmailDeliveryAvailabilityPreview,
-} from "@/lib/email/email-delivery-availability";
+import type { EmailDeliveryAvailabilityCheck } from "@/lib/email/email-delivery-availability";
 import { describeErrorWithoutEmail } from "@/lib/email/redact-email";
 import {
   type GroupMembersGateways,
@@ -68,6 +65,7 @@ import {
  * de V1). El Admin sólo se entera de que un correo ya tiene cuenta cuando es
  * de un socio de su club. Si es de otro, el alta responde como una normal y
  * no crea nada: la invitación no llegará, y eso es lo que se acepta hasta V3.
+ * También gasta un envío del cupo del club, como la normal.
  *
  * Sólo el nombre y el correo son obligatorios (#861, D12 del PRD de E33): el
  * Admin a menudo no sabe el país, la posición o el AUF de alguien que acaba
@@ -186,7 +184,7 @@ export type MemberInvitationGateways = Pick<
   readonly invitationEmail: ConfirmationEmailGateway;
   readonly emailDeliveryForClub: (
     clubId: string,
-  ) => EmailDeliveryAvailabilityCheck & EmailDeliveryAvailabilityPreview;
+  ) => EmailDeliveryAvailabilityCheck;
   /** El registro de envíos del reenvío de la confirmación: la invitación se
    * limita con él, contando por dirección. */
   readonly invitationRequestsForClub: (clubId: string) => EmailRequestLog;
@@ -498,10 +496,10 @@ async function sendInvitationAfterCreation(
 
 /** La invitación de un alta que no se hizo (#31): dice lo mismo que diría la
  * de verdad hasta donde se sabe sin mandarla, para que un club sin envíos no
- * distinga los dos casos. Repite la comprobación de `sendInvitation`, sin
- * gastar cupo porque no sale ningún correo, y la captura de
- * `sendInvitationAfterCreation`: si cambian, esto cambia con ellas o el alta
- * vuelve a delatar la cuenta. */
+ * distinga los dos casos. Gasta un envío del cupo aunque no salga ningún
+ * correo: un cupo que no bajara delataría la cuenta. Repite la comprobación de
+ * `sendInvitation` y la captura de `sendInvitationAfterCreation`: si cambian,
+ * esto cambia con ellas o el alta vuelve a delatarla. */
 async function describeInvitationNotSent(
   gateways: MemberInvitationGateways,
   request: InvitationRequest,
@@ -509,7 +507,7 @@ async function describeInvitationNotSent(
   try {
     const availability = await gateways
       .emailDeliveryForClub(request.clubId)
-      .previewAvailability(request.now);
+      .checkAvailability(request.now);
     return availability.kind === "unavailable"
       ? { kind: "not_sent", reason: availability.reason }
       : { kind: "sent" };
@@ -523,7 +521,8 @@ async function describeInvitationNotSent(
 
 /** El correo ya tiene cuenta. Si es de un socio del club, el Admin lo sabe y
  * se le dice quién es. Si no, la respuesta es la de un alta nueva, con un id
- * recién inventado que no es el de nadie, y no se escribe nada (#31). */
+ * recién inventado que no es el de nadie, y sólo se escribe el envío gastado
+ * del cupo del club (#31). */
 async function rejectClubMemberOrAnswerAsNew(
   gateways: MemberInvitationGateways,
   member: ValidNewMember,

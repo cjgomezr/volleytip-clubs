@@ -181,7 +181,6 @@ function realGateways(
     invitationEmail,
     emailDeliveryForClub: () => ({
       checkAvailability: async () => ({ kind: "available" }),
-      previewAvailability: async () => ({ kind: "available" }),
     }),
     // El límite tiene sus propios tests; éste no escribe en su tabla.
     invitationRequestsForClub: () => ({

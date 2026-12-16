@@ -2,7 +2,6 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   EMAIL_BUDGET_WINDOW_HOURS,
   type EmailDeliveryAvailabilityCheck,
-  type EmailDeliveryAvailabilityPreview,
   type EmailProviderStatus,
   type EmailSendBudget,
   MAX_EMAIL_REQUESTS_PER_WINDOW,
@@ -33,8 +32,7 @@ function checkWith(options: {
   readonly provider?: EmailProviderStatus;
   readonly requestsInWindow?: number;
 }): {
-  readonly check: EmailDeliveryAvailabilityCheck &
-    EmailDeliveryAvailabilityPreview;
+  readonly check: EmailDeliveryAvailabilityCheck;
   readonly recorded: Recorded;
 } {
   const recorded: Recorded = { probes: 0, countedSince: [], recordedAt: [] };
@@ -149,48 +147,4 @@ describe("disponibilidad del envío", () => {
       kind: "available",
     });
   });
-});
-
-// Lo usa el alta de un correo con cuenta en otro club (#31): tiene que
-// contestar como la de verdad sin dejar ninguna fila.
-describe("disponibilidad del envío sin gastar cupo", () => {
-  it("está disponible y no anota nada en el cupo", async () => {
-    const { check, recorded } = checkWith({
-      requestsInWindow: MAX_EMAIL_REQUESTS_PER_WINDOW - 1,
-    });
-
-    const availability = await check.previewAvailability(NOW);
-
-    expect(availability).toEqual({ kind: "available" });
-    expect(recorded.recordedAt).toEqual([]);
-  });
-
-  it.each([
-    {
-      name: "sin el proveedor configurado",
-      options: {
-        connection: { kind: "not_connected", reason: "faltan RESEND_API_KEY" },
-      },
-    },
-    {
-      name: "con el proveedor caído",
-      options: {
-        provider: { kind: "unreachable", reason: "Resend respondió 503" },
-      },
-    },
-    {
-      name: "con el cupo agotado",
-      options: { requestsInWindow: MAX_EMAIL_REQUESTS_PER_WINDOW },
-    },
-  ] as const)(
-    "$name contesta lo mismo que la que gasta cupo",
-    async ({ options }) => {
-      const { check } = checkWith(options);
-
-      const availability = await check.previewAvailability(NOW);
-
-      expect(availability.kind).toBe("unavailable");
-      expect(availability).toEqual(await check.checkAvailability(NOW));
-    },
-  );
 });
