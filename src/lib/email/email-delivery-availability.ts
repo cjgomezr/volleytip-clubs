@@ -41,6 +41,13 @@ export type EmailDeliveryAvailabilityCheck = {
   checkAvailability(now: Date): Promise<EmailDeliveryAvailability>;
 };
 
+/** Lo mismo que `checkAvailability` sin gastar cupo: para decir qué habría
+ * pasado con un correo que no se va a mandar (#31). Quien sí vaya a mandarlo
+ * usa `checkAvailability`, o el cupo no contaría ese envío. */
+export type EmailDeliveryAvailabilityPreview = {
+  previewAvailability(now: Date): Promise<EmailDeliveryAvailability>;
+};
+
 export const EMAIL_BUDGET_WINDOW_HOURS = 24;
 
 /** Por debajo del cupo diario del plan gratuito de Resend, que es de 100
@@ -65,33 +72,43 @@ export function createEmailDeliveryAvailabilityCheck(dependencies: {
   readonly connection: EmailSenderConnection;
   readonly provider: EmailProviderProbe;
   readonly budget: EmailSendBudget;
-}): EmailDeliveryAvailabilityCheck {
+}): EmailDeliveryAvailabilityCheck & EmailDeliveryAvailabilityPreview {
   const { connection, provider, budget } = dependencies;
+
+  async function previewAvailability(
+    now: Date,
+  ): Promise<EmailDeliveryAvailability> {
+    if (connection.kind === "not_connected") {
+      return { kind: "unavailable", reason: connection.reason };
+    }
+
+    const requestsInWindow = await budget.countSince(
+      new Date(
+        now.getTime() - EMAIL_BUDGET_WINDOW_HOURS * MILLISECONDS_PER_HOUR,
+      ),
+    );
+    if (requestsInWindow >= MAX_EMAIL_REQUESTS_PER_WINDOW) {
+      return {
+        kind: "unavailable",
+        reason: describeExhaustedBudget(requestsInWindow),
+      };
+    }
+
+    const status = await provider.probeProvider();
+    if (status.kind === "unreachable") {
+      return { kind: "unavailable", reason: status.reason };
+    }
+    return { kind: "available" };
+  }
+
   return {
+    previewAvailability,
     async checkAvailability(now) {
-      if (connection.kind === "not_connected") {
-        return { kind: "unavailable", reason: connection.reason };
+      const availability = await previewAvailability(now);
+      if (availability.kind === "available") {
+        await budget.recordRequest(now);
       }
-
-      const requestsInWindow = await budget.countSince(
-        new Date(
-          now.getTime() - EMAIL_BUDGET_WINDOW_HOURS * MILLISECONDS_PER_HOUR,
-        ),
-      );
-      if (requestsInWindow >= MAX_EMAIL_REQUESTS_PER_WINDOW) {
-        return {
-          kind: "unavailable",
-          reason: describeExhaustedBudget(requestsInWindow),
-        };
-      }
-
-      const status = await provider.probeProvider();
-      if (status.kind === "unreachable") {
-        return { kind: "unavailable", reason: status.reason };
-      }
-
-      await budget.recordRequest(now);
-      return { kind: "available" };
+      return availability;
     },
   };
 }

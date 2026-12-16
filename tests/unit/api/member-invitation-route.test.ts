@@ -103,6 +103,7 @@ function invitationGateways(): MemberInvitationGateways {
     },
     emailDeliveryForClub: () => ({
       checkAvailability: async () => ({ kind: "available" }),
+      previewAvailability: async () => ({ kind: "available" }),
     }),
     invitationRequestsForClub: () => ({
       recordAndCountRecent: async () => {

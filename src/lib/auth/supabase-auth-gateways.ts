@@ -28,6 +28,7 @@ import type { EmailRequestLog } from "./email-request-log";
 import type { RegistrationRequestLog } from "./registration-rate-limit";
 import {
   type EmailDeliveryAvailabilityCheck,
+  type EmailDeliveryAvailabilityPreview,
   createEmailDeliveryAvailabilityCheck,
 } from "@/lib/email/email-delivery-availability";
 import {
@@ -101,7 +102,7 @@ export type SupabaseAuthGateways = {
    * petición anotada en el cupo lleva `club_id` (NFR-009). */
   readonly emailDeliveryForClub: (
     clubId: string,
-  ) => EmailDeliveryAvailabilityCheck;
+  ) => EmailDeliveryAvailabilityCheck & EmailDeliveryAvailabilityPreview;
   /** El límite de peticiones del registro (#173). Pide el club porque cada
    * fila anotada lleva `club_id` (NFR-009). */
   readonly registrationRequestsForClub: (

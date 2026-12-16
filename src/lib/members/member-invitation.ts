@@ -22,7 +22,10 @@ import {
   offeredPositions,
 } from "@/lib/club/club-positions";
 import { hasCapability } from "@/lib/auth/roles";
-import type { EmailDeliveryAvailabilityCheck } from "@/lib/email/email-delivery-availability";
+import type {
+  EmailDeliveryAvailabilityCheck,
+  EmailDeliveryAvailabilityPreview,
+} from "@/lib/email/email-delivery-availability";
 import { describeErrorWithoutEmail } from "@/lib/email/redact-email";
 import {
   type GroupMembersGateways,
@@ -183,7 +186,7 @@ export type MemberInvitationGateways = Pick<
   readonly invitationEmail: ConfirmationEmailGateway;
   readonly emailDeliveryForClub: (
     clubId: string,
-  ) => EmailDeliveryAvailabilityCheck;
+  ) => EmailDeliveryAvailabilityCheck & EmailDeliveryAvailabilityPreview;
   /** El registro de envíos del reenvío de la confirmación: la invitación se
    * limita con él, contando por dirección. */
   readonly invitationRequestsForClub: (clubId: string) => EmailRequestLog;
@@ -495,9 +498,10 @@ async function sendInvitationAfterCreation(
 
 /** La invitación de un alta que no se hizo (#31): dice lo mismo que diría la
  * de verdad hasta donde se sabe sin mandarla, para que un club sin envíos no
- * distinga los dos casos. Repite la comprobación de `sendInvitation` y la
- * captura de `sendInvitationAfterCreation`: si cambian, esto cambia con ellas
- * o el alta vuelve a delatar la cuenta. */
+ * distinga los dos casos. Repite la comprobación de `sendInvitation`, sin
+ * gastar cupo porque no sale ningún correo, y la captura de
+ * `sendInvitationAfterCreation`: si cambian, esto cambia con ellas o el alta
+ * vuelve a delatar la cuenta. */
 async function describeInvitationNotSent(
   gateways: MemberInvitationGateways,
   request: InvitationRequest,
@@ -505,7 +509,7 @@ async function describeInvitationNotSent(
   try {
     const availability = await gateways
       .emailDeliveryForClub(request.clubId)
-      .checkAvailability(request.now);
+      .previewAvailability(request.now);
     return availability.kind === "unavailable"
       ? { kind: "not_sent", reason: availability.reason }
       : { kind: "sent" };

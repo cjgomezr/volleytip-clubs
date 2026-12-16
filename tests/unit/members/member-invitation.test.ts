@@ -110,6 +110,8 @@ type Fake = {
   readonly createdIdentities: string[];
   readonly deletedIdentities: string[];
   readonly sentEmails: { readonly email: string; readonly appUrl: string }[];
+  /** Los clubes a los que se les gastó un envío del cupo. */
+  readonly spentQuota: string[];
   readonly emailsLookedUp: {
     readonly clubId: string;
     readonly email: string;
@@ -122,10 +124,17 @@ function fake(options: FakeOptions = {}): Fake {
   const createdIdentities: string[] = [];
   const deletedIdentities: string[] = [];
   const sentEmails: { email: string; appUrl: string }[] = [];
+  const spentQuota: string[] = [];
   const positionsRead: string[] = [];
   const positionsReferenced: (readonly string[])[] = [];
   const emailsLookedUp: { clubId: string; email: string }[] = [];
   let requestsInWindow = options.previousRequests ?? 0;
+  const readDelivery = (): EmailDeliveryAvailability => {
+    if (options.deliveryCheckFails) {
+      throw new Error("no se pudo leer el cupo");
+    }
+    return options.emailDelivery ?? { kind: "available" };
+  };
   const invitee =
     options.invitee === undefined
       ? { accountStatus: "incomplete" as const, emailConfirmed: false }
@@ -199,13 +208,15 @@ function fake(options: FakeOptions = {}): Fake {
         return options.emailOutcome ?? { kind: "requested" };
       },
     },
-    emailDeliveryForClub: () => ({
+    emailDeliveryForClub: (clubId) => ({
       checkAvailability: async () => {
-        if (options.deliveryCheckFails) {
-          throw new Error("no se pudo leer el cupo");
+        const availability = readDelivery();
+        if (availability.kind === "available") {
+          spentQuota.push(clubId);
         }
-        return options.emailDelivery ?? { kind: "available" };
+        return availability;
       },
+      previewAvailability: async () => readDelivery(),
     }),
     invitationRequestsForClub: () => ({
       recordAndCountRecent: async () => {
@@ -224,6 +235,7 @@ function fake(options: FakeOptions = {}): Fake {
     createdIdentities,
     deletedIdentities,
     sentEmails,
+    spentQuota,
     emailsLookedUp,
   };
 }
@@ -394,6 +406,17 @@ describe("alta de un miembro", () => {
     expect(outsider.assignedGroups).toEqual([]);
     expect(outsider.sentEmails).toEqual([]);
     expect(outsider.deletedIdentities).toEqual([]);
+  });
+
+  it("spends no email quota for an address outside the club, unlike a new one (#31)", async () => {
+    const outsider = fake({ emailTaken: true });
+    const newcomer = fake();
+
+    await create(outsider.gateways);
+    await create(newcomer.gateways);
+
+    expect(outsider.spentQuota).toEqual([]);
+    expect(newcomer.spentQuota).toEqual([CLUB_ID]);
   });
 
   it("hands out a fresh id, never a real one, for an address outside the club", async () => {
