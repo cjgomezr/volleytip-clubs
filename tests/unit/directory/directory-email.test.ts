@@ -303,8 +303,9 @@ describe("sendDirectoryEmail", () => {
 
       await sendTo(gateways, [recipient(1).userId]);
 
-      expect(batches[0]?.idempotencyKey).toContain(CLUB_ID);
-      expect(batches[0]?.idempotencyKey).toContain(REQUEST_ID);
+      expect(batches[0]?.idempotencyKey).toBe(
+        `directory-email:${CLUB_ID}:${REQUEST_ID}`,
+      );
     });
 
     it("el mismo id de petición en otro club llega al proveedor con otra clave (#33)", async () => {
