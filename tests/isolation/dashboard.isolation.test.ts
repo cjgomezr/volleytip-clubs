@@ -188,6 +188,17 @@ describeWithTwoClubs("dashboard · listados", ({ clubs, appUrl, rowCounts }) => 
   );
 
   it("GET cuenta al Coach de A sólo sus noticias sin leer", async () => {
+    // Otro archivo de la suite marca la visita de este mismo Coach.
+    const failure = await describeSupabaseFailure(
+      "olvidar la visita del Coach a las noticias",
+      () =>
+        service
+          .from("members")
+          .update({ news_seen_at: null })
+          .eq("user_id", a.members.coach.userId),
+    );
+    expect(failure).toBeNull();
+
     const { club } = await readDashboard<ManagementDashboard>(a, "coach");
 
     expect(club.unreadNews.count).toBe(rowCounts.a.news_posts);
