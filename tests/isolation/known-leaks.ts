@@ -27,7 +27,6 @@ export const FOREIGN_EMAIL_QUOTA =
   "GET /api/v1/directory/emails · cupo gastado por otro club";
 
 export const KNOWN_LEAKS: readonly KnownLeak[] = [
-  { caso: FOREIGN_EMAIL_REQUEST_ID, issue: 33 },
   { caso: FOREIGN_EMAIL_QUOTA, issue: 34 },
 ];
 
