@@ -319,17 +319,24 @@ type BatchOutcome =
     }
   | { readonly kind: "failed"; readonly error: EmailDeliveryError };
 
+/** La cuenta de Resend es una sola para todos los clubes, y el `requestId` lo
+ * elige quien llama: sin el club en la clave, el mismo id en dos clubes sería
+ * el mismo envío para Resend (#33). */
+function idempotencyKeyFor(clubId: string, requestId: string): string {
+  return `directory-email:${clubId}:${requestId}`;
+}
+
 /** Sólo un fallo de entrega es un resultado; cualquier otro error sube tal
  * cual. */
 async function deliverBatch(
   sender: BatchEmailSender,
   emails: readonly ReplyableEmail[],
-  requestId: string,
+  idempotencyKey: string,
 ): Promise<BatchOutcome> {
   try {
     return {
       kind: "delivered",
-      deliveries: await sender.sendBatch(emails, requestId),
+      deliveries: await sender.sendBatch(emails, idempotencyKey),
     };
   } catch (error) {
     if (!(error instanceof EmailDeliveryError)) {
@@ -472,7 +479,11 @@ export async function sendDirectoryEmail(
     subject: request.draft.subject,
     recipientCount: recipients.length,
   };
-  const outcome = await deliverBatch(batchSender, emails, request.requestId);
+  const outcome = await deliverBatch(
+    batchSender,
+    emails,
+    idempotencyKeyFor(sender.clubId, request.requestId),
+  );
   if (outcome.kind === "failed") {
     return settleFailedBatch(gateways, { ...send, error: outcome.error });
   }

@@ -35,6 +35,7 @@ import {
 
 const CALLER_ID = "a0a0a0a0-0000-4000-8000-00000000000a";
 const CLUB_ID = "5c1ab000-0000-4000-8000-000000000001";
+const OTHER_CLUB_ID = "5c1ab000-0000-4000-8000-000000000002";
 const REQUEST_ID = "7e7e7e7e-0000-4000-8000-000000000001";
 const NOW = new Date("2026-10-07T09:00:00.000Z");
 const HOUR_MS = 3_600_000;
@@ -122,6 +123,7 @@ function memoryQuota(alreadySent: readonly { at: Date; count: number }[] = []) {
 
 type Scenario = {
   readonly callerRole?: Role;
+  readonly clubId?: string;
   readonly members?: readonly DirectoryEmailRecipient[];
   readonly alreadySent?: readonly { at: Date; count: number }[];
   readonly isConnected?: boolean;
@@ -143,7 +145,7 @@ function setUp(scenario: Scenario = {}) {
   const gateways: DirectoryEmailGateways = {
     members: {
       findRoleRequestMember: async () => ({
-        clubId: CLUB_ID,
+        clubId: scenario.clubId ?? CLUB_ID,
         fullName: SENDER.fullName,
         role: scenario.callerRole ?? "Admin",
       }),
@@ -296,12 +298,25 @@ describe("sendDirectoryEmail", () => {
       ).toBe(true);
     });
 
-    it("usa el id de la petición como clave del envío al proveedor", async () => {
+    it("usa el club y el id de la petición como clave del envío al proveedor", async () => {
       const { gateways, batches } = setUp();
 
       await sendTo(gateways, [recipient(1).userId]);
 
-      expect(batches[0]?.idempotencyKey).toBe(REQUEST_ID);
+      expect(batches[0]?.idempotencyKey).toContain(CLUB_ID);
+      expect(batches[0]?.idempotencyKey).toContain(REQUEST_ID);
+    });
+
+    it("el mismo id de petición en otro club llega al proveedor con otra clave (#33)", async () => {
+      const ownClub = setUp();
+      const otherClub = setUp({ clubId: OTHER_CLUB_ID });
+
+      await sendTo(ownClub.gateways, [recipient(1).userId]);
+      await sendTo(otherClub.gateways, [recipient(1).userId]);
+
+      expect(otherClub.batches[0]?.idempotencyKey).not.toBe(
+        ownClub.batches[0]?.idempotencyKey,
+      );
     });
 
     it("deja fuera a las cuentas dadas de baja aunque se hayan pedido", async () => {
