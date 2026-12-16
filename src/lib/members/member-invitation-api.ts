@@ -38,12 +38,9 @@ export function requireMemberInvitationGateways(): MemberInvitationGateways {
   return wiring.gateways;
 }
 
-/** Si el correo es de un socio del club, la respuesta lo nombra para que la
+/** El correo es de un socio del club: la respuesta lo nombra para que la
  * pantalla enlace a su ficha (D14 del PRD de E33). */
 function asEmailTakenApiError(error: MemberEmailTakenError): never {
-  if (error.existingMember === null) {
-    throw new ApiError("conflict", error.message, EMAIL_TAKEN_REASON);
-  }
   throw new ApiErrorWithDetails("conflict", error.message, {
     reason: EMAIL_TAKEN_REASON,
     details: { existingMember: error.existingMember },

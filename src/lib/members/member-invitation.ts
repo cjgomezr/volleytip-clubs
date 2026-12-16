@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   type IdentityConfirmationReader,
   MemberNotFoundError,
@@ -21,7 +22,10 @@ import {
   offeredPositions,
 } from "@/lib/club/club-positions";
 import { hasCapability } from "@/lib/auth/roles";
-import type { EmailDeliveryAvailabilityCheck } from "@/lib/email/email-delivery-availability";
+import type {
+  EmailDeliveryAvailabilityCheck,
+  EmailDeliveryAvailabilityPreview,
+} from "@/lib/email/email-delivery-availability";
 import { describeErrorWithoutEmail } from "@/lib/email/redact-email";
 import {
   type GroupMembersGateways,
@@ -59,6 +63,11 @@ import {
  * difiere para que lo que tarda la respuesta no delate qué direcciones tienen
  * cuenta; aquí quien llama es un Admin que ya sabe si el alta salió, y la
  * pantalla tiene que decirle si la invitación no salió para ofrecer reenviarla.
+ *
+ * Que una persona tenga cuenta en otro club es un dato suyo (#31, RF-9 del PRD
+ * de V1). El Admin sólo se entera de que un correo ya tiene cuenta cuando es
+ * de un socio de su club. Si es de otro, el alta responde como una normal y
+ * no crea nada: la invitación no llegará, y eso es lo que se acepta hasta V3.
  *
  * Sólo el nombre y el correo son obligatorios (#861, D12 del PRD de E33): el
  * Admin a menudo no sabe el país, la posición o el AUF de alguien que acaba
@@ -177,7 +186,7 @@ export type MemberInvitationGateways = Pick<
   readonly invitationEmail: ConfirmationEmailGateway;
   readonly emailDeliveryForClub: (
     clubId: string,
-  ) => EmailDeliveryAvailabilityCheck;
+  ) => EmailDeliveryAvailabilityCheck & EmailDeliveryAvailabilityPreview;
   /** El registro de envíos del reenvío de la confirmación: la invitación se
    * limita con él, contando por dirección. */
   readonly invitationRequestsForClub: (clubId: string) => EmailRequestLog;
@@ -213,11 +222,12 @@ export type ExistingMember = {
   readonly fullName: string;
 };
 
+/** Sólo para un correo de un socio del club: una cuenta de otro club no se
+ * delata (#31). */
 export class MemberEmailTakenError extends Error {
-  /** Null si la cuenta no es de ningún socio del club. */
-  readonly existingMember: ExistingMember | null;
+  readonly existingMember: ExistingMember;
 
-  constructor(existingMember: ExistingMember | null) {
+  constructor(existingMember: ExistingMember) {
     super("Ese correo ya tiene una cuenta.");
     this.name = "MemberEmailTakenError";
     this.existingMember = existingMember;
@@ -486,6 +496,56 @@ async function sendInvitationAfterCreation(
   }
 }
 
+/** La invitación de un alta que no se hizo (#31): dice lo mismo que diría la
+ * de verdad hasta donde se sabe sin mandarla, para que un club sin envíos no
+ * distinga los dos casos. Repite la comprobación de `sendInvitation`, sin
+ * gastar cupo porque no sale ningún correo, y la captura de
+ * `sendInvitationAfterCreation`: si cambian, esto cambia con ellas o el alta
+ * vuelve a delatar la cuenta. */
+async function describeInvitationNotSent(
+  gateways: MemberInvitationGateways,
+  request: InvitationRequest,
+): Promise<InvitationDelivery> {
+  try {
+    const availability = await gateways
+      .emailDeliveryForClub(request.clubId)
+      .previewAvailability(request.now);
+    return availability.kind === "unavailable"
+      ? { kind: "not_sent", reason: availability.reason }
+      : { kind: "sent" };
+  } catch (error) {
+    return {
+      kind: "not_sent",
+      reason: describeErrorWithoutEmail(error, request.email),
+    };
+  }
+}
+
+/** El correo ya tiene cuenta. Si es de un socio del club, el Admin lo sabe y
+ * se le dice quién es. Si no, la respuesta es la de un alta nueva, con un id
+ * recién inventado que no es el de nadie, y no se escribe nada (#31). */
+async function rejectClubMemberOrAnswerAsNew(
+  gateways: MemberInvitationGateways,
+  member: ValidNewMember,
+  invitation: InvitationRequest,
+): Promise<CreatedMember> {
+  const existingMember = await gateways.invitees.findClubMemberByEmail({
+    clubId: invitation.clubId,
+    email: member.email,
+  });
+  if (existingMember !== null) {
+    throw new MemberEmailTakenError(existingMember);
+  }
+  return {
+    member: {
+      userId: randomUUID(),
+      fullName: member.full_name,
+      email: member.email,
+    },
+    invitation: await describeInvitationNotSent(gateways, invitation),
+  };
+}
+
 function describeOutcome(
   outcome: Awaited<
     ReturnType<ConfirmationEmailGateway["requestConfirmationEmail"]>
@@ -538,16 +598,17 @@ export async function createInvitedMember(
   // medias.
   await assertClubGroups(gateways, caller.clubId, groupIds);
 
+  const invitation: InvitationRequest = {
+    clubId: caller.clubId,
+    email: member.email,
+    now: request.now,
+    appUrl: request.appUrl,
+  };
   const identity = await gateways.identities.createInvitedIdentity(
     member.email,
   );
   if (identity.kind === "already_registered") {
-    throw new MemberEmailTakenError(
-      await gateways.invitees.findClubMemberByEmail({
-        clubId: caller.clubId,
-        email: member.email,
-      }),
-    );
+    return rejectClubMemberOrAnswerAsNew(gateways, member, invitation);
   }
   await insertMemberOrUndoIdentity(gateways, {
     ...member,
@@ -569,12 +630,7 @@ export async function createInvitedMember(
       fullName: member.full_name,
       email: member.email,
     },
-    invitation: await sendInvitationAfterCreation(gateways, {
-      clubId: caller.clubId,
-      email: member.email,
-      now: request.now,
-      appUrl: request.appUrl,
-    }),
+    invitation: await sendInvitationAfterCreation(gateways, invitation),
   };
 }
 

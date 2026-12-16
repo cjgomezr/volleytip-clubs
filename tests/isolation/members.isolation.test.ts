@@ -325,7 +325,10 @@ describeWithTwoClubs("members", ({ clubs, appUrl }) => {
         }),
       );
 
-      expectNoTraceOf(b, answer, `POST ${MEMBERS} como Admin`);
+      // El alta repite el correo que se envió, sea de quien sea: eso ya lo sabía
+      // quien atacó, así que no cuenta. Todo lo demás de B sigue contando.
+      const body = answer.body.replaceAll(email, "<lo enviado>");
+      expectNoTraceOf(b, { ...answer, body }, `POST ${MEMBERS} como Admin`);
     });
 
     it("POST members no revela que el correo de un socio de B ya tiene cuenta", async () => {

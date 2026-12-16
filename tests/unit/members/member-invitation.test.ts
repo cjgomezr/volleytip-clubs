@@ -36,6 +36,8 @@ const OTHER_CLUB_GROUP_ID = "9a9a9a9a-0000-4000-8000-000000000099";
 const TODAY_IN_CLUB = "2026-09-22";
 const NOW = new Date("2026-09-22T01:00:00Z");
 const APP_URL = "https://club.example/api/v1/members";
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const CLUB_GROUPS = [
   { id: SENIOR_ID, name: "Senior Squad", memberCount: 4 },
@@ -108,6 +110,8 @@ type Fake = {
   readonly createdIdentities: string[];
   readonly deletedIdentities: string[];
   readonly sentEmails: { readonly email: string; readonly appUrl: string }[];
+  /** Los clubes a los que se les gastó un envío del cupo. */
+  readonly spentQuota: string[];
   readonly emailsLookedUp: {
     readonly clubId: string;
     readonly email: string;
@@ -120,10 +124,17 @@ function fake(options: FakeOptions = {}): Fake {
   const createdIdentities: string[] = [];
   const deletedIdentities: string[] = [];
   const sentEmails: { email: string; appUrl: string }[] = [];
+  const spentQuota: string[] = [];
   const positionsRead: string[] = [];
   const positionsReferenced: (readonly string[])[] = [];
   const emailsLookedUp: { clubId: string; email: string }[] = [];
   let requestsInWindow = options.previousRequests ?? 0;
+  const readDelivery = (): EmailDeliveryAvailability => {
+    if (options.deliveryCheckFails) {
+      throw new Error("no se pudo leer el cupo");
+    }
+    return options.emailDelivery ?? { kind: "available" };
+  };
   const invitee =
     options.invitee === undefined
       ? { accountStatus: "incomplete" as const, emailConfirmed: false }
@@ -197,13 +208,15 @@ function fake(options: FakeOptions = {}): Fake {
         return options.emailOutcome ?? { kind: "requested" };
       },
     },
-    emailDeliveryForClub: () => ({
+    emailDeliveryForClub: (clubId) => ({
       checkAvailability: async () => {
-        if (options.deliveryCheckFails) {
-          throw new Error("no se pudo leer el cupo");
+        const availability = readDelivery();
+        if (availability.kind === "available") {
+          spentQuota.push(clubId);
         }
-        return options.emailDelivery ?? { kind: "available" };
+        return availability;
       },
+      previewAvailability: async () => readDelivery(),
     }),
     invitationRequestsForClub: () => ({
       recordAndCountRecent: async () => {
@@ -222,6 +235,7 @@ function fake(options: FakeOptions = {}): Fake {
     createdIdentities,
     deletedIdentities,
     sentEmails,
+    spentQuota,
     emailsLookedUp,
   };
 }
@@ -323,9 +337,10 @@ describe("alta de un miembro", () => {
     });
   });
 
-  it("rejects an address that already has an account with no row, groups or email", async () => {
+  it("rejects the address of a club member with no row, groups or email", async () => {
     const { gateways, insertedRows, assignedGroups, sentEmails } = fake({
       emailTaken: true,
+      clubMemberWithEmail: { userId: SENIOR_ID, fullName: "Nerea Vieja" },
     });
 
     await expect(create(gateways)).rejects.toBeInstanceOf(
@@ -352,12 +367,103 @@ describe("alta de un miembro", () => {
     ]);
   });
 
-  it("names nobody when the address has an account but no member in the club", async () => {
+  it("still names the club member when the address comes with capitals and spaces", async () => {
+    const existingMember = { userId: SENIOR_ID, fullName: "Nerea Vieja" };
+    const { gateways } = fake({
+      emailTaken: true,
+      clubMemberWithEmail: existingMember,
+    });
+
+    await expect(
+      create(gateways, {
+        ...VALID_SUBMISSION,
+        email: "  Nerea.SILVA@Example.com ",
+      }),
+    ).rejects.toMatchObject({ name: "MemberEmailTakenError", existingMember });
+  });
+
+  it("answers an address with an account outside the club like a new one (#31)", async () => {
     const { gateways } = fake({ emailTaken: true });
 
-    await expect(create(gateways)).rejects.toMatchObject({
-      name: "MemberEmailTakenError",
-      existingMember: null,
+    const created = await create(gateways);
+
+    expect(created).toEqual({
+      member: {
+        userId: expect.stringMatching(UUID_PATTERN),
+        fullName: "Nerea Silva",
+        email: "nerea.silva@example.com",
+      },
+      invitation: { kind: "sent" },
+    });
+  });
+
+  it("creates, assigns and sends nothing for an address with an account outside the club", async () => {
+    const outsider = fake({ emailTaken: true });
+
+    await create(outsider.gateways);
+
+    expect(outsider.insertedRows).toEqual([]);
+    expect(outsider.assignedGroups).toEqual([]);
+    expect(outsider.sentEmails).toEqual([]);
+    expect(outsider.deletedIdentities).toEqual([]);
+  });
+
+  it("spends no email quota for an address outside the club, unlike a new one (#31)", async () => {
+    const outsider = fake({ emailTaken: true });
+    const newcomer = fake();
+
+    await create(outsider.gateways);
+    await create(newcomer.gateways);
+
+    expect(outsider.spentQuota).toEqual([]);
+    expect(newcomer.spentQuota).toEqual([CLUB_ID]);
+  });
+
+  it("hands out a fresh id, never a real one, for an address outside the club", async () => {
+    const first = await create(fake({ emailTaken: true }).gateways);
+    const second = await create(fake({ emailTaken: true }).gateways);
+
+    expect(first.member.userId).not.toBe(NEW_USER_ID);
+    expect(first.member.userId).not.toBe(second.member.userId);
+  });
+
+  it("normalizes an address outside the club written with capitals and spaces", async () => {
+    const { gateways, emailsLookedUp } = fake({ emailTaken: true });
+
+    const created = await create(gateways, {
+      ...VALID_SUBMISSION,
+      email: "  Nerea.SILVA@Example.com ",
+    });
+
+    expect(created.member.email).toBe("nerea.silva@example.com");
+    expect(emailsLookedUp).toEqual([
+      { clubId: CLUB_ID, email: "nerea.silva@example.com" },
+    ]);
+  });
+
+  it("reports the invitation not sent for an address outside the club when delivery is unavailable, like a new one", async () => {
+    const { gateways, sentEmails } = fake({
+      emailTaken: true,
+      emailDelivery: { kind: "unavailable", reason: "cupo agotado" },
+    });
+
+    const created = await create(gateways);
+
+    expect(sentEmails).toEqual([]);
+    expect(created.invitation).toEqual({
+      kind: "not_sent",
+      reason: "cupo agotado",
+    });
+  });
+
+  it("reports the invitation not sent for an address outside the club when the delivery check throws, like a new one", async () => {
+    const { gateways } = fake({ emailTaken: true, deliveryCheckFails: true });
+
+    const created = await create(gateways);
+
+    expect(created.invitation).toEqual({
+      kind: "not_sent",
+      reason: expect.stringContaining("no se pudo leer el cupo"),
     });
   });
 
