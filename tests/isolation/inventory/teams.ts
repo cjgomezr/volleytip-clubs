@@ -1,22 +1,24 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
 
+const covered = coveredBy("tests/isolation/teams.isolation.test.ts");
+
 export const teamsRoutes: DomainRoutes<"teams"> = {
-  teams: { GET: pending(13), ...notAllowed("POST", "PUT", "PATCH", "DELETE") },
+  teams: { GET: covered, ...notAllowed("POST", "PUT", "PATCH", "DELETE") },
   "teams/[eventId]": {
-    GET: pending(13),
-    PUT: pending(13),
+    GET: covered,
+    PUT: covered,
     ...notAllowed("POST", "PATCH", "DELETE"),
   },
   "teams/[eventId]/auto-balance": {
-    POST: pending(13),
+    POST: covered,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
   "teams/[eventId]/publication": {
-    POST: pending(13),
+    POST: covered,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
 };

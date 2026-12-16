@@ -294,6 +294,8 @@ function seedCalendar(
     event_type: "training",
     title: label(title, index),
     location: label("Piscina", index),
+    // El buscador de lugares sólo enseña los elegidos, no el texto libre.
+    place_name: label("Piscina", index),
     notes: label("Notas", index),
     start_time: "19:00",
     audience: audienceOf(index, "all"),
@@ -307,10 +309,11 @@ function seedCalendar(
       })),
     ),
     rows: {
+      // De quien organiza: la de un Coach no valdría ni en su propio club.
       event_cover_uploads: ids.covers.map((id) => ({
         id,
         club_id: clubId,
-        uploaded_by: members.coach.userId,
+        uploaded_by: members.admin.userId,
       })),
       event_series: ids.series.map((id, index) => ({
         ...event("Serie", index),

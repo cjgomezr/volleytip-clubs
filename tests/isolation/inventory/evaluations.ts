@@ -1,35 +1,37 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
+
+const covered = coveredBy("tests/isolation/evaluations.isolation.test.ts");
 
 export const evaluationsRoutes: DomainRoutes<"evaluations"> = {
   evaluations: {
-    GET: pending(13),
+    GET: covered,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
   "evaluations/[id]": {
-    GET: pending(13),
-    POST: pending(13),
-    PUT: pending(13),
+    GET: covered,
+    POST: covered,
+    PUT: covered,
     ...notAllowed("PATCH", "DELETE"),
   },
   "evaluations/[id]/refresh": {
-    POST: pending(13),
+    POST: covered,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
   "evaluations/categories": {
-    GET: pending(13),
-    POST: pending(13),
+    GET: covered,
+    POST: covered,
     ...notAllowed("PUT", "PATCH", "DELETE"),
   },
   "evaluations/categories/[id]": {
-    PATCH: pending(13),
+    PATCH: covered,
     ...notAllowed("GET", "POST", "PUT", "DELETE"),
   },
   "evaluations/categories/order": {
-    PUT: pending(13),
+    PUT: covered,
     ...notAllowed("GET", "POST", "PATCH", "DELETE"),
   },
 };
