@@ -495,7 +495,9 @@ async function sendInvitationAfterCreation(
 
 /** La invitación de un alta que no se hizo (#31): dice lo mismo que diría la
  * de verdad hasta donde se sabe sin mandarla, para que un club sin envíos no
- * distinga los dos casos. */
+ * distinga los dos casos. Repite la comprobación de `sendInvitation` y la
+ * captura de `sendInvitationAfterCreation`: si cambian, esto cambia con ellas
+ * o el alta vuelve a delatar la cuenta. */
 async function describeInvitationNotSent(
   gateways: MemberInvitationGateways,
   request: InvitationRequest,
