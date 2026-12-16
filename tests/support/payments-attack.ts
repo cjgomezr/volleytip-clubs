@@ -67,20 +67,30 @@ function readClubPayments(
   );
 }
 
-/** `expectNothingWritten` con los pagos de esos clubes y los eventos de
- * Stripe apuntados, que la vigilancia común no mira. */
-export async function expectPaymentsUntouched<Result>(
+/** `expectNothingWritten` con los pagos de esos clubes, que la vigilancia
+ * común no mira. */
+export async function expectNoPaymentChanges<Result>(
   service: SupabaseClient,
   clubs: readonly TestClub[],
   attack: () => Promise<Result>,
 ): Promise<Result> {
   const paymentsBefore = await readClubPayments(service, clubs);
-  const eventsBefore = await countStripeEvents(service);
   const result = await expectNothingWritten(service, clubs, attack);
   expect(
     await readClubPayments(service, clubs),
     "el ataque cambió pagos",
   ).toEqual(paymentsBefore);
+  return result;
+}
+
+/** `expectNoPaymentChanges`, y además ningún evento de Stripe apuntado. */
+export async function expectPaymentsUntouched<Result>(
+  service: SupabaseClient,
+  clubs: readonly TestClub[],
+  attack: () => Promise<Result>,
+): Promise<Result> {
+  const eventsBefore = await countStripeEvents(service);
+  const result = await expectNoPaymentChanges(service, clubs, attack);
   expect(
     await countStripeEvents(service),
     "el ataque apuntó un evento de Stripe",

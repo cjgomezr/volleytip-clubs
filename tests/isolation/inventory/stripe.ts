@@ -1,12 +1,12 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
 
 export const stripeRoutes: DomainRoutes<"stripe"> = {
   "stripe/webhook": {
-    POST: pending(16),
+    POST: coveredBy("tests/isolation/stripe.isolation.test.ts"),
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
 };
