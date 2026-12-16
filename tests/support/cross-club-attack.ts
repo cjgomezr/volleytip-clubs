@@ -215,6 +215,34 @@ export async function expectClubsIntact<Result>(
   return result;
 }
 
+/** Corre un ataque y afirma que lo único que cambió es un envío más en el cupo
+ * de correos de `spender`. Es lo que gasta un alta normal: si una fingida no lo
+ * gastara, el cupo delataría que el correo tiene cuenta en otro club (#31). */
+export async function expectOnlyOneEmailRequestSpent<Result>(
+  service: SupabaseClient,
+  {
+    spender,
+    intact,
+  }: { readonly spender: TestClub; readonly intact: TestClub },
+  attack: () => Promise<Result>,
+): Promise<Result> {
+  const before = await snapshot(service, spender);
+  const result = await expectClubsIntact(service, [intact], attack);
+  const after = await snapshot(service, spender);
+
+  const { email_send_requests: requestsBefore = [], ...restBefore } = before;
+  const { email_send_requests: requestsAfter = [], ...restAfter } = after;
+  expect(restAfter, `el ataque cambió filas de ${spender.name}`).toEqual(
+    restBefore,
+  );
+  expect(requestsAfter).toEqual(expect.arrayContaining([...requestsBefore]));
+  expect(
+    requestsAfter,
+    `el ataque no gastó justo un envío del cupo de ${spender.name}`,
+  ).toHaveLength(requestsBefore.length + 1);
+  return result;
+}
+
 /** Afirma que esos listados no cambian al nacer otro club vacío. */
 export async function expectUnchangedByNewClub(
   listings: readonly {

@@ -129,12 +129,6 @@ function fake(options: FakeOptions = {}): Fake {
   const positionsReferenced: (readonly string[])[] = [];
   const emailsLookedUp: { clubId: string; email: string }[] = [];
   let requestsInWindow = options.previousRequests ?? 0;
-  const readDelivery = (): EmailDeliveryAvailability => {
-    if (options.deliveryCheckFails) {
-      throw new Error("no se pudo leer el cupo");
-    }
-    return options.emailDelivery ?? { kind: "available" };
-  };
   const invitee =
     options.invitee === undefined
       ? { accountStatus: "incomplete" as const, emailConfirmed: false }
@@ -210,13 +204,15 @@ function fake(options: FakeOptions = {}): Fake {
     },
     emailDeliveryForClub: (clubId) => ({
       checkAvailability: async () => {
-        const availability = readDelivery();
+        if (options.deliveryCheckFails) {
+          throw new Error("no se pudo leer el cupo");
+        }
+        const availability = options.emailDelivery ?? { kind: "available" };
         if (availability.kind === "available") {
           spentQuota.push(clubId);
         }
         return availability;
       },
-      previewAvailability: async () => readDelivery(),
     }),
     invitationRequestsForClub: () => ({
       recordAndCountRecent: async () => {
@@ -408,15 +404,15 @@ describe("alta de un miembro", () => {
     expect(outsider.deletedIdentities).toEqual([]);
   });
 
-  it("spends no email quota for an address outside the club, unlike a new one (#31)", async () => {
+  it("spends the same email quota for an address outside the club as for a new one (#31)", async () => {
     const outsider = fake({ emailTaken: true });
     const newcomer = fake();
 
     await create(outsider.gateways);
     await create(newcomer.gateways);
 
-    expect(outsider.spentQuota).toEqual([]);
-    expect(newcomer.spentQuota).toEqual([CLUB_ID]);
+    expect(outsider.spentQuota).toEqual([CLUB_ID]);
+    expect(outsider.spentQuota).toEqual(newcomer.spentQuota);
   });
 
   it("hands out a fresh id, never a real one, for an address outside the club", async () => {

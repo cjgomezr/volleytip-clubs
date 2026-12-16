@@ -11,6 +11,7 @@ import {
   expectClubsIntact,
   expectedStatus,
   expectNoTraceOf,
+  expectOnlyOneEmailRequestSpent,
   expectSameAnswerAsUnknown,
   expectUnchangedByNewClub,
   findSeededId,
@@ -314,15 +315,18 @@ describeWithTwoClubs("members", ({ clubs, appUrl }) => {
       },
     );
 
-    it("POST members con el correo de un socio de B no dice de quién es ni crea nada", async () => {
+    it("POST members con el correo de un socio de B no dice de quién es y sólo gasta un envío del cupo de A", async () => {
       const { email } = b.members.player;
 
-      const answer = await expectClubsIntact(service, [a, b], () =>
-        ask(asAdmin, {
-          method: "POST",
-          path: MEMBERS,
-          body: { ...newMember, email },
-        }),
+      const answer = await expectOnlyOneEmailRequestSpent(
+        service,
+        { spender: a, intact: b },
+        () =>
+          ask(asAdmin, {
+            method: "POST",
+            path: MEMBERS,
+            body: { ...newMember, email },
+          }),
       );
 
       // El alta repite el correo que se envió, sea de quien sea: eso ya lo sabía

@@ -218,11 +218,18 @@ describeWithTwoClubs("sesión de un miembro", ({ clubs, appUrl }) => {
   });
 });
 
-describeWithTwoClubs("limpieza", ({ clubs, rowCounts }) => {
+describeWithTwoClubs("limpieza", ({ clubs }) => {
   it(
     "otra corrida a la vez siembra y borra lo suyo sin tocar ni estos clubes ni el sembrado",
     async () => {
+      // Se cuenta aquí y no al sembrar: otros archivos gastan cupo de correos
+      // del club A, y esas filas no se pueden borrar (#31).
+      const countOwnClubs = () =>
+        Promise.all(
+          [clubs.a, clubs.b].map((club) => countClubRows(client(), club.id)),
+        );
       const before = await countSeededClub();
+      const ownBefore = await countOwnClubs();
       const other = await seedTwoClubs(
         createTwoClubsDependencies(process.env, createRunId()),
       );
@@ -244,8 +251,7 @@ describeWithTwoClubs("limpieza", ({ clubs, rowCounts }) => {
         expect(await findClubId(club.slug)).toBeNull();
       }
       expect(await countSeededClub()).toEqual(before);
-      expect(await countClubRows(client(), clubs.a.id)).toEqual(rowCounts.a);
-      expect(await countClubRows(client(), clubs.b.id)).toEqual(rowCounts.b);
+      expect(await countOwnClubs()).toEqual(ownBefore);
     },
     SECOND_RUN_TIMEOUT_MS,
   );
