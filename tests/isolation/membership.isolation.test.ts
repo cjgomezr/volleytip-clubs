@@ -34,7 +34,7 @@ import { CLUB_MEMBERS } from "../support/two-clubs-dataset";
  * API desde cada rol de A (#16). Sin llamar nunca a Stripe. */
 
 const MEMBERSHIP = "/api/v1/membership";
-const RECEIPT_OF = (paymentId: string): string =>
+const receiptPathOf = (paymentId: string): string =>
   `${MEMBERSHIP}/payments/${paymentId}/receipt`;
 const RECEIPT_NOT_FOUND = {
   status: 404,
@@ -81,8 +81,8 @@ function paymentIdsOf(
   }).then((rows) => rows.map(({ id }) => String(id)));
 }
 
-/** El handler del recibo, dentro del proceso del test y con llaves de Stripe
- * de mentira: así pasa la comprobación de Stripe y busca el pago, que es lo
+/** El handler del recibo, dentro del proceso del test. Va dentro de
+ * `withFakeStripeEnv`, que pone las llaves de Stripe de mentira: así pasa la comprobación de Stripe y busca el pago, que es lo
  * que se ataca. Un pago que no ve se responde sin hablar con Stripe. */
 async function askReceiptInProcess(
   appUrl: string,
@@ -91,13 +91,11 @@ async function askReceiptInProcess(
 ): Promise<{ readonly status: number; readonly body: string }> {
   const { GET } =
     await import("@/app/api/v1/membership/payments/[paymentId]/receipt/route");
-  const response = await withFakeStripeEnv(() =>
-    GET(
-      new NextRequest(new URL(RECEIPT_OF(paymentId), appUrl), {
-        headers: { cookie: cookieHeader },
-      }),
-      { params: Promise.resolve({ paymentId }) },
-    ),
+  const response = await GET(
+    new NextRequest(new URL(receiptPathOf(paymentId), appUrl), {
+      headers: { cookie: cookieHeader },
+    }),
+    { params: Promise.resolve({ paymentId }) },
   );
   return { status: response.status, body: await response.text() };
 }
@@ -154,7 +152,7 @@ describeWithTwoClubs("membership", ({ clubs, appUrl }) => {
           {
             name: "GET membership/payments/[paymentId]/receipt",
             foreignId: () => foreignPaymentId,
-            requestFor: (id) => ({ method: "GET", path: RECEIPT_OF(id) }),
+            requestFor: (id) => ({ method: "GET", path: receiptPathOf(id) }),
             refusal: STRIPE_REFUSAL,
           },
         ]);
@@ -170,10 +168,12 @@ describeWithTwoClubs("membership", ({ clubs, appUrl }) => {
           service,
           [a, b],
           () =>
-            Promise.all([
-              askReceiptInProcess(appUrl, cookieHeader, foreignPaymentId),
-              askReceiptInProcess(appUrl, cookieHeader, randomUUID()),
-            ]),
+            withFakeStripeEnv(() =>
+              Promise.all([
+                askReceiptInProcess(appUrl, cookieHeader, foreignPaymentId),
+                askReceiptInProcess(appUrl, cookieHeader, randomUUID()),
+              ]),
+            ),
         );
 
         expect(foreign.status, foreign.body).toBe(RECEIPT_NOT_FOUND.status);

@@ -99,7 +99,9 @@ export async function expectPaymentsUntouched<Result>(
 }
 
 /** Corre `run` con las llaves de mentira en `process.env`, para llamar a un
- * handler dentro del proceso del test, y lo deja como estaba. */
+ * handler dentro del proceso del test, y lo deja como estaba. No se anida ni
+ * se corre a la vez que otra: cada una guarda el `process.env` que encuentra,
+ * y dos solapadas podrían dejar puestas las llaves de mentira. */
 export async function withFakeStripeEnv<Result>(
   run: () => Promise<Result>,
 ): Promise<Result> {
@@ -119,7 +121,7 @@ export type LevyPurchase = {
   readonly quantity: number;
 };
 
-const LEVY_UNIT_CENTS = 3_000;
+export const LEVY_UNIT_CENTS = 3_000;
 
 /** Siembra compras de un extra y devuelve sus ids. La descripción lleva el
  * marcador del club: si sale en una respuesta al otro, es una fuga. */

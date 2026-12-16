@@ -27,6 +27,7 @@ import {
 import {
   expectPaymentsUntouched,
   IS_APP_WITHOUT_STRIPE,
+  LEVY_UNIT_CENTS,
   removePayments,
   seedLevyPurchases,
   STRIPE_REFUSAL,
@@ -41,9 +42,10 @@ import { describeWithTwoClubs } from "../support/two-clubs-context";
 
 const LEVIES = "/api/v1/levies";
 /** Coach y Player reciben 403 en la frontera. */
-const TREASURERS: readonly AttackerKey[] = ["admin", "committee"];
-const TREASURER_KEYS = ["admin", "committee"] as const;
-const LEVY_CENTS = 3_000;
+const TREASURER_KEYS = [
+  "admin",
+  "committee",
+] as const satisfies readonly AttackerKey[];
 
 type BuyersListing = {
   readonly buyers: readonly { readonly userId: string }[];
@@ -65,7 +67,7 @@ function levyProduct(productId: string, priceId: string): Stripe.Product {
       active: true,
       type: "one_time",
       currency: "aud",
-      unit_amount: LEVY_CENTS,
+      unit_amount: LEVY_UNIT_CENTS,
     },
   } as unknown as Stripe.Product;
 }
@@ -120,7 +122,7 @@ describeWithTwoClubs("levies", ({ clubs, appUrl }) => {
       {
         name: "levies/products/[productId]/buyers",
         pathOf: () => buyersPath(sharedProductId),
-        reachableBy: TREASURERS,
+        reachableBy: TREASURER_KEYS,
       },
     ]);
 
@@ -150,14 +152,14 @@ describeWithTwoClubs("levies", ({ clubs, appUrl }) => {
           { request: () => ({ method: "GET", path: LEVIES }) },
           {
             request: () => ({ method: "GET", path: `${LEVIES}/sales` }),
-            reachableBy: TREASURERS,
+            reachableBy: TREASURER_KEYS,
           },
           {
             request: () => ({
               method: "GET",
               path: `${LEVIES}/${sharedPriceId}/payers`,
             }),
-            reachableBy: TREASURERS,
+            reachableBy: TREASURER_KEYS,
           },
           {
             request: () => ({
@@ -204,7 +206,7 @@ describeWithTwoClubs("levies", ({ clubs, appUrl }) => {
         name: "GET levies/products/[productId]/buyers",
         foreignId: () => foreignProductId,
         requestFor: (id) => ({ method: "GET", path: buyersPath(id) }),
-        reachableBy: TREASURERS,
+        reachableBy: TREASURER_KEYS,
         refusal: { status: 200, proof: '"buyers":[]' },
       },
     ]);
