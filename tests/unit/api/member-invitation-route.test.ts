@@ -240,8 +240,12 @@ describe("POST /api/v1/members", () => {
     expect(insertedRows).toHaveLength(1);
   });
 
-  it("responde 409 a un correo que ya tiene cuenta, sin crear ni mandar nada", async () => {
+  it("responde 409 al correo de un socio del club, sin crear ni mandar nada", async () => {
     emailTaken = true;
+    clubMemberWithEmail = {
+      userId: UNKNOWN_MEMBER_ID,
+      fullName: "Nerea Vieja",
+    };
 
     const response = await createMember(VALID_BODY);
 
@@ -269,6 +273,22 @@ describe("POST /api/v1/members", () => {
       reason: "email_taken",
       existingMember: { userId: UNKNOWN_MEMBER_ID, fullName: "Nerea Vieja" },
     });
+  });
+
+  it("responde 201 como a un alta nueva al correo de una cuenta de otro club, sin crear ni mandar nada (#31)", async () => {
+    emailTaken = true;
+
+    const response = await createMember(VALID_BODY);
+
+    expect(response.status).toBe(201);
+    await expect(response.json()).resolves.toMatchObject({
+      data: {
+        member: { fullName: VALID_BODY.fullName },
+        invitation: "sent",
+      },
+    });
+    expect(insertedRows).toEqual([]);
+    expect(sentEmails).toEqual([]);
   });
 
   it("responde 201 con sólo el nombre y el correo, y crea al socio sin datos de jugador", async () => {
