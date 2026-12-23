@@ -10,7 +10,7 @@ FR o AC que lo cierra.
 
 **Abierto después:** B5, el 16 de septiembre de 2026, resuelto el 30 de
 septiembre de 2026 en `docs/prd/e12-stripe-base.md`; y B6, el 22 de septiembre
-de 2026, que bloquea los de E18b.
+de 2026, resuelto el 24 de diciembre de 2026 (las cuentas son del dueño).
 
 ---
 
@@ -132,7 +132,7 @@ El primer pago se pide al primer inicio de sesión, con un mes de prueba en
 Stripe y tarjeta obligatoria. Entrenadores y voluntarios quedan exentos a mano
 por el Admin, con motivo y bitácora. Casual queda `pending` hasta E13.
 
-### B6 · De quién son las cuentas de cada instalación · E18b · SIN RESOLVER
+### B6 · De quién son las cuentas de cada instalación · E18b · RESUELTO
 
 **De dónde sale.** El 22 de septiembre de 2026 el dueño decidió vender la
 licencia a otros clubes con un modelo de **un club por instalación** (E18): cada
@@ -164,6 +164,17 @@ del código y hace configurables las posiciones de juego, no depende de esta
 respuesta y se trabaja ya. Lo que sigue en pie: sin E18b no se puede operar de
 verdad el modelo de un club por instalación, así que esta decisión es condición
 para el primer cliente.
+
+**Decisión (24 de diciembre de 2026): las cuentas son del dueño.** Supabase,
+Vercel y Resend son de VolleyTip, y el club no hace nada técnico: entra a la
+app y crea su espacio. La pregunta nació del modelo de un club por instalación,
+que el plan de VolleyTip del 7 de diciembre de 2026 reemplazó por una sola
+instalación para todos los clubes (V2, V3 y V6 en `docs/plan-maestro.md`). Con
+eso E18b ya no hace falta: no hay alta de instalaciones ni publicación a varias.
+
+La pasarela es la única cuenta que sigue siendo del club. El club conecta su
+Mercado Pago desde la app (V8) y el dinero de sus socios entra ahí, sin pasar
+por VolleyTip. Los planes de pago de la infraestructura se contratan en V11.
 
 ### B7 · Un Coach que también juega · E7, E8, E9, E10 · RESUELTO
 
