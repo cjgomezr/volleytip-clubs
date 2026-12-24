@@ -64,7 +64,8 @@ const SWEPT_TABLES = [
 /** `clubs` es la raíz: la fila de un club se busca por su `id`. */
 const CLUBS_TABLE = "clubs";
 
-function readClubRows(
+/** Las filas de un club en `table`, con la llave de servicio. */
+export function readClubRows(
   service: SupabaseClient,
   table: string,
   club: TestClub,

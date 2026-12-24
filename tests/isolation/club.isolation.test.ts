@@ -20,9 +20,9 @@ import {
   expectUnmovedByForeignChange,
   itAnswersAsUnknown,
   itListsNothingForeign,
+  readClubRows,
   rememberSeededRows,
 } from "../support/cross-club-cases";
-import { readRowsAsService, type Row } from "../support/direct-session";
 import { describeSupabaseFailure } from "../support/supabase-retry";
 import { listClubFiles, type TestClub } from "../support/two-clubs";
 import { describeWithTwoClubs } from "../support/two-clubs-context";
@@ -110,17 +110,6 @@ async function createLogo(): Promise<Uint8Array<ArrayBuffer>> {
   return new Uint8Array(await image.png().toBuffer());
 }
 
-function readTable(
-  service: SupabaseClient,
-  table: string,
-  club: TestClub,
-): Promise<readonly Row[]> {
-  return readRowsAsService(service, table, {
-    column: table === "clubs" ? "id" : "club_id",
-    value: club.id,
-  });
-}
-
 async function expectSupabaseSuccess(
   operation: string,
   call: Parameters<typeof describeSupabaseFailure>[1],
@@ -128,28 +117,39 @@ async function expectSupabaseSuccess(
   expect(await describeSupabaseFailure(operation, call)).toBeNull();
 }
 
+type ConfigurationRestore = {
+  /** Deja la configuración y el logo como se sembraron. */
+  readonly restore: () => Promise<void>;
+  /** Sólo las filas de las posiciones, con su orden sembrado. */
+  readonly restorePositions: () => Promise<void>;
+};
+
 /** Apunta la configuración sembrada del club y su logo, y devuelve cómo
  * dejarlos igual después de que un test los cambie. */
 async function rememberConfiguration(
   service: SupabaseClient,
   club: TestClub,
-): Promise<() => Promise<void>> {
-  const [clubRow] = await readTable(service, "clubs", club);
+): Promise<ConfigurationRestore> {
+  const [clubRow] = await readClubRows(service, "clubs", club);
   const logoPath = String(clubRow?.logo_path);
   const logo = await service.storage.from(LOGOS_BUCKET).download(logoPath);
   if (logo.error) {
     throw new Error(`No se pudo leer el logo sembrado: ${logo.error.message}`);
   }
-  const positions = await readTable(service, "club_positions", club);
+  const positions = await readClubRows(service, "club_positions", club);
   const replaced = await Promise.all(
     REPLACED_TABLES.map(async (table) => ({
       table,
-      rows: await readTable(service, table, club),
+      rows: await readClubRows(service, table, club),
     })),
   );
   const positionIds = positions.map(({ id }) => id).join(",");
+  const restorePositions = (): Promise<void> =>
+    expectSupabaseSuccess("devolver las posiciones", () =>
+      service.from("club_positions").upsert([...positions]),
+    );
 
-  return async () => {
+  const restore = async (): Promise<void> => {
     for (const { table } of replaced) {
       await expectSupabaseSuccess(`vaciar ${table}`, () =>
         service.from(table).delete().eq("club_id", club.id),
@@ -162,9 +162,7 @@ async function rememberConfiguration(
         .eq("club_id", club.id)
         .not("id", "in", `(${positionIds})`),
     );
-    await expectSupabaseSuccess("devolver las posiciones", () =>
-      service.from("club_positions").upsert([...positions]),
-    );
+    await restorePositions();
     for (const { table, rows } of replaced) {
       await expectSupabaseSuccess(`devolver ${table}`, () =>
         service.from(table).insert([...rows]),
@@ -183,6 +181,7 @@ async function rememberConfiguration(
       }),
     );
   };
+  return { restore, restorePositions };
 }
 
 describeWithTwoClubs("club", ({ clubs, appUrl }) => {
@@ -267,7 +266,7 @@ describeWithTwoClubs("club", ({ clubs, appUrl }) => {
         positions: readonly Position[];
       }>(`${CLUB}/positions`);
 
-      const ownIds = (await readTable(service, "club_positions", a)).map(
+      const ownIds = (await readClubRows(service, "club_positions", a)).map(
         ({ id }) => id,
       );
       expect(positions.length).toBeGreaterThan(0);
@@ -281,7 +280,11 @@ describeWithTwoClubs("club", ({ clubs, appUrl }) => {
         packs: readonly { readonly sessions: number }[];
       }>(SESSION_PACKS);
 
-      const ownPacks = await readTable(service, "club_session_pack_options", a);
+      const ownPacks = await readClubRows(
+        service,
+        "club_session_pack_options",
+        a,
+      );
       expect(packs.map(({ sessions }) => sessions).sort()).toEqual(
         ownPacks.map(({ sessions }) => Number(sessions)).sort(),
       );
@@ -395,14 +398,14 @@ describeWithTwoClubs("club", ({ clubs, appUrl }) => {
   });
 
   describe("lo que A cambia en lo suyo", () => {
-    let restoreConfiguration: () => Promise<void>;
+    let configuration: ConfigurationRestore;
     let sweepOwnRows: () => Promise<void>;
     let foreignEventWithTeams: string;
 
     beforeAll(async () => {
-      restoreConfiguration = await rememberConfiguration(service, a);
+      configuration = await rememberConfiguration(service, a);
       sweepOwnRows = await rememberSeededRows(service, a);
-      const [split] = await readTable(service, "team_splits", b);
+      const [split] = await readClubRows(service, "team_splits", b);
       if (split === undefined) {
         throw new Error(
           `${b.name} no tiene equipos armados: no hay qué atacar`,
@@ -412,7 +415,7 @@ describeWithTwoClubs("club", ({ clubs, appUrl }) => {
     });
 
     afterEach(async () => {
-      await restoreConfiguration();
+      await configuration.restore();
       // Las posiciones se leen de una memoria de la app, que sólo se vacía
       // al escribirlas por la API: sin esto, los archivos que corren después
       // verían durante minutos las que este acaba de borrar.
@@ -422,6 +425,9 @@ describeWithTwoClubs("club", ({ clubs, appUrl }) => {
         body: { positionIds: ownPositionIds },
       });
       expect(reordered.status, reordered.body).toBe(200);
+      // Reordenar por la API numera las posiciones desde 1, y la siembra no
+      // las deja así: se devuelven otra vez, ya con la memoria vacía.
+      await configuration.restorePositions();
       await sweepOwnRows();
     });
 
@@ -536,7 +542,7 @@ describeWithTwoClubs("club", ({ clubs, appUrl }) => {
         body: { ...fields, name: "Club renombrado", expected: fields },
       });
 
-      const [ownClub] = await readTable(service, "clubs", a);
+      const [ownClub] = await readClubRows(service, "clubs", a);
       expect(ownClub?.name).toBe("Club renombrado");
     });
 
@@ -547,7 +553,7 @@ describeWithTwoClubs("club", ({ clubs, appUrl }) => {
         body: { ...NEW_LABELS, clubId: b.id, club_id: b.id },
       });
 
-      const [ownClub] = await readTable(service, "clubs", a);
+      const [ownClub] = await readClubRows(service, "clubs", a);
       expect(ownClub?.team_a_name).toBe(NEW_LABELS.a.name);
     });
 

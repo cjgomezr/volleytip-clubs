@@ -21,9 +21,10 @@ import {
   type ForeignIdAttack,
   itAnswersAsUnknown,
   itListsNothingForeign,
+  readClubRows,
   rememberSeededRows,
 } from "../support/cross-club-cases";
-import { readRowsAsService, type Row } from "../support/direct-session";
+import type { Row } from "../support/direct-session";
 import { describeSupabaseFailure } from "../support/supabase-retry";
 import { listClubFiles, type TestClub } from "../support/two-clubs";
 import { describeWithTwoClubs } from "../support/two-clubs-context";
@@ -75,17 +76,6 @@ async function createImage(): Promise<Uint8Array<ArrayBuffer>> {
   return new Uint8Array(await image.png().toBuffer());
 }
 
-function readTable(
-  service: SupabaseClient,
-  table: string,
-  club: TestClub,
-): Promise<readonly Row[]> {
-  return readRowsAsService(service, table, {
-    column: "club_id",
-    value: club.id,
-  });
-}
-
 async function expectSupabaseSuccess(
   operation: string,
   call: Parameters<typeof describeSupabaseFailure>[1],
@@ -99,7 +89,7 @@ async function findClubWidePost(
   service: SupabaseClient,
   club: TestClub,
 ): Promise<string> {
-  const found = (await readTable(service, "news_posts", club)).find(
+  const found = (await readClubRows(service, "news_posts", club)).find(
     ({ audience }) => audience === "club",
   );
   if (found === undefined) {
@@ -114,7 +104,7 @@ async function findIdOnPost(
   table: string,
   post: { readonly club: TestClub; readonly id: string },
 ): Promise<string> {
-  const found = (await readTable(service, table, post.club)).find(
+  const found = (await readClubRows(service, table, post.club)).find(
     ({ post_id }) => post_id === post.id,
   );
   if (found === undefined) {
@@ -134,7 +124,7 @@ async function rememberUploads(
   const seeded = await Promise.all(
     uploadTables.map(async (table) => ({
       table,
-      ids: (await readTable(service, table, club)).map(({ id }) => id),
+      ids: (await readClubRows(service, table, club)).map(({ id }) => id),
     })),
   );
   const seededFiles = new Set(await listClubFiles(service, club.id));
@@ -176,6 +166,9 @@ describeWithTwoClubs("news", ({ clubs, appUrl }) => {
   let foreignImageId: string;
   let foreignCoverId: string;
   let foreignGroupId: string;
+  let foreignUploadId: string;
+  const askAsForeignAdmin = (request: ApiRequest): Promise<ApiAnswer> =>
+    ask(clientOf(appUrl, b, "admin"), request);
 
   beforeAll(async () => {
     ownPostId = await findSeededId(service, "news_posts", a);
@@ -199,7 +192,24 @@ describeWithTwoClubs("news", ({ clubs, appUrl }) => {
       foreignPost,
     );
     foreignCoverId = await findSeededId(service, "news_cover_uploads", b);
+    // Un adjunto en preparación no tiene fila: es sólo un archivo en la
+    // carpeta de quien lo sube, así que el de B lo sube su Admin.
+    const uploaded = await askAsForeignAdmin({
+      method: "POST",
+      path: `${UPLOADS}?name=documento.pdf`,
+      body: new Uint8Array(PDF),
+    });
+    foreignUploadId = dataOf<{ id: string }>(uploaded).id;
     foreignGroupId = await findSeededId(service, "groups", b);
+  });
+
+  // Que B todavía pueda borrarla dice que ningún ataque se la llevó.
+  afterAll(async () => {
+    const discarded = await askAsForeignAdmin({
+      method: "DELETE",
+      path: `${UPLOADS}/${foreignUploadId}`,
+    });
+    expect(discarded.status, discarded.body).toBe(204);
   });
 
   describe("listados", () => {
@@ -367,7 +377,7 @@ describeWithTwoClubs("news", ({ clubs, appUrl }) => {
       },
       {
         name: "DELETE news/publish/uploads/[uploadId]",
-        foreignId: () => foreignCoverId,
+        foreignId: () => foreignUploadId,
         requestFor: (id) => ({ method: "DELETE", path: `${UPLOADS}/${id}` }),
         reachableBy: PUBLISHERS,
         refusal: { status: 404, proof: "No existe ese adjunto." },
@@ -439,7 +449,7 @@ describeWithTwoClubs("news", ({ clubs, appUrl }) => {
       },
       {
         name: "POST news/publish con un adjunto",
-        foreignId: () => foreignAttachmentId,
+        foreignId: () => foreignUploadId,
         requestFor: (id) => ({
           method: "POST",
           path: PUBLISH,
@@ -550,7 +560,7 @@ describeWithTwoClubs("news", ({ clubs, appUrl }) => {
     it("POST news/publish a todo el club avisa a los socios de A y a ninguno de B", async () => {
       const postId = await publish(DRAFT);
 
-      const notified = (await readTable(service, "notifications", a))
+      const notified = (await readClubRows(service, "notifications", a))
         .filter(({ data }) => (data as Row).postId === postId)
         .map(({ user_id }) => user_id);
       expect(notified.length).toBeGreaterThan(0);
@@ -565,7 +575,7 @@ describeWithTwoClubs("news", ({ clubs, appUrl }) => {
       });
 
       const [image] = (
-        await readTable(service, "news_inline_images", b)
+        await readClubRows(service, "news_inline_images", b)
       ).filter(({ id }) => id === foreignImageId);
       expect(image?.post_id).toBe(foreignPostId);
       expect(postId).not.toBe(foreignPostId);
@@ -621,7 +631,7 @@ describeWithTwoClubs("news", ({ clubs, appUrl }) => {
 
         const table =
           kind === "cover" ? "news_cover_uploads" : "news_inline_images";
-        const ownIds = (await readTable(service, table, a)).map(
+        const ownIds = (await readClubRows(service, table, a)).map(
           (row) => row.id,
         );
         expect(ownIds).toContain(id);
