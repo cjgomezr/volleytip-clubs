@@ -19,12 +19,16 @@ import { describeSupabaseFailure } from "./supabase-retry";
 import type { TestClub, TwoClubs } from "./two-clubs";
 import type { AppClient } from "./two-clubs-app-client";
 
-/** Los casos que repiten eventos, asistencia, equipos y evaluaciones (#13). */
+/** Los casos que repiten eventos, asistencia, equipos y evaluaciones (#13),
+ * y después noticias y configuración del club (#14). */
 
 export type CrossClubRun = {
   readonly service: SupabaseClient;
   readonly clubs: TwoClubs;
   readonly appUrl: string;
+  /** Las tablas del dominio que vigila cada ataque. Sin ellas, las del
+   * deporte. */
+  readonly tables?: readonly string[];
 };
 
 /** El deporte del club, que se suma a lo que ya vigila `expectClubsIntact`
@@ -57,39 +61,52 @@ const SWEPT_TABLES = [
   "evaluation_categories",
 ] as const;
 
-function readClubRows(
+/** `clubs` es la raíz: la fila de un club se busca por su `id`. */
+const CLUBS_TABLE = "clubs";
+
+/** Las filas de un club en `table`, con la llave de servicio. */
+export function readClubRows(
   service: SupabaseClient,
   table: string,
   club: TestClub,
 ): Promise<readonly Row[]> {
   return readRowsAsService(service, table, {
-    column: "club_id",
+    column: table === CLUBS_TABLE ? "id" : "club_id",
     value: club.id,
   });
 }
 
-/** Corre un ataque y afirma que en esos clubes no cambió ni nació ninguna
- * fila, tampoco en la bitácora ni en los avisos. */
-export async function expectNothingWritten<Result>(
+type WriteWatcher = <Result>(
   service: SupabaseClient,
   clubs: readonly TestClub[],
   attack: () => Promise<Result>,
-): Promise<Result> {
-  const readAll = () =>
-    Promise.all(
-      clubs.flatMap((club) =>
-        SPORTS_TABLES.map(async (table) => ({
-          club: club.name,
-          table,
-          rows: await readClubRows(service, table, club),
-        })),
-      ),
+) => Promise<Result>;
+
+/** Corre un ataque y afirma que en esos clubes no cambió ni nació ninguna
+ * fila de `tables`, tampoco en la bitácora ni en los avisos. */
+export function createWriteWatcher(tables: readonly string[]): WriteWatcher {
+  return async (service, clubs, attack) => {
+    const readAll = () =>
+      Promise.all(
+        clubs.flatMap((club) =>
+          tables.map(async (table) => ({
+            club: club.name,
+            table,
+            rows: await readClubRows(service, table, club),
+          })),
+        ),
+      );
+    const before = await readAll();
+    const result = await expectClubsIntact(service, clubs, attack);
+    expect(await readAll(), "el ataque cambió filas de la base").toEqual(
+      before,
     );
-  const before = await readAll();
-  const result = await expectClubsIntact(service, clubs, attack);
-  expect(await readAll(), "el ataque cambió filas de la base").toEqual(before);
-  return result;
+    return result;
+  };
 }
+
+/** El vigilante de las tablas del deporte. */
+export const expectNothingWritten = createWriteWatcher(SPORTS_TABLES);
 
 /** Apunta las filas sembradas del club y devuelve cómo borrar las que nazcan
  * después. */
@@ -154,15 +171,19 @@ export type Listing = {
   readonly reachableBy?: readonly AttackerKey[];
   /** Quién alcanza la ruta pero no está en la audiencia del evento: 404. */
   readonly hiddenFrom?: readonly AttackerKey[];
+  /** Quién lo lee para ver que un club nuevo no lo cambia. Sin él, el Admin;
+   * hace falta cuando el Admin está en `hiddenFrom`. */
+  readonly witness?: AttackerKey;
 };
 
 /** Cada listado, desde cada rol de A y desde fuera, sin nada de B; y sin
  * moverse cuando nace un club vacío. */
 export function itListsNothingForeign(
-  { service, clubs, appUrl }: CrossClubRun,
+  { service, clubs, appUrl, tables = SPORTS_TABLES }: CrossClubRun,
   listings: readonly Listing[],
 ): void {
   const { a, b } = clubs;
+  const expectUntouched = createWriteWatcher(tables);
 
   it.each(
     listings.flatMap((listing) =>
@@ -173,7 +194,7 @@ export function itListsNothingForeign(
     async ({ key, attacker, pathOf, reachableBy, hiddenFrom = [] }) => {
       const path = pathOf();
 
-      const answer = await expectNothingWritten(service, [b], () =>
+      const answer = await expectUntouched(service, [b], () =>
         ask(clientOf(appUrl, a, key), { method: "GET", path }),
       );
 
@@ -186,8 +207,8 @@ export function itListsNothingForeign(
 
   it("un club recién creado no cambia los listados de A", async () => {
     await expectUnchangedByNewClub(
-      listings.map(({ pathOf }) => ({
-        client: withoutSignatures(clientOf(appUrl, a, "admin")),
+      listings.map(({ pathOf, witness = "admin" }) => ({
+        client: withoutSignatures(clientOf(appUrl, a, witness)),
         request: { method: "GET", path: pathOf() },
       })),
     );
@@ -209,10 +230,11 @@ export type ForeignIdAttack = {
 /** Cada ataque, desde cada rol de A y desde fuera: responde lo mismo que con
  * un identificador inventado y no cambia nada en ningún club. */
 export function itAnswersAsUnknown(
-  { service, clubs, appUrl }: CrossClubRun,
+  { service, clubs, appUrl, tables = SPORTS_TABLES }: CrossClubRun,
   attacks: readonly ForeignIdAttack[],
 ): void {
   const { a, b } = clubs;
+  const expectUntouched = createWriteWatcher(tables);
 
   it.each(
     attacks.flatMap((attack) =>
@@ -228,7 +250,7 @@ export function itAnswersAsUnknown(
       reachableBy,
       refusal: { status, proof },
     }) => {
-      const answer = await expectNothingWritten(service, [a, b], () =>
+      const answer = await expectUntouched(service, [a, b], () =>
         expectSameAnswerAsUnknown(clientOf(appUrl, a, key), {
           attacker,
           foreign: foreignId(),
@@ -261,7 +283,7 @@ export async function expectUnmovedByForeignChange(
     own,
     foreign,
   }: {
-    readonly table: (typeof SPORTS_TABLES)[number];
+    readonly table: string;
     readonly change: Row;
     readonly own: ClientRequest;
     readonly foreign: ClientRequest;
