@@ -1,59 +1,61 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
+
+const covered = coveredBy("tests/isolation/club.isolation.test.ts");
 
 export const clubRoutes: DomainRoutes<"club"> = {
   "club/common-countries": {
-    GET: pending(14),
+    GET: covered,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
   "club/positions": {
-    GET: pending(14),
+    GET: covered,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
   "club/session-packs": {
-    GET: pending(14),
-    PUT: pending(14),
+    GET: covered,
+    PUT: covered,
     ...notAllowed("POST", "PATCH", "DELETE"),
   },
   "club/settings": {
-    GET: pending(14),
-    PATCH: pending(14),
+    GET: covered,
+    PATCH: covered,
     ...notAllowed("POST", "PUT", "DELETE"),
   },
   "club/settings/logo": {
-    PUT: pending(14),
-    DELETE: pending(14),
+    PUT: covered,
+    DELETE: covered,
     ...notAllowed("GET", "POST", "PATCH"),
   },
   "club/settings/positions": {
-    GET: pending(14),
-    POST: pending(14),
+    GET: covered,
+    POST: covered,
     ...notAllowed("PUT", "PATCH", "DELETE"),
   },
   "club/settings/positions/[id]": {
-    PATCH: pending(14),
+    PATCH: covered,
     ...notAllowed("GET", "POST", "PUT", "DELETE"),
   },
   "club/settings/positions/order": {
-    PUT: pending(14),
+    PUT: covered,
     ...notAllowed("GET", "POST", "PATCH", "DELETE"),
   },
   "club/settings/sign-in-texts": {
-    GET: pending(14),
-    PUT: pending(14),
+    GET: covered,
+    PUT: covered,
     ...notAllowed("POST", "PATCH", "DELETE"),
   },
   "club/settings/social-links": {
-    GET: pending(14),
-    PUT: pending(14),
+    GET: covered,
+    PUT: covered,
     ...notAllowed("POST", "PATCH", "DELETE"),
   },
   "club/team-labels": {
-    GET: pending(14),
-    PATCH: pending(14),
+    GET: covered,
+    PATCH: covered,
     ...notAllowed("POST", "PUT", "DELETE"),
   },
 };
