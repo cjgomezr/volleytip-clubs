@@ -61,8 +61,8 @@ const MILLISECONDS_PER_HOUR = 3_600_000;
  * clubes. */
 export const DIRECTORY_EMAIL_PLATFORM_CAP = 50;
 
-/** Lo que oye quien escribe cuando el tope de la plataforma está lleno: nada
- * que lo distinga de una caída del proveedor. */
+/** Lo que oye quien escribe cuando el tope de la plataforma está lleno: no da
+ * ninguna cifra ni dice por qué. */
 const PLATFORM_CAP_REACHED_REASON = "vuelve a intentarlo más tarde.";
 
 /** Quien escribe correos desde el directorio es quien ve el correo de todos

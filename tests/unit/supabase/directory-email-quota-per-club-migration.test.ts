@@ -239,12 +239,14 @@ describeConPostgres("el cupo de correos del directorio es de cada club", () => {
   });
 
   describe("aplicarla", () => {
+    const SINGLE_LIMIT_BEFORE = 50;
+
     /** La reserva de antes de esta migración, con un solo límite. */
     function reserveBefore(clubs: Clubs, clubId: string, count: number) {
       return clubs.database.query(
         `select public.reserve_directory_email_quota(
            '${clubId}', '${clubs.senderId}', gen_random_uuid(), ${count},
-           50, ${WINDOW})`,
+           ${SINGLE_LIMIT_BEFORE}, ${WINDOW})`,
       );
     }
 
