@@ -16,6 +16,10 @@ import {
 
 const THIS_TICKETS_MIGRATION = "0098";
 const LIMIT = 50;
+/** Los límites de la reserva. Desde `0099` son dos, el del club y el de toda
+ * la plataforma (#34); antes era uno solo. */
+const LIMITS_SINCE_0099 = `${LIMIT}, ${LIMIT}`;
+const LIMIT_BEFORE_0099 = `${LIMIT}`;
 const WINDOW = "now() - interval '24 hours'";
 const REQUEST_ID = "7e7e7e7e-0000-4000-8000-000000000033";
 
@@ -45,11 +49,11 @@ async function seedClubs(database: TemporaryDatabase): Promise<Clubs> {
 async function reserveOutcome(
   clubs: Clubs,
   clubId: string,
-  requestId: string = REQUEST_ID,
+  limits: string = LIMITS_SINCE_0099,
 ): Promise<string> {
   const json = await clubs.database.query(
     `select public.reserve_directory_email_quota(
-       '${clubId}', '${clubs.senderId}', '${requestId}', 1, ${LIMIT}, ${WINDOW})::text`,
+       '${clubId}', '${clubs.senderId}', '${REQUEST_ID}', 1, ${limits}, ${WINDOW})::text`,
   );
   return (JSON.parse(json) as { outcome: string }).outcome;
 }
@@ -131,7 +135,7 @@ describeConPostgres(
       it("conserva los envíos que ya había y sigue viéndolos como duplicados", async () => {
         const database = await databaseBeforeMigration(THIS_TICKETS_MIGRATION);
         const clubs = await seedClubs(database);
-        await reserveOutcome(clubs, clubs.clubA);
+        await reserveOutcome(clubs, clubs.clubA, LIMIT_BEFORE_0099);
 
         const applied = await applyRepositoryMigrations(database);
 

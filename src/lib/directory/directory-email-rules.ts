@@ -11,8 +11,8 @@ import type { DirectoryEmailDraft } from "@/lib/email/email-templates";
 
 export type { DirectoryEmailDraft };
 
-/** D8: la mitad de los 100 correos diarios del plan gratuito de Resend. Si el
- * club paga un plan mayor, se cambia aquí. */
+/** Lo que cada club puede mandar en la ventana, contando sólo lo suyo (#34).
+ * El tope de todos los clubes juntos vive en `directory-email.ts`. */
 export const DIRECTORY_EMAIL_QUOTA = 50;
 export const DIRECTORY_EMAIL_WINDOW_HOURS = 24;
 export const DIRECTORY_EMAIL_SUBJECT_MAX_LENGTH = 150;

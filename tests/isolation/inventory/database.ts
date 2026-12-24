@@ -87,6 +87,7 @@ export const databaseInventory: Omit<IsolationInventory, "routes"> = {
     clubs_seed_default_positions: pending(17),
     clubs_seed_default_session_pack_options: pending(17),
     copy_training_cycle_week_one: pending(17),
+    count_club_directory_emails_since: pending(17),
     count_directory_emails_since: pending(17),
     count_training_exercises: pending(17),
     create_club_position: pending(17),
