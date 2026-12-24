@@ -21,7 +21,8 @@ import type {
  * Adaptador entre el correo del directorio (#501) y Supabase y Resend.
  *
  * Va por la llave de servicio: `directory_email_sends` y sus funciones son
- * sólo del servidor (`0059_directory_email_sends.sql`), y la policy de
+ * sólo del servidor (`0059_directory_email_sends.sql`,
+ * `0099_directory_email_quota_per_club.sql`), y la policy de
  * `members` deja a un socio ver sólo su propia fila. Quién escribe lo decidió
  * antes la cookie de sesión, y los socios se leen sólo del club de quien
  * escribe (NFR-009).
@@ -29,7 +30,7 @@ import type {
 
 const SENDS_TABLE = "directory_email_sends";
 const RESERVE_FUNCTION = "reserve_directory_email_quota";
-const COUNT_FUNCTION = "count_directory_emails_since";
+const COUNT_FUNCTION = "count_club_directory_emails_since";
 const MEMBERS_TABLE = "members";
 const RECIPIENT_COLUMNS =
   "user_id, full_name, email, account_status, email_locale";
@@ -62,6 +63,9 @@ function toReservation(data: unknown): DirectoryEmailReservation {
   if (data.outcome === "duplicate") {
     return { kind: "duplicate" };
   }
+  if (data.outcome === "platform_exhausted") {
+    return { kind: "platform_exhausted" };
+  }
   throw new Error(describeUnexpected(data));
 }
 
@@ -69,8 +73,9 @@ export function createDirectoryEmailQuotaGateway(
   serviceClient: SupabaseClient,
 ): DirectoryEmailQuotaGateway {
   return {
-    async countSentSince(windowStart) {
+    async countSentSince(clubId, windowStart) {
       const { data, error } = await serviceClient.rpc(COUNT_FUNCTION, {
+        target_club_id: clubId,
         window_start: windowStart.toISOString(),
       });
       if (error) {
@@ -92,7 +97,8 @@ export function createDirectoryEmailQuotaGateway(
         sender_user_id: request.senderId,
         send_request_id: request.requestId,
         recipient_count: request.recipientCount,
-        quota_limit: request.limit,
+        club_limit: request.clubLimit,
+        platform_limit: request.platformLimit,
         window_start: request.windowStart.toISOString(),
       });
       if (error) {

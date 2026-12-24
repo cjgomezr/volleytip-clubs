@@ -15,6 +15,10 @@ import {
 
 const SEEDED_CLUB = "victoria-seadragons";
 const LIMIT = 50;
+/** Desde `0099` la reserva recibe también el tope de toda la plataforma
+ * (#34). Aquí hay un solo club, así que el mismo número deja los casos como
+ * estaban. */
+const PLATFORM_LIMIT = LIMIT;
 const WINDOW = "now() - interval '24 hours'";
 
 function seededClubId(database: TemporaryDatabase): Promise<string> {
@@ -47,7 +51,7 @@ function reserve(
   return database.query(
     `select public.reserve_directory_email_quota(
        '${reservation.clubId}', '${reservation.senderId}', ${requestId},
-       ${reservation.count}, ${LIMIT}, ${WINDOW})::text`,
+       ${reservation.count}, ${LIMIT}, ${PLATFORM_LIMIT}, ${WINDOW})::text`,
   );
 }
 
@@ -196,7 +200,8 @@ describeConPostgres("el registro de los correos del directorio", () => {
         const result = await database.attempt(
           `set role ${role};
            select public.reserve_directory_email_quota(
-             '${clubId}', '${senderId}', gen_random_uuid(), 1, ${LIMIT}, ${WINDOW});`,
+             '${clubId}', '${senderId}', gen_random_uuid(), 1, ${LIMIT},
+             ${PLATFORM_LIMIT}, ${WINDOW});`,
         );
 
         expect(result.code).not.toBe(0);

@@ -74,7 +74,8 @@ const RESERVATION = {
   senderId: SENDER_ID,
   requestId: REQUEST_ID,
   recipientCount: 3,
-  limit: 50,
+  clubLimit: 50,
+  platformLimit: 80,
   windowStart: WINDOW_START,
 };
 
@@ -98,7 +99,8 @@ describe("el cupo del directorio en Supabase", () => {
           sender_user_id: SENDER_ID,
           send_request_id: REQUEST_ID,
           recipient_count: 3,
-          quota_limit: 50,
+          club_limit: 50,
+          platform_limit: 80,
           window_start: WINDOW_START.toISOString(),
         },
       },
@@ -124,6 +126,17 @@ describe("el cupo del directorio en Supabase", () => {
     ).resolves.toEqual({ kind: "duplicate" });
   });
 
+  it("lee que el tope de la plataforma está lleno", async () => {
+    const fake = fakeClient({
+      data: { outcome: "platform_exhausted" },
+      error: null,
+    });
+
+    await expect(
+      createDirectoryEmailQuotaGateway(fake.client).reserve(RESERVATION),
+    ).resolves.toEqual({ kind: "platform_exhausted" });
+  });
+
   it("una respuesta que no reconoce es un error, no un envío", async () => {
     const fake = fakeClient({ data: { outcome: "quizá" }, error: null });
 
@@ -143,18 +156,21 @@ describe("el cupo del directorio en Supabase", () => {
     ).rejects.toThrow("permission denied");
   });
 
-  it("cuenta con la función de la base", async () => {
+  it("cuenta los correos de un club con la función de la base", async () => {
     const fake = fakeClient({ data: 12, error: null });
 
     const count = await createDirectoryEmailQuotaGateway(
       fake.client,
-    ).countSentSince(WINDOW_START);
+    ).countSentSince(CLUB_ID, WINDOW_START);
 
     expect(count).toBe(12);
     expect(fake.recorded.rpcs).toEqual([
       {
-        name: "count_directory_emails_since",
-        args: { window_start: WINDOW_START.toISOString() },
+        name: "count_club_directory_emails_since",
+        args: {
+          target_club_id: CLUB_ID,
+          window_start: WINDOW_START.toISOString(),
+        },
       },
     ]);
   });

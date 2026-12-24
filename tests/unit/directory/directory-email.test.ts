@@ -5,6 +5,7 @@ import type { Role } from "@/lib/auth/roles";
 import { DEFAULT_CLUB_BRAND } from "@/lib/club/club-brand";
 import {
   DIRECTORY_EMAIL_MESSAGE_MAX_LENGTH,
+  DIRECTORY_EMAIL_PLATFORM_CAP,
   DIRECTORY_EMAIL_QUOTA,
   DIRECTORY_EMAIL_SUBJECT_MAX_LENGTH,
   type DirectoryEmailGateways,
@@ -68,42 +69,64 @@ const DRAFT = {
   message: "Hola:\n\nEl sábado entrenamos a las 8.\n<b>Traed aletas</b>",
 };
 
+type PastSend = {
+  readonly at: Date;
+  readonly count: number;
+  /** Sin él, el envío es del club de quien escribe. */
+  readonly clubId?: string;
+};
+
 /** Un registro del cupo en memoria que reserva de una vez, como la función
- * de la base con su bloqueo. */
-function memoryQuota(alreadySent: readonly { at: Date; count: number }[] = []) {
+ * de la base con su bloqueo: el cupo de cada club y, encima, el tope de
+ * todos. */
+function memoryQuota(alreadySent: readonly PastSend[] = []) {
   const sends: {
     id: string;
+    clubId: string;
     at: Date;
     reserved: number;
     sent: number | null;
   }[] = alreadySent.map((send, index) => ({
     id: `previo-${index}`,
+    clubId: send.clubId ?? CLUB_ID,
     at: send.at,
     reserved: send.count,
     sent: send.count,
   }));
   const requestIds = new Set<string>();
-  function countSince(windowStart: Date): number {
+  const reservations: DirectoryEmailReservationRequest[] = [];
+  function countSince(windowStart: Date, clubId?: string): number {
     return sends
       .filter((send) => send.at.getTime() >= windowStart.getTime())
+      .filter((send) => clubId === undefined || send.clubId === clubId)
       .reduce((total, send) => total + (send.sent ?? send.reserved), 0);
   }
   return {
     sends,
+    reservations,
     gateway: {
-      countSentSince: async (windowStart: Date) => countSince(windowStart),
+      countSentSince: async (clubId: string, windowStart: Date) =>
+        countSince(windowStart, clubId),
       reserve: async (request: DirectoryEmailReservationRequest) => {
+        reservations.push(request);
         if (requestIds.has(request.requestId)) {
           return { kind: "duplicate" } as const;
         }
-        const remaining = request.limit - countSince(request.windowStart);
+        const remaining =
+          request.clubLimit - countSince(request.windowStart, request.clubId);
         if (request.recipientCount > remaining) {
           return { kind: "exceeded", remaining } as const;
+        }
+        const platformRemaining =
+          request.platformLimit - countSince(request.windowStart);
+        if (request.recipientCount > platformRemaining) {
+          return { kind: "platform_exhausted" } as const;
         }
         requestIds.add(request.requestId);
         const id = `envio-${sends.length}`;
         sends.push({
           id,
+          clubId: request.clubId,
           at: NOW,
           reserved: request.recipientCount,
           sent: null,
@@ -125,7 +148,7 @@ type Scenario = {
   readonly callerRole?: Role;
   readonly clubId?: string;
   readonly members?: readonly DirectoryEmailRecipient[];
-  readonly alreadySent?: readonly { at: Date; count: number }[];
+  readonly alreadySent?: readonly PastSend[];
   readonly isConnected?: boolean;
   readonly provider?: EmailProviderStatus;
   readonly deliver?: (
@@ -474,6 +497,42 @@ describe("sendDirectoryEmail", () => {
       });
     });
 
+    it("dice los que le quedan a su club, sin restar los de otro", async () => {
+      const { gateways } = setUp({
+        alreadySent: [
+          { at: new Date(NOW.getTime() - HOUR_MS), count: 12 },
+          {
+            at: new Date(NOW.getTime() - HOUR_MS),
+            count: 7,
+            clubId: OTHER_CLUB_ID,
+          },
+        ],
+      });
+
+      await expect(
+        readDirectoryEmailQuota(gateways, { callerId: CALLER_ID, now: NOW }),
+      ).resolves.toEqual({
+        limit: DIRECTORY_EMAIL_QUOTA,
+        remaining: DIRECTORY_EMAIL_QUOTA - 12,
+      });
+    });
+
+    it("tras mandar, dice los que le quedan a su club", async () => {
+      const { gateways } = setUp({
+        alreadySent: [
+          {
+            at: new Date(NOW.getTime() - HOUR_MS),
+            count: 7,
+            clubId: OTHER_CLUB_ID,
+          },
+        ],
+      });
+
+      const result = await sendTo(gateways, [recipient(1).userId]);
+
+      expect(result.remaining).toBe(DIRECTORY_EMAIL_QUOTA - 1);
+    });
+
     it.each(["Coach", "Player"] as const)(
       "no le dice el cupo a un %s",
       async (callerRole) => {
@@ -484,6 +543,62 @@ describe("sendDirectoryEmail", () => {
         ).rejects.toBeInstanceOf(DirectoryEmailForbiddenError);
       },
     );
+  });
+
+  describe("el tope de toda la plataforma", () => {
+    const fullPlatform: PastSend = {
+      at: new Date(NOW.getTime() - HOUR_MS),
+      count: DIRECTORY_EMAIL_PLATFORM_CAP,
+      clubId: OTHER_CLUB_ID,
+    };
+
+    it("reserva con el cupo del club y con el tope, cada uno por su lado", async () => {
+      const { gateways, quota } = setUp();
+
+      await sendTo(gateways, [recipient(1).userId]);
+
+      expect(quota.reservations).toEqual([
+        expect.objectContaining({
+          clubId: CLUB_ID,
+          clubLimit: DIRECTORY_EMAIL_QUOTA,
+          platformLimit: DIRECTORY_EMAIL_PLATFORM_CAP,
+        }),
+      ]);
+    });
+
+    it("lleno, contesta que el envío no está disponible y no manda ni reserva nada", async () => {
+      const { gateways, batches, quota } = setUp({
+        alreadySent: [fullPlatform],
+      });
+
+      const sending = sendTo(gateways, [recipient(1).userId]);
+
+      await expect(sending).rejects.toBeInstanceOf(
+        DirectoryEmailUnavailableError,
+      );
+      expect(batches).toEqual([]);
+      expect(quota.sends).toHaveLength(1);
+    });
+
+    it("lleno, no da ninguna cifra ni dice que es por el cupo", async () => {
+      const { gateways } = setUp({ alreadySent: [fullPlatform] });
+
+      const failure = await sendTo(gateways, [recipient(1).userId]).catch(
+        (error: unknown) => error,
+      );
+
+      expect(failure).toBeInstanceOf(DirectoryEmailUnavailableError);
+      expect(Object.keys(failure as object)).not.toContain("remaining");
+      expect((failure as Error).message).not.toMatch(/\d|cupo|tope|club/i);
+    });
+
+    it("lleno, no deja nada en la bitácora", async () => {
+      const { gateways, auditRows } = setUp({ alreadySent: [fullPlatform] });
+
+      await sendTo(gateways, [recipient(1).userId]).catch(() => undefined);
+
+      expect(auditRows).toEqual([]);
+    });
   });
 
   describe("el proveedor", () => {

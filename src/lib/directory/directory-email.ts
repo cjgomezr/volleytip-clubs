@@ -41,14 +41,29 @@ export * from "./directory-email-rules";
  * escribió.
  *
  * Sale del mismo cupo diario de Resend que los correos de cuenta
- * (invitación, confirmación, recuperación), así que lleva el suyo aparte:
- * como mucho `DIRECTORY_EMAIL_QUOTA` correos en la ventana, contados en su
- * propio registro. El cupo de los correos de cuenta
+ * (invitación, confirmación, recuperación), así que lleva el suyo aparte, en
+ * su propio registro. El cupo de los correos de cuenta
  * (`email-delivery-availability.ts`) cuenta otra tabla, y el directorio no le
  * resta nada.
+ *
+ * Son dos límites (#34). Cada club ve y gasta el suyo: como mucho
+ * `DIRECTORY_EMAIL_QUOTA` correos en la ventana, sin que cuente lo que mandan
+ * los demás. Por encima, `DIRECTORY_EMAIL_PLATFORM_CAP` es lo que el
+ * directorio de todos los clubes juntos puede sacar de la cuenta de Resend.
  */
 
 const MILLISECONDS_PER_HOUR = 3_600_000;
+
+/** Lo que mandan todos los clubes juntos en la ventana: la mitad de los 100
+ * correos diarios del plan gratuito de Resend, que la plataforma comparte.
+ * Se sube aquí cuando se contrate un plan mayor. No llega al navegador ni a
+ * ninguna respuesta: decir cuánto queda sería decir cuánto mandan los demás
+ * clubes. */
+export const DIRECTORY_EMAIL_PLATFORM_CAP = 50;
+
+/** Lo que oye quien escribe cuando el tope de la plataforma está lleno: nada
+ * que lo distinga de una caída del proveedor. */
+const PLATFORM_CAP_REACHED_REASON = "vuelve a intentarlo más tarde.";
 
 /** Quien escribe correos desde el directorio es quien ve el correo de todos
  * en él (D5, D7): Admin y Committee. */
@@ -70,20 +85,27 @@ export type DirectoryEmailReservationRequest = {
   readonly senderId: string;
   readonly requestId: string;
   readonly recipientCount: number;
-  readonly limit: number;
+  /** Lo que puede mandar este club en la ventana. */
+  readonly clubLimit: number;
+  /** Lo que pueden mandar todos los clubes juntos en la ventana. */
+  readonly platformLimit: number;
   readonly windowStart: Date;
 };
 
+/** `exceeded` es el cupo del club, y dice lo que le queda a él.
+ * `platform_exhausted` es el tope de todos, y no lleva ninguna cifra. */
 export type DirectoryEmailReservation =
   | { readonly kind: "reserved"; readonly sendId: string }
   | { readonly kind: "exceeded"; readonly remaining: number }
-  | { readonly kind: "duplicate" };
+  | { readonly kind: "duplicate" }
+  | { readonly kind: "platform_exhausted" };
 
 /** El registro de los envíos del directorio. Reservar cuenta y apunta de una
  * vez, para que dos envíos a la vez no pasen juntos del cupo. Un envío cuenta
  * lo reservado hasta que `settle` dice cuántos salieron de verdad. */
 export type DirectoryEmailQuotaGateway = {
-  countSentSince(windowStart: Date): Promise<number>;
+  /** Sólo los correos de ese club. */
+  countSentSince(clubId: string, windowStart: Date): Promise<number>;
   reserve(
     request: DirectoryEmailReservationRequest,
   ): Promise<DirectoryEmailReservation>;
@@ -192,11 +214,14 @@ async function findAllowedSender(
   return { userId: callerId, ...caller };
 }
 
+/** Lo que le queda al club. Lo que mandaron los demás no entra en la cuenta
+ * (#34). */
 async function remainingQuota(
   quota: DirectoryEmailQuotaGateway,
+  clubId: string,
   now: Date,
 ): Promise<number> {
-  const sent = await quota.countSentSince(windowStartFor(now));
+  const sent = await quota.countSentSince(clubId, windowStartFor(now));
   return Math.max(DIRECTORY_EMAIL_QUOTA - sent, 0);
 }
 
@@ -204,10 +229,10 @@ export async function readDirectoryEmailQuota(
   gateways: DirectoryEmailGateways,
   request: { readonly callerId: string; readonly now: Date },
 ): Promise<DirectoryEmailQuota> {
-  await findAllowedSender(gateways, request.callerId);
+  const sender = await findAllowedSender(gateways, request.callerId);
   return {
     limit: DIRECTORY_EMAIL_QUOTA,
-    remaining: await remainingQuota(gateways.quota, request.now),
+    remaining: await remainingQuota(gateways.quota, sender.clubId, request.now),
   };
 }
 
@@ -277,7 +302,8 @@ async function reserveQuota(
     senderId: request.sender.userId,
     requestId: request.requestId,
     recipientCount,
-    limit: DIRECTORY_EMAIL_QUOTA,
+    clubLimit: DIRECTORY_EMAIL_QUOTA,
+    platformLimit: DIRECTORY_EMAIL_PLATFORM_CAP,
     windowStart: windowStartFor(request.now),
   });
   switch (reservation.kind) {
@@ -287,6 +313,8 @@ async function reserveQuota(
       throw new DirectoryEmailQuotaExceededError(reservation.remaining);
     case "duplicate":
       throw new DirectoryEmailDuplicateError(request.requestId);
+    case "platform_exhausted":
+      throw new DirectoryEmailUnavailableError(PLATFORM_CAP_REACHED_REASON);
   }
 }
 
@@ -494,6 +522,6 @@ export async function sendDirectoryEmail(
   return {
     sentCount,
     failed,
-    remaining: await remainingQuota(gateways.quota, request.now),
+    remaining: await remainingQuota(gateways.quota, sender.clubId, request.now),
   };
 }
