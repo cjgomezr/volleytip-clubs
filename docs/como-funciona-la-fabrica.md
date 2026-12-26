@@ -80,7 +80,7 @@ flowchart LR
     end
 
     subgraph FABRICA["Para dar trabajo a la fábrica"]
-        F1["claude-backlog<br/>etiqueta ready-for-dev<br/>o turno nocturno"]
+        F1["claude-backlog<br/>etiqueta ready-for-dev<br/>o disparo manual"]
         F2["claude-mentions<br/>responde a @claude<br/>en un issue"]
     end
 ```
@@ -192,6 +192,11 @@ worktrees. Lo que sí se comparte es la base de datos de desarrollo y el propio
 > issue `ready-for-dev` para que el trabajo ocurra en un servidor de GitHub, sin
 > usar la máquina de nadie. A día de hoy no funciona: sus últimas ejecuciones se
 > saltaron sin hacer nada. Hay que depurarlo antes de contar con él.
+>
+> `claude-backlog` corre sólo con la etiqueta `ready-for-dev` o a mano desde la
+> pestaña Actions. No corre por horario porque el repositorio es público:
+> cualquiera puede comentar en un issue `pending`, y el worker leería ese texto
+> sin nadie delante.
 
 ### Empezar siempre desde un `main` al día
 

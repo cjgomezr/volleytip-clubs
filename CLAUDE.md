@@ -1,20 +1,28 @@
-# CLAUDE.md: Victoria Seadragons
+# CLAUDE.md: VolleyTip Clubes
 
 ## Project
 
-Plataforma web del club Victoria Seadragons (rugby subacuático, Melbourne):
-membresías, calendario y RSVP, asistencia, evaluaciones, team builder, noticias
-y cobros por Stripe. Fuente: `docs/SRD_Victoria_Seadragons_Club_Platform.md`
-(v1.3) y `docs/plan-maestro.md` (14 epics).
+VolleyTip Clubes: un producto para clubes de voleibol en Colombia. Cada club se
+registra solo y vive en su ruta, `/<slug>`, dentro de un único dominio. Fuentes:
+`docs/briefs/volleytip-clubes.md` y la parte "Plan maestro: VolleyTip Clubes" de
+`docs/plan-maestro.md`. Las épicas de aquí llevan el prefijo **V** (V0 a V11).
 
-`docs/preguntas-abiertas.md` lista los bloqueadores y contradicciones que la
-auditoría del bootstrap encontró en esos dos documentos. Antes de escribir un
-ticket de un epic, comprueba si ese epic aparece ahí sin resolver.
+El código nació como copia del gestor de un solo club, Victoria Seadragons. Las
+épicas E1 a E38 y el SRD (`docs/SRD_Victoria_Seadragons_Club_Platform.md`) son
+el historial de ese código heredado. Sus números de issue (`#NNN`) son de otro
+repositorio, `cjgomezr/sea-dragons-web`: no los busques aquí. Sirven para
+entender por qué algo está como está, no para decidir qué se construye.
+
+`docs/preguntas-abiertas.md` recoge sólo preguntas de las épicas heredadas. Las
+de VolleyTip están en la sección 5 del brief. Antes de escribir un ticket de una
+épica V, comprueba si ahí queda algo abierto que la bloquee.
 
 Stack: Next.js 16 (App Router) + TypeScript estricto + Supabase (Postgres,
-Auth, Storage) + Stripe (desde E12). API REST JSON versionada bajo
-`src/app/api/v1` (CON-002: Release 2 es React Native sobre los mismos
-endpoints).
+Auth, Storage). La pasarela de pagos del producto es Mercado Pago, con la cuenta
+de cada club, y llega en V8. El código de Stripe que queda es heredado y se
+retira en V8: no construyas nada nuevo encima. API REST JSON versionada bajo
+`src/app/api/v1`: una app móvil futura consumirá los mismos endpoints (CON-002
+del SRD).
 
 ## Commands
 
