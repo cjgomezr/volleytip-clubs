@@ -10,8 +10,8 @@ registra solo y vive en su ruta, `/<slug>`, dentro de un único dominio. Fuentes
 El código nació como copia del gestor de un solo club, Victoria Seadragons. Las
 épicas E1 a E38 y el SRD (`docs/SRD_Victoria_Seadragons_Club_Platform.md`) son
 el historial de ese código heredado. Sus números de issue (`#NNN`) son de otro
-repositorio, `cjgomezr/sea-dragons-web`: no los busques aquí. Sirven para
-entender por qué algo está como está, no para decidir qué se construye.
+repositorio, el de aquel club: no los busques aquí. Sirven para entender por qué
+algo está como está, no para decidir qué se construye.
 
 `docs/preguntas-abiertas.md` recoge sólo preguntas de las épicas heredadas. Las
 de VolleyTip están en la sección 5 del brief. Antes de escribir un ticket de una
