@@ -79,6 +79,7 @@ describe("CLAUDE.md · proyecto", () => {
     expect(project).not.toContain("+ Stripe");
   });
 
+  // Si falla tras actualizar Next, corre `npm run dev` y commitea el bloque nuevo.
   it("conserva el bloque de Next.js tal como lo escribe `next dev`", () => {
     expect(hasCurrentAgentRules(REPO_ROOT)).toBe(true);
   });
