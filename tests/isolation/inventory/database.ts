@@ -1,8 +1,11 @@
 import {
   type IsolationInventory,
+  coveredBy,
   exempt,
   pending,
 } from "../../support/isolation-inventory";
+
+const STORAGE_TEST = "tests/isolation/storage.isolation.test.ts";
 
 /** Las tablas, los buckets y las funciones de la base. */
 export const databaseInventory: Omit<IsolationInventory, "routes"> = {
@@ -62,11 +65,13 @@ export const databaseInventory: Omit<IsolationInventory, "routes"> = {
       "Las filas sin club_id son la biblioteca general, la misma para todos los clubes",
   },
   buckets: {
-    "club-logos": pending(18),
-    "event-covers": pending(18),
-    "member-photos": pending(18),
-    "news-attachments": pending(18),
-    "training-exercise-images": pending(18),
+    "club-logos": exempt(
+      "Público: el logo se ve antes de entrar y en los correos, donde no hay sesión",
+    ),
+    "event-covers": coveredBy(STORAGE_TEST),
+    "member-photos": coveredBy(STORAGE_TEST),
+    "news-attachments": coveredBy(STORAGE_TEST),
+    "training-exercise-images": coveredBy(STORAGE_TEST),
   },
   // Las de la limpieza nocturna las cubre su propio ticket (#20).
   functions: {
