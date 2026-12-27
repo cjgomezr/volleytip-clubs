@@ -1,99 +1,104 @@
 import {
+  coveredBy,
   type DomainRoutes,
   notAllowed,
-  pending,
 } from "../../support/isolation-inventory";
+
+const coveredManage = coveredBy(
+  "tests/isolation/training-manage.isolation.test.ts",
+);
+const coveredMember = coveredBy("tests/isolation/training.isolation.test.ts");
 
 export const trainingRoutes: DomainRoutes<"training"> = {
   "training/manage/cycles": {
-    GET: pending(15),
-    POST: pending(15),
+    GET: coveredManage,
+    POST: coveredManage,
     ...notAllowed("PUT", "PATCH", "DELETE"),
   },
   "training/manage/cycles/[cycleId]": {
-    GET: pending(15),
-    PATCH: pending(15),
-    DELETE: pending(15),
+    GET: coveredManage,
+    PATCH: coveredManage,
+    DELETE: coveredManage,
     ...notAllowed("POST", "PUT"),
   },
   "training/manage/cycles/[cycleId]/activate": {
-    POST: pending(15),
+    POST: coveredManage,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
   "training/manage/cycles/[cycleId]/archive": {
-    POST: pending(15),
+    POST: coveredManage,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
   "training/manage/cycles/[cycleId]/copy-week-one": {
-    POST: pending(15),
+    POST: coveredManage,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
   "training/manage/cycles/[cycleId]/days": {
-    PUT: pending(15),
+    PUT: coveredManage,
     ...notAllowed("GET", "POST", "PATCH", "DELETE"),
   },
   "training/manage/cycles/[cycleId]/duplicate": {
-    POST: pending(15),
+    POST: coveredManage,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
   "training/manage/cycles/[cycleId]/weeks": {
-    PUT: pending(15),
+    PUT: coveredManage,
     ...notAllowed("GET", "POST", "PATCH", "DELETE"),
   },
   "training/manage/cycles/[cycleId]/weeks/[weekNo]/clear": {
-    POST: pending(15),
+    POST: coveredManage,
     ...notAllowed("GET", "PUT", "PATCH", "DELETE"),
   },
   "training/manage/exercises": {
-    GET: pending(15),
-    POST: pending(15),
+    GET: coveredManage,
+    POST: coveredManage,
     ...notAllowed("PUT", "PATCH", "DELETE"),
   },
   "training/manage/exercises/[exerciseId]": {
-    PATCH: pending(15),
-    DELETE: pending(15),
+    PATCH: coveredManage,
+    DELETE: coveredManage,
     ...notAllowed("GET", "POST", "PUT"),
   },
   "training/manage/exercises/[exerciseId]/last-dose": {
-    GET: pending(15),
+    GET: coveredManage,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
   "training/manage/marks": {
-    GET: pending(15),
-    POST: pending(15),
+    GET: coveredManage,
+    POST: coveredManage,
     ...notAllowed("PUT", "PATCH", "DELETE"),
   },
   "training/manage/marks/[markId]": {
-    PATCH: pending(15),
-    DELETE: pending(15),
+    PATCH: coveredManage,
+    DELETE: coveredManage,
     ...notAllowed("GET", "POST", "PUT"),
   },
   "training/manage/routines": {
-    GET: pending(15),
-    POST: pending(15),
+    GET: coveredManage,
+    POST: coveredManage,
     ...notAllowed("PUT", "PATCH", "DELETE"),
   },
   "training/manage/routines/[routineId]": {
-    PATCH: pending(15),
-    DELETE: pending(15),
+    PATCH: coveredManage,
+    DELETE: coveredManage,
     ...notAllowed("GET", "POST", "PUT"),
   },
   "training/manage/routines/[routineId]/items": {
-    GET: pending(15),
-    PUT: pending(15),
+    GET: coveredManage,
+    PUT: coveredManage,
     ...notAllowed("POST", "PATCH", "DELETE"),
   },
   "training/marks/[markId]/me": {
-    PUT: pending(15),
-    DELETE: pending(15),
+    PUT: coveredMember,
+    DELETE: coveredMember,
     ...notAllowed("GET", "POST", "PATCH"),
   },
   "training/marks/me": {
-    GET: pending(15),
+    GET: coveredMember,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
   "training/plan": {
-    GET: pending(15),
+    GET: coveredMember,
     ...notAllowed("POST", "PUT", "PATCH", "DELETE"),
   },
 };

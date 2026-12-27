@@ -49,6 +49,20 @@ const SPORTS_TABLES = [
   "member_evaluation_ratings",
 ] as const;
 
+/** El entrenamiento de un club (#15), que se suma a lo que ya vigila
+ * `expectClubsIntact`. */
+export const TRAINING_TABLES = [
+  "training_cycles",
+  "training_cycle_groups",
+  "training_cycle_weeks",
+  "training_cycle_days",
+  "training_routines",
+  "training_routine_items",
+  "training_marks",
+  "training_member_marks",
+  "training_exercises",
+] as const;
+
 /** Donde dejan filas las acciones permitidas dentro de A, con las que apuntan
  * a otras por delante. Lo que cuelga de ellas se borra en cascada. */
 const SWEPT_TABLES = [
@@ -113,9 +127,10 @@ export const expectNothingWritten = createWriteWatcher(SPORTS_TABLES);
 export async function rememberSeededRows(
   service: SupabaseClient,
   club: TestClub,
+  tables: readonly string[] = SWEPT_TABLES,
 ): Promise<() => Promise<void>> {
   const seeded = await Promise.all(
-    SWEPT_TABLES.map(async (table) => ({
+    tables.map(async (table) => ({
       table,
       ids: (await readClubRows(service, table, club)).map(({ id }) => id),
     })),
