@@ -16,8 +16,8 @@ import {
   type ForeignIdAttack,
   itAnswersAsUnknown,
   itListsNothingForeign,
-  readClubRows,
   rememberSeededRows,
+  TRAINING_TABLES,
 } from "../support/cross-club-cases";
 import { readRowsAsService } from "../support/direct-session";
 import { describeSupabaseFailure } from "../support/supabase-retry";
@@ -35,20 +35,6 @@ const ROUTINES = `${MANAGE}/routines`;
 
 /** Committee y Player reciben 403: sólo planifican el Admin y el Coach. */
 const PLANNERS: readonly AttackerKey[] = ["admin", "coach"];
-
-/** El entrenamiento de un club, además de lo que ya vigila cada ataque
- * (socios, grupos, bitácora y avisos). */
-const TRAINING_TABLES = [
-  "training_cycles",
-  "training_cycle_groups",
-  "training_cycle_weeks",
-  "training_cycle_days",
-  "training_routines",
-  "training_routine_items",
-  "training_marks",
-  "training_member_marks",
-  "training_exercises",
-] as const;
 
 /** Donde deja filas lo que A hace con lo suyo. Un ciclo se lleva en cascada
  * sus semanas, sus días y sus rutinas. */
@@ -98,34 +84,6 @@ function exerciseItem(
   return { kind: "exercise", exerciseId, sets: 3, reps: "5", load };
 }
 
-/** Lo que nace en esas tablas de A después de sembrar, para borrarlo. */
-async function rememberSeededTraining(
-  service: ReturnType<typeof createServiceRoleClient>,
-  club: TestClub,
-): Promise<() => Promise<void>> {
-  const seeded = await Promise.all(
-    TRAINING_SWEPT_TABLES.map(async (table) => ({
-      table,
-      ids: (await readClubRows(service, table, club)).map(({ id }) => id),
-    })),
-  );
-  return async () => {
-    const failures: (string | null)[] = [];
-    for (const { table, ids } of seeded) {
-      failures.push(
-        await describeSupabaseFailure(`borrar lo nuevo de ${table}`, () =>
-          service
-            .from(table)
-            .delete()
-            .eq("club_id", club.id)
-            .not("id", "in", `(${ids.join(",")})`),
-        ),
-      );
-    }
-    expect(failures.filter((failure) => failure !== null)).toEqual([]);
-  };
-}
-
 describeWithTwoClubs("training/manage", ({ clubs, appUrl, rowCounts }) => {
   const service = createServiceRoleClient(process.env);
   const run = { service, clubs, appUrl, tables: TRAINING_TABLES };
@@ -144,9 +102,34 @@ describeWithTwoClubs("training/manage", ({ clubs, appUrl, rowCounts }) => {
   let foreignExerciseId: string;
   let foreignMarkId: string;
   let foreignGroupId: string;
+  let foreignSharedRoutineId: string;
   let libraryExerciseId: string;
   let sweepOwnRows: () => Promise<void>;
   let sweepOwnTraining: () => Promise<void>;
+
+  /** Inserta una fila que la siembra no trae y devuelve su id. */
+  async function insertRow(
+    table: string,
+    row: Readonly<Record<string, unknown>>,
+  ): Promise<string> {
+    const { data, error } = await service
+      .from(table)
+      .insert(row)
+      .select("id")
+      .single<{ id: string }>();
+    if (error !== null) {
+      throw new Error(`No se pudo sembrar ${table}: ${error.message}`);
+    }
+    return data.id;
+  }
+
+  async function deleteRow(table: string, id: string): Promise<void> {
+    const failure = await describeSupabaseFailure(
+      `borrar ${id} de ${table}`,
+      () => service.from(table).delete().eq("id", id),
+    );
+    expect(failure).toBeNull();
+  }
 
   beforeAll(async () => {
     ownCycleId = await findSeededId(service, "training_cycles", a);
@@ -159,16 +142,25 @@ describeWithTwoClubs("training/manage", ({ clubs, appUrl, rowCounts }) => {
     foreignExerciseId = await findSeededId(service, "training_exercises", b);
     foreignMarkId = await findSeededId(service, "training_marks", b);
     foreignGroupId = await findSeededId(service, "groups", b);
+    // Las rutinas sembradas son todas de un ciclo, y una de otro ciclo ya se
+    // rechaza: sólo una compartida de B delata que falta mirar el club.
+    foreignSharedRoutineId = await insertRow("training_routines", {
+      club_id: b.id,
+      cycle_id: null,
+      name: `Rutina compartida ${b.marker}`,
+      color_index: 0,
+    });
     // La biblioteca no es de ningún club: la siembra no la trae.
-    const { data, error } = await service
-      .from("training_exercises")
-      .insert({ source: "library", name: libraryName })
-      .select("id")
-      .single();
-    expect(error).toBeNull();
-    libraryExerciseId = String(data?.id);
+    libraryExerciseId = await insertRow("training_exercises", {
+      source: "library",
+      name: libraryName,
+    });
     sweepOwnRows = await rememberSeededRows(service, a);
-    sweepOwnTraining = await rememberSeededTraining(service, a);
+    sweepOwnTraining = await rememberSeededRows(
+      service,
+      a,
+      TRAINING_SWEPT_TABLES,
+    );
   });
 
   afterEach(async () => {
@@ -177,12 +169,8 @@ describeWithTwoClubs("training/manage", ({ clubs, appUrl, rowCounts }) => {
   });
 
   afterAll(async () => {
-    const failure = await describeSupabaseFailure(
-      "borrar el ejercicio de la biblioteca",
-      () =>
-        service.from("training_exercises").delete().eq("id", libraryExerciseId),
-    );
-    expect(failure).toBeNull();
+    await deleteRow("training_routines", foreignSharedRoutineId);
+    await deleteRow("training_exercises", libraryExerciseId);
   });
 
   describe("listados", () => {
@@ -465,27 +453,19 @@ describeWithTwoClubs("training/manage", ({ clubs, appUrl, rowCounts }) => {
       },
     ]);
 
+    /** Las filas ya las vigila cada ataque; las fotos de los ejercicios viven
+     * en Storage, que el vigilante no lee. */
     it.each(PLANNERS)(
-      "las filas de B siguen en B tras los ataques del %s de A",
+      "DELETE training/manage/exercises/[id] del %s de A no borra fotos de B",
       async (key) => {
-        const before = await Promise.all(
-          TRAINING_TABLES.map((table) => readClubRows(service, table, b)),
-        );
         const filesBefore = await listClubFiles(service, b.id);
 
-        await askAs(a, key, {
-          method: "DELETE",
-          path: `${CYCLES}/${foreignCycleId}`,
-        });
-        await askAs(a, key, {
+        const answer = await askAs(a, key, {
           method: "DELETE",
           path: `${EXERCISES}/${foreignExerciseId}`,
         });
 
-        const after = await Promise.all(
-          TRAINING_TABLES.map((table) => readClubRows(service, table, b)),
-        );
-        expect(after).toEqual(before);
+        expect(answer.status, answer.body).toBe(404);
         expect(await listClubFiles(service, b.id)).toEqual(filesBefore);
       },
     );
@@ -540,7 +520,7 @@ describeWithTwoClubs("training/manage", ({ clubs, appUrl, rowCounts }) => {
       },
       {
         name: "PUT training/manage/cycles/[id]/days de A con una rutina",
-        foreignId: () => foreignRoutineId,
+        foreignId: () => foreignSharedRoutineId,
         requestFor: (id) => ({
           method: "PUT",
           path: `${CYCLES}/${ownCycleId}/days`,

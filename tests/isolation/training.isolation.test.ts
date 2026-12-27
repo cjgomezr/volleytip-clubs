@@ -10,6 +10,8 @@ import {
 import {
   itAnswersAsUnknown,
   itListsNothingForeign,
+  readClubRows,
+  TRAINING_TABLES,
 } from "../support/cross-club-cases";
 import { describeWithTwoClubs } from "../support/two-clubs-context";
 
@@ -21,20 +23,6 @@ const TRAINING = "/api/v1/training";
 const PLAN = `${TRAINING}/plan`;
 const MY_MARKS = `${TRAINING}/marks/me`;
 
-/** Lo que estas rutas leen o cambian, además de lo que ya vigila cada ataque
- * (socios, grupos, bitácora y avisos). */
-const TRAINING_TABLES = [
-  "training_cycles",
-  "training_cycle_groups",
-  "training_cycle_weeks",
-  "training_cycle_days",
-  "training_routines",
-  "training_routine_items",
-  "training_marks",
-  "training_member_marks",
-  "training_exercises",
-] as const;
-
 const MARK_NOT_FOUND = { status: 404, proof: "La marca no existe." };
 
 describeWithTwoClubs("training", ({ clubs, appUrl }) => {
@@ -45,7 +33,15 @@ describeWithTwoClubs("training", ({ clubs, appUrl }) => {
   let foreignMarkId: string;
 
   beforeAll(async () => {
-    foreignCycleId = await findSeededId(service, "training_cycles", b);
+    // El de todo el club: el de grupos lo negaría la audiencia aunque faltara
+    // mirar el club.
+    const wholeClubCycle = (
+      await readClubRows(service, "training_cycles", b)
+    ).find(({ audience }) => audience === "club");
+    if (wholeClubCycle === undefined) {
+      throw new Error(`${b.name} no tiene un ciclo para todo el club`);
+    }
+    foreignCycleId = String(wholeClubCycle.id);
     foreignMarkId = await findSeededId(service, "training_marks", b);
   });
 
