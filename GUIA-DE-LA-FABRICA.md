@@ -475,7 +475,8 @@ probados contra mains distintos se mergeen y rompan main entre los dos.
      proyecto). Opcional: si no existe, no hay fallback.
   3. **Sin token personal y sin API key de equipo → no corre.** La fábrica
      responde en el issue con las instrucciones exactas para que esa persona
-     se plante su token. Nadie trabaja con la cuenta de otro.
+     se plante su token. En el disparo manual no hay issue: el error queda en
+     la pestaña Actions. Nadie trabaja con la cuenta de otro.
 
   El **token común del repo** (`CLAUDE_CODE_OAUTH_TOKEN`) está **hoy sin
   uso**. Pagaba las corridas por horario, que no tenían "actor real" a quién
