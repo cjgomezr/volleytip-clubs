@@ -323,6 +323,31 @@ async function listFilesUnder(
   return nested.flat();
 }
 
+const MEMBER_PHOTOS_BUCKET = "member-photos";
+
+/** Las rutas de los archivos de un club en un bucket. */
+export async function listBucketFiles(
+  client: SupabaseClient,
+  club: TestClub,
+  bucket: string,
+): Promise<readonly string[]> {
+  const folders =
+    bucket === MEMBER_PHOTOS_BUCKET
+      ? Object.values(club.members).map(({ userId }) => userId)
+      : CLUB_FOLDERS.filter((known) => known.bucket === bucket).map(
+          ({ folderOf }) => folderOf(club.id),
+        );
+  if (folders.length === 0) {
+    throw new Error(
+      `No sé dónde guarda ${bucket} los archivos de un club: añádelo a CLUB_FOLDERS y a la siembra`,
+    );
+  }
+  const paths = await Promise.all(
+    folders.map((folder) => listFilesUnder(client, bucket, folder)),
+  );
+  return paths.flat().sort();
+}
+
 /** Los archivos de un club en todos los buckets, como `bucket/ruta`. */
 export async function listClubFiles(
   client: SupabaseClient,

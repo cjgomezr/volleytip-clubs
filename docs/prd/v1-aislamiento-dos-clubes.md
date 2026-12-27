@@ -172,9 +172,9 @@ Respondidas por el dueño el 8 de diciembre de 2026:
 - [x] **2. ¿V1 espera a que cierre el ticket #3 de V0?** Sí. Los tickets de V1 sin otra dependencia nacen bloqueados por el #3, que cambia nombres en unos 110 archivos, muchos de ellos tests.
 - [x] **3. ¿Cerrar la lectura pública de clubes es obligatorio (D4)?** Sí, Must.
 
-Sigue abierta, sin bloquear el arranque:
+Respondida por el ticket de Storage (#18) el 27 de diciembre de 2026:
 
-- [ ] **4. ¿Qué buckets son públicos hoy y cuáles deberían serlo?** El logo tiene que verse sin sesión. Las portadas de eventos y de noticias, no necesariamente. El ticket de Storage lo averigua primero; si alguno expone contenido que debería ser sólo del club, se trata como una fuga.
+- [x] **4. ¿Qué buckets son públicos hoy y cuáles deberían serlo?** Son públicos `club-logos` y `training-exercise-images`; los demás son privados. El logo tiene que serlo. El de ejercicios sólo debería serlo para la biblioteca general: las fotos que sube cada club se abren desde otro, y eso es la fuga #46. La lista completa está en `docs/entornos.md`, "Buckets de Storage".
 
 ## 10. Descomposición en tickets (para write-ticket)
 

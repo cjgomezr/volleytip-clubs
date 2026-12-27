@@ -26,7 +26,12 @@ export const FOREIGN_EMAIL_REQUEST_ID =
 export const FOREIGN_EMAIL_QUOTA =
   "GET /api/v1/directory/emails · cupo gastado por otro club";
 
-export const KNOWN_LEAKS: readonly KnownLeak[] = [];
+export const FOREIGN_EXERCISE_PHOTO =
+  "training-exercise-images · foto de un ejercicio de otro club";
+
+export const KNOWN_LEAKS: readonly KnownLeak[] = [
+  { caso: FOREIGN_EXERCISE_PHOTO, issue: 46 },
+];
 
 function isAssertionFailure(thrown: unknown): boolean {
   return thrown instanceof Error && thrown.name === "AssertionError";

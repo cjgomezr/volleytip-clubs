@@ -187,6 +187,49 @@ export function parseBucketMigration(migration: string): readonly string[] {
     });
 }
 
+const BUCKET_COLUMNS = /\(\s*id\s*,\s*name\s*,\s*public\b/i;
+const BUCKET_CHANGE =
+  /(?:update|delete\s+from)\s+"?storage"?\s*\.\s*"?buckets"?/i;
+
+export type MigrationBucket = {
+  readonly bucket: string;
+  readonly isPublic: boolean;
+};
+
+/** Los buckets que crea una migración y si cada uno es público. Lee sólo la
+ * forma que usan las migraciones del repositorio (`id, name, public, ...`). */
+export function parseBucketVisibility(
+  migration: string,
+): readonly MigrationBucket[] {
+  const statements = migration.replace(/--.*$/gm, "").split(";");
+  return statements.flatMap((statement) => {
+    if (BUCKET_CHANGE.test(statement)) {
+      throw new Error(
+        `No sé qué visibilidad deja este cambio en storage.buckets: ${statement.trim()}`,
+      );
+    }
+    if (!BUCKET_INSERT.test(statement)) return [];
+    const rows = [
+      ...statement.matchAll(
+        /\(\s*'([^']+)'\s*,\s*'[^']+'\s*,\s*(true|false)\b/gi,
+      ),
+    ].flatMap(([, bucket, isPublic]) =>
+      bucket === undefined || isPublic === undefined
+        ? []
+        : [{ bucket, isPublic: isPublic.toLowerCase() === "true" }],
+    );
+    const isReadable =
+      BUCKET_COLUMNS.test(statement) &&
+      rows.length === parseBucketMigration(`${statement};`).length;
+    if (!isReadable) {
+      throw new Error(
+        `No sé si es público el bucket de este insert en storage.buckets: ${statement.trim()}`,
+      );
+    }
+    return rows;
+  });
+}
+
 /** Los buckets que nombran las constantes `*_BUCKET` de un archivo. */
 export function parseBucketConstants(source: string): readonly string[] {
   return [
@@ -224,12 +267,30 @@ function readRoutes(): IsolationSources["routes"] {
   );
 }
 
-function readBuckets(): readonly string[] {
-  const fromMigrations = listFiles("supabase/migrations")
+const MIGRATIONS_DIR = "supabase/migrations";
+
+function readMigrations(): readonly string[] {
+  return listFiles(MIGRATIONS_DIR)
     .filter((file) => file.endsWith(".sql"))
-    .flatMap((file) =>
-      parseBucketMigration(readRepoFile(`supabase/migrations/${file}`)),
-    );
+    .sort()
+    .map((file) => readRepoFile(`${MIGRATIONS_DIR}/${file}`));
+}
+
+/** Los buckets de las migraciones, cada uno con la visibilidad que le deja la
+ * última que lo nombra. */
+export function readMigrationBuckets(): readonly MigrationBucket[] {
+  const visibility = new Map(
+    readMigrations()
+      .flatMap(parseBucketVisibility)
+      .map(({ bucket, isPublic }) => [bucket, isPublic]),
+  );
+  return [...visibility]
+    .map(([bucket, isPublic]) => ({ bucket, isPublic }))
+    .sort((left, right) => left.bucket.localeCompare(right.bucket));
+}
+
+function readBuckets(): readonly string[] {
+  const fromMigrations = readMigrations().flatMap(parseBucketMigration);
   const fromConstants = listFiles("src")
     .filter((file) => SOURCE_FILE.test(file))
     .flatMap((file) => parseBucketConstants(readRepoFile(`src/${file}`)));

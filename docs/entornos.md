@@ -733,6 +733,22 @@ sección no queda en la bitácora (`public.audit_log`): la entrada `role.changed
 escribe la aplicación, no la base, y la sentencia no pasa por la aplicación.
 Si hace falta constancia, anótala fuera (quién, qué correo, qué día).
 
+## Buckets de Storage
+
+Todos los buckets que existen en la base, y si cada uno se abre sin sesión.
+Dos tests leen esta tabla: `tests/unit/isolation/buckets-doc.test.ts` la compara
+con las migraciones y `tests/isolation/storage.isolation.test.ts` con la base.
+Un bucket nuevo entra aquí en el mismo PR que lo crea.
+
+| Bucket                     | Visibilidad | Lo crea                                         | Qué guarda y por qué tiene esa visibilidad                                                                                                                                                   |
+| -------------------------- | ----------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `club-logos`               | público     | `supabase/migrations/0024_club_logos.sql`       | El logo de cada club. Se ve antes de entrar y en los correos, donde no hay sesión.                                                                                                           |
+| `event-covers`             | privado     | `supabase/migrations/0072_event_covers.sql`     | Las imágenes de eventos y series. Sólo las ve la audiencia del evento, con una dirección firmada.                                                                                            |
+| `member-photos`            | privado     | `supabase/migrations/0018_member_photos.sql`    | Las fotos de los socios, muchos menores. Cada socio sólo alcanza su carpeta; a los demás se las enseña el servidor con una dirección firmada.                                                |
+| `news-attachments`         | privado     | `supabase/migrations/0030_news_attachments.sql` | Los adjuntos, las portadas y las imágenes del texto de las noticias. Sólo los ve la audiencia de la noticia.                                                                                 |
+| `training-exercise-images` | público     | `supabase/migrations/0083_training.sql`         | Las fotos de la biblioteca general de ejercicios, que es la misma para todos los clubes. También las de los ejercicios de cada club, que no deberían abrirse desde otro: fuga conocida, #46. |
+| `test-member-pool`         | privado     | `tests/support/supabase-test-member-pool.ts`    | Los arrendamientos de la reserva de socios de prueba. Sólo existe donde corren los tests, así que producción no lo tiene, y la suite de aislamiento no lo ataca.                             |
+
 ## Una trampa del plan Free
 
 Free pausa un proyecto tras una semana sin actividad. Producción iba a estar
