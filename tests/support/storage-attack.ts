@@ -84,6 +84,11 @@ export async function readStoredFiles(
   return Promise.all(paths.map((path) => readFile(service, bucket, path)));
 }
 
+/** Si Storage negó por permiso, y no por otra cosa. */
+export function isStorageDenial(error: StorageResult["error"]): boolean {
+  return error !== null && DENIAL_MESSAGES.includes(error.message);
+}
+
 /** Si el intento salió. `remove` y las listas no fallan al negarse: vuelven
  * vacías. */
 async function didSucceed({ name, run }: Attempt): Promise<boolean> {
@@ -91,7 +96,7 @@ async function didSucceed({ name, run }: Attempt): Promise<boolean> {
   if (error === null) {
     return !Array.isArray(data) || data.length > 0;
   }
-  if (!DENIAL_MESSAGES.includes(error.message)) {
+  if (!isStorageDenial(error)) {
     throw new Error(
       `Storage paró "${name}" por algo que no es el permiso: ${error.message}`,
     );

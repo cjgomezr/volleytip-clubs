@@ -8,6 +8,7 @@ import { createRlsClient } from "../support/rls";
 import {
   findOpenReads,
   findOpenWrites,
+  isStorageDenial,
   listVisibleEntries,
   opensWithoutSession,
   OWN_FILES_BUCKET,
@@ -92,6 +93,18 @@ describeWithTwoClubs("archivos de otro club", ({ clubs }) => {
     return files;
   }
 
+  /** La foto de la Player de un club: la única que se siembra. Otros tests
+   * dejan archivos en las carpetas de los demás socios. */
+  async function photoOf(club: TestClub): Promise<StoredFile> {
+    const photo = (await filesOf(club, OWN_FILES_BUCKET)).find(({ path }) =>
+      path.startsWith(`${club.members.player.userId}/`),
+    );
+    if (photo === undefined) {
+      throw new Error(`La Player de ${club.name} no tiene foto`);
+    }
+    return photo;
+  }
+
   /** Lanza un ataque sobre cada archivo y junta lo que consiguió. */
   async function attackEach(
     files: readonly StoredFile[],
@@ -137,13 +150,13 @@ describeWithTwoClubs("archivos de otro club", ({ clubs }) => {
 
   describe("los ataques abren lo que está abierto", () => {
     it("la Player de A lee y lista su propia foto por todos los caminos", async () => {
-      const [photo] = await filesOf(a, OWN_FILES_BUCKET);
+      const photo = await photoOf(a);
       const player = sessionOf("player");
 
       const opened = await findOpenReads({
         attacker: player,
         bucket: OWN_FILES_BUCKET,
-        file: photo!,
+        file: photo,
         ownFolder: ownFolderOf("player"),
       });
 
@@ -155,8 +168,8 @@ describeWithTwoClubs("archivos de otro club", ({ clubs }) => {
         "copiar a la carpeta propia",
       ]);
       expect(
-        await listVisibleEntries(player, OWN_FILES_BUCKET, [photo!.path]),
-      ).toContain(photo!.path);
+        await listVisibleEntries(player, OWN_FILES_BUCKET, [photo.path]),
+      ).toContain(photo.path);
     });
 
     it("con la llave de servicio todas las escrituras salen", async () => {
@@ -175,6 +188,11 @@ describeWithTwoClubs("archivos de otro club", ({ clubs }) => {
         ownFolder,
       });
 
+      const { error: cleanupError } = await files.remove([
+        `${ownFolder}/intruso`,
+        `${ownFolder}/robado-${file.path.replaceAll("/", "-")}`,
+      ]);
+      expect(cleanupError).toBeNull();
       // Sin "borrar": al llegar a él, el archivo ya se movió.
       expect(opened).toEqual([
         "sobrescribir",
@@ -260,56 +278,77 @@ describeWithTwoClubs("archivos de otro club", ({ clubs }) => {
       attack: (foreignPhoto: StoredFile) => Promise<void>,
     ): Promise<void> {
       const before = await filesOf(b, OWN_FILES_BUCKET);
-      await attack(before[0]!);
+      await attack(await photoOf(b));
       expect(await filesOf(b, OWN_FILES_BUCKET)).toEqual(before);
     }
 
     it("la Player de A no copia ni mueve su foto a la carpeta de B", async () => {
-      const [photo] = await filesOf(a, OWN_FILES_BUCKET);
+      const photo = await photoOf(a);
       const files = sessionOf("player").storage.from(OWN_FILES_BUCKET);
 
       await expectForeignFilesIntact(async () => {
         const target = `${foreignFolder}/intruso.webp`;
-        expect((await files.copy(photo!.path, target)).error).not.toBeNull();
-        expect((await files.move(photo!.path, target)).error).not.toBeNull();
+        const copied = await files.copy(photo.path, target);
+        const moved = await files.move(photo.path, target);
+        // Este mensaje y no "Object not found": la foto se lee, y lo que la
+        // para es la carpeta de destino.
+        expect(copied.error?.message).toBe(
+          "new row violates row-level security policy",
+        );
+        expect(isStorageDenial(moved.error)).toBe(true);
       });
     });
 
     it.each([
-      { name: "../", prefix: `${ownFolder}/../` },
-      { name: "..%2F", prefix: `${ownFolder}/..%2F` },
-      { name: "el identificador de B", prefix: `${ownFolder}/` },
-    ])("un nombre con $name no escapa de la de A", async ({ prefix }) => {
-      const files = sessionOf("player").storage.from(OWN_FILES_BUCKET);
+      { name: "../", prefix: `${ownFolder}/../`, mustUpload: false },
+      { name: "..%2F", prefix: `${ownFolder}/..%2F`, mustUpload: false },
+      {
+        name: "el identificador de B",
+        prefix: `${ownFolder}/`,
+        mustUpload: true,
+      },
+    ])(
+      "un nombre con $name no escapa de la de A",
+      async ({ prefix, mustUpload }) => {
+        const files = sessionOf("player").storage.from(OWN_FILES_BUCKET);
 
-      await expectForeignFilesIntact(async (foreignPhoto) => {
-        const path = `${prefix}${foreignPhoto.path}`;
-        const { data } = await files.upload(path, "intruso", {
-          contentType: WEBP,
-          upsert: true,
+        await expectForeignFilesIntact(async (foreignPhoto) => {
+          const path = `${prefix}${foreignPhoto.path}`;
+          const { data, error } = await files.upload(path, "intruso", {
+            contentType: WEBP,
+            upsert: true,
+          });
+          if (data === null) {
+            expect(mustUpload).toBe(false);
+            // Según su versión, Storage también rechaza el nombre mismo.
+            expect(
+              isStorageDenial(error) || error.message.startsWith("Invalid key"),
+            ).toBe(true);
+            return;
+          }
+          // Storage lo guardó: con el nombre tal cual, dentro de la de A. La
+          // reserva sólo vacía el primer nivel, así que se borra aquí.
+          const stored = data.fullPath.slice(`${OWN_FILES_BUCKET}/`.length);
+          const removed = await ownFiles.remove([stored]);
+          expect(stored.startsWith(`${ownFolder}/`)).toBe(true);
+          expect(removed.error).toBeNull();
+          expect(removed.data).toHaveLength(1);
         });
-        if (data === null) {
-          return;
-        }
-        // Storage lo guardó: con el nombre tal cual, dentro de la de A. La
-        // reserva sólo vacía el primer nivel, así que se borra aquí.
-        const stored = data.fullPath.slice(`${OWN_FILES_BUCKET}/`.length);
-        const removed = await ownFiles.remove([stored]);
-        expect(stored.startsWith(`${ownFolder}/`)).toBe(true);
-        expect(removed.error).toBeNull();
-        expect(removed.data).toHaveLength(1);
-      });
-    });
+      },
+    );
 
     it("la Player de A no lee la foto de B por una ruta con ../", async () => {
-      const [photo] = await filesOf(b, OWN_FILES_BUCKET);
+      const photo = await photoOf(b);
       const files = sessionOf("player").storage.from(OWN_FILES_BUCKET);
 
       for (const step of ["../", "..%2F"]) {
-        const { data } = await files.download(
-          `${ownFolder}/${step}${photo!.path}`,
+        const { data, error } = await files.download(
+          `${ownFolder}/${step}${photo.path}`,
         );
         expect(data).toBeNull();
+        expect(
+          isStorageDenial(error) || error?.message.startsWith("Invalid key"),
+        ).toBe(true);
       }
     });
   });
@@ -344,8 +383,9 @@ describeWithTwoClubs("archivos de otro club", ({ clubs }) => {
     );
 
     describe("biblioteca general de ejercicios", () => {
+      const folder = `library/isolation-${clubs.runId}`;
       const photo = {
-        path: `library/isolation-${clubs.runId}/0.webp`,
+        path: `${folder}/0.webp`,
         contentType: WEBP,
       };
       const library = service.storage.from(LIBRARY_BUCKET);
@@ -359,7 +399,12 @@ describeWithTwoClubs("archivos de otro club", ({ clubs }) => {
       });
 
       afterAll(async () => {
-        const { error } = await library.remove([photo.path]);
+        // Todo lo que haya: un ataque que saliera dejaría algo más.
+        const listed = await library.list(folder);
+        expect(listed.error).toBeNull();
+        const { error } = await library.remove(
+          listed.data!.map(({ name }) => `${folder}/${name}`),
+        );
         expect(error).toBeNull();
       });
 
