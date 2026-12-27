@@ -459,6 +459,11 @@ describeWithTwoClubs("training/manage", ({ clubs, appUrl, rowCounts }) => {
       "DELETE training/manage/exercises/[id] del %s de A no borra fotos de B",
       async (key) => {
         const filesBefore = await listClubFiles(service, b.id);
+        expect(filesBefore, "B no tiene fotos que proteger").toEqual(
+          expect.arrayContaining([
+            expect.stringContaining(`${foreignExerciseId}/`),
+          ]),
+        );
 
         const answer = await askAs(a, key, {
           method: "DELETE",
