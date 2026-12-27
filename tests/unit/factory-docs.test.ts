@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { hasCurrentAgentRules } from "next/dist/server/lib/generate-agent-files";
 import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = path.resolve(__dirname, "../..");
@@ -78,8 +79,20 @@ describe("CLAUDE.md · proyecto", () => {
     expect(project).not.toContain("+ Stripe");
   });
 
-  it("no usa la raya larga en la sección Project", () => {
-    expect(readProjectSection()).not.toContain(EM_DASH);
+  it("conserva el bloque de Next.js tal como lo escribe `next dev`", () => {
+    expect(hasCurrentAgentRules(REPO_ROOT)).toBe(true);
+  });
+
+  // El bloque de Next.js lleva rayas y no es nuestro: va al final y se excluye.
+  it("no usa la raya larga fuera del bloque de Next.js", () => {
+    const ownText = textBetween(
+      readDocument("CLAUDE.md"),
+      "# CLAUDE.md",
+      "<!-- BEGIN:nextjs-agent-rules -->",
+    );
+
+    // La regla de estilo nombra el carácter una vez para prohibirlo.
+    expect(ownText.replace(`\`${EM_DASH}\``, "")).not.toContain(EM_DASH);
   });
 });
 
@@ -111,6 +124,10 @@ describe("documentos de la fábrica · turno nocturno", () => {
   describe.each(FACTORY_DOCUMENTS)("%s", (documentPath) => {
     it.each(SCHEDULE_PROMISES)("no promete el horario con %s", (promise) => {
       expect(readDocument(documentPath)).not.toMatch(promise);
+    });
+
+    it("no usa la raya larga", () => {
+      expect(readDocument(documentPath)).not.toContain(EM_DASH);
     });
 
     it("dice que corre por la etiqueta o a mano, y que el repositorio es público", () => {
