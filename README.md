@@ -77,12 +77,13 @@ for l in pending in-progress needs-human ready-for-dev auto-merge ui-review epic
 ```
 
 **6. (Nube) App + llaves:** instala la GitHub App de Claude
-(github.com/apps/claude → Install → All repositories) y planta las llaves:
-`gh secret set CLAUDE_CODE_OAUTH_TOKEN` (bolsa del turno nocturno) y
-`gh secret set CLAUDE_TOKEN_TU_USUARIO` (tu token personal, para menciones y
-`ready-for-dev`; agrega tu línea `TOK_TU_USUARIO` al mapa de los workflows).
-`ANTHROPIC_API_KEY` es el fallback opcional de equipo. Detalle completo en
-GUIA-DE-LA-FABRICA.md, Parte 8.
+(github.com/apps/claude → Install → All repositories) y planta la llave:
+`gh secret set CLAUDE_TOKEN_TU_USUARIO` (tu token personal, para menciones,
+`ready-for-dev` y el disparo manual; agrega tu línea `TOK_TU_USUARIO` al
+mapa de los workflows).
+`ANTHROPIC_API_KEY` es el fallback opcional de equipo.
+`CLAUDE_CODE_OAUTH_TOKEN` era la bolsa del horario y está hoy sin uso.
+Detalle completo en GUIA-DE-LA-FABRICA.md, Parte 8.
 
 ## Qué hay en el repo
 
@@ -97,7 +98,7 @@ GUIA-DE-LA-FABRICA.md, Parte 8.
 | `scripts/ui-preflight.sh`                         | Levanta el dev server del proyecto y le prohíbe al ui-reviewer fotografiar servidores ajenos      |
 | `scripts/process-backlog.sh`                      | Loop autónomo local sobre el backlog (prioridades + `blocked-by-N`)                               |
 | `scripts/project-setup.sh` / `task-status.sh`     | Tablero opcional (GitHub Projects v2): cachea los IDs y actualiza el estado del board             |
-| `.github/workflows/claude-backlog.yml`            | Fábrica en la nube: label `ready-for-dev` o cron nocturno                                         |
+| `.github/workflows/claude-backlog.yml`            | Fábrica en la nube: label `ready-for-dev` o disparo manual                                        |
 | `scripts/check-worker-claimed.sh`                 | Pone en rojo la corrida en la nube cuando el worker terminó sin tocar el issue                    |
 | `.devcontainer/`                                  | Contenedor desechable para correr con bypass total de permisos                                    |
 | `factory-models.json` + `scripts/apply-models.sh` | Qué modelo usa cada pieza y la política de revisión visual                                        |
@@ -110,19 +111,22 @@ GUIA-DE-LA-FABRICA.md, Parte 8.
 1. **Planificar:** `claude --permission-mode plan` → `/write-prd` → aprobar →
    `/write-ticket` en lote (crea los issues con dependencias).
 2. **Procesar local:** `bash scripts/process-backlog.sh`.
-3. **Procesar en la nube:** etiqueta un issue `ready-for-dev` o espera el cron.
+3. **Procesar en la nube:** `claude-backlog` corre con la etiqueta
+   `ready-for-dev` (un issue) o a mano desde la pestaña Actions (varios
+   `pending`). No corre por horario porque el repositorio es público: cualquiera
+   puede comentar en un issue, y el worker leería ese texto sin nadie delante.
 4. **Tu único trabajo:** aprobar planes y mergear PRs (siempre llegan en draft).
 
 Escalera de autonomía: `auto` (por defecto) → sandbox nativo → devcontainer
-con bypass (loop nocturno) → GitHub Actions. Complemento recomendado: el
+con bypass (loop desatendido) → GitHub Actions. Complemento recomendado: el
 plugin oficial `code-review` de Anthropic para revisiones profundas pre-PR.
 
-## Trabajo nocturno sin cuello de botella
+## Trabajo desatendido sin cuello de botella
 
 El merge humano es el punto de control y, con dependencias en cadena, el
-freno nocturno. Tres herramientas, en orden de preferencia:
+freno de la fábrica. Tres herramientas, en orden de preferencia:
 
-1. **Backlog ancho:** con varias features en cola, la fábrica avanza de noche
+1. **Backlog ancho:** con varias features en cola, la fábrica avanza
    con los tickets independientes mientras una cadena espera tu merge.
 2. **Label `auto-merge` (opt-in por ticket):** pónselo TÚ a los tickets de
    bajo riesgo al crearlos; su PR se mergea solo al quedar verde y desbloquea
@@ -132,9 +136,9 @@ freno nocturno. Tres herramientas, en orden de preferencia:
    ok en comentarios, o preguntas. Misma credencial que el backlog.
 
 Credenciales de nube (una vez por repo): `claude setup-token` y luego
-`gh secret set CLAUDE_CODE_OAUTH_TOKEN` (cron) + `gh secret set
-CLAUDE_TOKEN_TU_USUARIO` (tú). Cada persona paga lo suyo; el token del cron no
-subsidia a nadie. Ver GUIA Parte 8.
+`gh secret set CLAUDE_TOKEN_TU_USUARIO`. Cada persona paga lo suyo.
+`CLAUDE_CODE_OAUTH_TOKEN` (la bolsa del horario) está hoy sin uso. Ver GUIA
+Parte 8.
 
 ## Tablero opcional: GitHub Projects v2
 
@@ -211,15 +215,17 @@ YOUR_USER/fabrica-template`).
    `ready-for-dev`, `auto-merge`, `ui-review`, `epic`, `priority:*`, `size:*`)
    with `gh label create`, or just run `bash scripts/bootstrap.sh`.
 6. For the cloud factory: install the Claude GitHub App, then
-   `gh secret set CLAUDE_CODE_OAUTH_TOKEN` (nightly pool) and
-   `gh secret set CLAUDE_TOKEN_YOUR_USER` (your own runs). See GUIA Part 8.
+   `gh secret set CLAUDE_TOKEN_YOUR_USER` (your own runs).
+   `CLAUDE_CODE_OAUTH_TOKEN` (the old scheduled runs) is unused today. See GUIA
+   Part 8.
 
 ## Workflow
 
 Plan mode → `/write-prd` → `/write-ticket` (batch, with dependency labels) →
 process the backlog locally (`scripts/process-backlog.sh`) or in the cloud
-(`ready-for-dev` label / nightly cron). Humans only approve plans and merge
-draft PRs.
+(`ready-for-dev` label or a manual run). There is no schedule: the repository is
+public, so anyone can comment on an issue the worker reads. Humans only approve
+plans and merge draft PRs.
 
 Autonomy ladder: `auto` → native sandbox → devcontainer with full bypass →
 GitHub Actions. Mobile later: swap `.mcp.json` for the mobile variant and the

@@ -85,21 +85,20 @@ El repositorio de GitHub ya lo creaste tú con el Comando 1; bootstrap solo
 verifica y te dice a qué repo va a escribir. El **tablero** (que es otra cosa)
 no se crea solo: te lo ofrece al final, en la Fase 4.
 
-**Comando 3: las DOS llaves de la nube** (los secretos NO se copian con la
-plantilla, por seguridad; hay que plantarlos en cada repo, y son 20 segundos):
+**Comando 3: la llave de la nube** (los secretos NO se copian con la
+plantilla, por seguridad; hay que plantarla en cada repo, y son 20 segundos):
 
 ```
-gh secret set CLAUDE_CODE_OAUTH_TOKEN        # la bolsa del turno NOCTURNO (cron)
-gh secret set CLAUDE_TOKEN_TU_USUARIO        # TU token personal (menciones @claude y ready-for-dev)
+gh secret set CLAUDE_TOKEN_TU_USUARIO        # TU token personal (menciones @claude, ready-for-dev y disparo manual)
 ```
 
-En ambos pega el token que guardaste en la Parte 1 (sí, el mismo valor: son
-dos cerraduras, una llave). El nombre del segundo lleva tu usuario de
+Pega el token que guardaste en la Parte 1. El nombre lleva tu usuario de
 GitHub en MAYÚSCULAS (guiones → `_`): ej. `CLAUDE_TOKEN_CJGOMEZR`.
 
-¿Por qué dos? El común paga solo el trabajo que nadie pidió (el cron); todo
-lo que pide una persona se cobra a SU token, así que en equipo nadie
-subsidia a nadie (Parte 8). Verifica con `gh secret list` que estén los dos.
+Lo que pide una persona se cobra a SU token, así que en equipo nadie
+subsidia a nadie (Parte 8). Verifica con `gh secret list` que esté. Hay otro
+secreto, `CLAUDE_CODE_OAUTH_TOKEN`, que pagaba las corridas por horario: hoy
+sin uso, no hace falta ponerlo.
 
 > ⚠ Si tu usuario no es el que viene en el template: revisa que el mapa de
 > credenciales de los workflows (`.github/workflows/claude-backlog.yml` y
@@ -107,7 +106,7 @@ subsidia a nadie (Parte 8). Verifica con `gh secret list` que estén los dos.
 > línea `TOK_TU_USUARIO: ${{ secrets.CLAUDE_TOKEN_TU_USUARIO }}`, o pídele
 > a Claude que la agregue.
 
-Sin esto, la fábrica nocturna y las menciones @claude no funcionan (el
+Sin esto, la fábrica en la nube y las menciones @claude no funcionan (el
 Claude que corre en GitHub no tiene cómo autenticarse). También necesitas
 **una vez por cuenta** la GitHub App de Claude instalada:
 github.com/apps/claude → Install → All repositories.
@@ -154,7 +153,7 @@ una con sus criterios de aceptación y sus dependencias.
 **Aquí decides también la confianza:** los tickets mecánicos y de bajo riesgo
 (datos, estilos, refactors con buenos tests) pueden llevar la etiqueta
 **`auto-merge`**: sus PRs se mergearán solos al quedar verdes, para que la
-cadena avance de noche sin ti. Dilo en la confirmación:
+cadena avance sin esperarte. Dilo en la confirmación:
 
 > Confirmo. Ponle auto-merge a los tickets 1 y 5; el 2 y el 3 los reviso yo.
 
@@ -164,9 +163,9 @@ esperarán.
 > 🛑 **Crear los tickets NO arranca nada.** Al terminar, Claude te resume qué
 > creó y se detiene, aunque el siguiente ticket sea obvio. La fábrica solo se
 > pone a programar cuando TÚ la sueltas (Paso 3), cuando etiquetas un issue
-> `ready-for-dev`, o de noche con el cron. Si alguna vez ves que empieza sola,
-> es un bug de la plantilla: la regla está escrita en `CLAUDE.md`, sección
-> _Autonomy boundary_.
+> `ready-for-dev`, o cuando lanzas `claude-backlog` a mano. Si alguna vez ves
+> que empieza sola, es un bug de la plantilla: la regla está escrita en
+> `CLAUDE.md`, sección _Autonomy boundary_.
 
 ### Paso 3: Soltar la fábrica 🤖
 
@@ -207,19 +206,30 @@ PLANEAR → APROBAR → SOLTAR LA FÁBRICA → MERGEAR → REPETIR
 
 ## Parte 4: La fábrica sin tu computador (nube y celular) ☁️📱
 
-Con las dos llaves configuradas (Parte 2, comando 3), la fábrica también corre en
+Con la llave configurada (Parte 2, comando 3), la fábrica también corre en
 los servidores de GitHub, y tu PC puede estar apagado. Tienes tres gatillos:
 
 1. **Etiqueta `ready-for-dev`:** pónsela a un issue (desde la app de GitHub
    del celular si quieres) → GitHub arranca una máquina y lo procesa.
-2. **El turno nocturno:** cada noche, el workflow procesa automáticamente
-   hasta 5 tareas elegibles del backlog. Combinado con `auto-merge`, una
-   cadena entera puede avanzar mientras duermes; los PRs sin etiqueta te
-   esperan para el desayuno.
+2. **El disparo manual:** en la pestaña **Actions** → `claude-backlog` →
+   **Run workflow**. Procesa hasta 5 tareas elegibles del backlog. Combinado
+   con `auto-merge`, una cadena entera puede avanzar en una corrida; los PRs
+   sin etiqueta te esperan.
+
+   > ⚠ **Antes de lanzarlo, lee los hilos.** El worker lee los comentarios de
+   > los issues `pending`, y en un repositorio público puede escribirlos
+   > cualquiera. Trabaja sin pedir permiso, así que un comentario con
+   > instrucciones escondidas podría cumplirse. Si ves uno raro, bórralo antes
+   > de lanzar.
+
 3. **Menciones `@claude`:** comenta `@claude ...` en cualquier issue y te
    responde en el mismo hilo. Sirve hasta para planear desde el celular:
    > @claude sigue la skill .claude/skills/write-prd: hazme las preguntas
    > aquí en comentarios y no crees issues hasta que yo confirme.
+
+`claude-backlog` corre con la etiqueta `ready-for-dev` o a mano, nada más. No
+corre por horario porque el repositorio es público: nadie estaría delante para
+mirar qué comentarios va a leer el worker.
 
 Todo se observa en la pestaña **Actions** del repo (los logs de cada
 corrida). Los PRs se revisan y mergean desde el navegador del celular sin
@@ -389,7 +399,7 @@ seguir". Si no la agregas, funcionará a veces; si la agregas, siempre.
 | **process-backlog.sh**      | El capataz: busca la siguiente tarea sin bloqueos y lanza un Claude a trabajarla.                                                                                                                                          | `scripts/`                   |
 | **ui-preflight.sh**         | El portero del puerto: levanta el servidor de ESTA app y le prohíbe al ui-reviewer fotografiar cualquier otro que ya esté respondiendo. Sin él, otro proyecto en el mismo puerto se revisa en silencio.                    | `scripts/`                   |
 | **task-status.sh**          | El mensajero del tablero: mueve las tarjetas del board ("In Progress"). Done lo pone GitHub solo al mergear.                                                                                                               | `scripts/`                   |
-| **claude-backlog.yml**      | La fábrica nocturna: el turno de noche en los servidores de GitHub (por horario, o al etiquetar `ready-for-dev`). Hasta 5 tareas por corrida.                                                                              | `.github/workflows/`         |
+| **claude-backlog.yml**      | La fábrica en los servidores de GitHub: corre al etiquetar `ready-for-dev` (una tarea) o a mano desde Actions (hasta 5).                                                                                                   | `.github/workflows/`         |
 | **check-worker-claimed.sh** | El detector de corridas mudas: si el worker de la nube termina sin tocar el issue (ni reclamarlo, ni bloquearlo, ni dejar PR), pone el job en rojo. Sin él, una corrida que no hizo nada se ve igual que una que funcionó. | `scripts/`                   |
 | **claude-mentions.yml**     | El oído de la fábrica: responde a `@claude` en issues y comentarios: tu línea directa desde el celular.                                                                                                                    | `.github/workflows/`         |
 
@@ -400,17 +410,17 @@ seguir". Si no la agregas, funcionará a veces; si la agregas, siempre.
 La fábrica soporta varias personas en el mismo repo. Lo que ya hace sola, y
 lo que le toca configurar al equipo:
 
-**Automático: el reclamo por assignee.** Cuando alguien (o el turno
-nocturno) toma un ticket, se lo asigna en GitHub y verifica que nadie más lo
+**Automático: el reclamo por assignee.** Cuando alguien toma un
+ticket, el script se lo asigna en GitHub y verifica que nadie más lo
 haya reclamado; si otro llegó primero, lo salta. Dos personas corriendo el
-script a la vez no duplican trabajo. El cron nocturno también respeta los
-reclamos: nunca toca un issue con assignee.
+script a la vez no duplican trabajo. El disparo manual en la nube también
+respeta los reclamos: nunca toca un issue con assignee.
 
 **Repartir por asignación (la forma más simple).** Asigna los tickets a
 cada persona desde GitHub (o pídelo en el gate: "asigna el 2 y el 4 a
 ana-lopez"). El script respeta las asignaciones solo con eso: los tickets de
 otros son invisibles, los tuyos y los libres se procesan. Los tickets **sin
-asignar son pozo común**: cualquiera (incluido el cron) los toma. Si
+asignar son pozo común**: cualquiera (incluido el disparo manual) los toma. Si
 quieres el modo estricto que ignora el pozo:
 
 ```bash
@@ -418,7 +428,7 @@ ONLY_MINE=1 bash scripts/process-backlog.sh   # solo lo asignado a mí
 ```
 
 > Regla mental del sistema: **asignar = reservar**. Un ticket asignado solo
-> lo trabaja su dueño, y lo respetan los compañeros, el cron nocturno y el
+> lo trabaja su dueño, y lo respetan los compañeros, el disparo manual y el
 > reclamo automático. Lo sin asignar es de quien lo tome primero.
 
 **Carriles con `ONLY_LABEL`.** Para repartir el trabajo por áreas en vez de
@@ -443,7 +453,8 @@ probados contra mains distintos se mergeen y rompan main entre los dos.
 - **Local:** automático, el script usa la sesión de Claude de quien lo
   corre; cada persona gasta su propia suscripción sin configurar nada.
 - **Nube:** los workflows resuelven la credencial **según quién pidió el
-  trabajo** (quien comentó `@claude` o puso la etiqueta), con esta cadena:
+  trabajo** (quien comentó `@claude`, puso la etiqueta o lanzó el workflow), con
+  esta cadena:
 
   1. **Token personal del actor**, buscado como secreto
      `CLAUDE_TOKEN_SU_USUARIO` (el usuario de GitHub en mayúsculas, guiones
@@ -464,12 +475,12 @@ probados contra mains distintos se mergeen y rompan main entre los dos.
      proyecto). Opcional: si no existe, no hay fallback.
   3. **Sin token personal y sin API key de equipo → no corre.** La fábrica
      responde en el issue con las instrucciones exactas para que esa persona
-     se plante su token. Nadie trabaja con la cuenta de otro.
+     se plante su token. En el disparo manual no hay issue: el error queda en
+     la pestaña Actions. Nadie trabaja con la cuenta de otro.
 
-  El **token común del repo** (`CLAUDE_CODE_OAUTH_TOKEN`) es exclusivo del
-  **cron nocturno**: el turno de noche no tiene "actor real" a quién
-  cobrarle, así que cobra a esa bolsa designada (o a la API key de equipo
-  si no existe).
+  El **token común del repo** (`CLAUDE_CODE_OAUTH_TOKEN`) está **hoy sin
+  uso**. Pagaba las corridas por horario, que no tenían "actor real" a quién
+  cobrarle, y el horario está apagado. Ninguna persona cae en esa bolsa.
 
 - **Letra pequeña de confianza:** cualquiera con permiso de push podría
   editar el workflow y leer los tokens del mapa. Es el modelo de todo
@@ -477,8 +488,8 @@ probados contra mains distintos se mergeen y rompan main entre los dos.
   protection (cambios a workflows entran por PR revisado) y el mapa solo
   con gente de confianza.
 
-**Reglas de convivencia:** un solo dueño del cron nocturno (los demás no
-necesitan tocarlo); el label `auto-merge` es una decisión de confianza
+**Reglas de convivencia:** una sola persona a la vez lanza el disparo
+manual de la nube; el label `auto-merge` es una decisión de confianza
 COMPARTIDA: acuerden en equipo qué tipo de tickets lo merecen, porque
 cualquiera puede etiquetar código que tocan todos; y cada persona hace su
 instalación user-level (`bash scripts/install-user-level.sh`) y mantiene su
@@ -491,8 +502,7 @@ los valores por un gestor de contraseñas de equipo).
 # Proyecto nuevo
 gh repo create mi-app --template TU_USUARIO/fabrica-template --private --clone
 claude "/bootstrap descripción de la app y stack"
-gh secret set CLAUDE_CODE_OAUTH_TOKEN     # bolsa del cron (pegar token guardado)
-gh secret set CLAUDE_TOKEN_TU_USUARIO     # tu token personal (mismo valor)
+gh secret set CLAUDE_TOKEN_TU_USUARIO     # tu token personal (pegar token guardado)
 
 # Token de la nube (solo la primera vez en la vida)
 claude setup-token
@@ -510,9 +520,10 @@ gh issue list --label pending        # las que faltan
 gh issue list --label in-progress    # en las que trabaja
 gh issue list --label needs-human    # las que piden tu ayuda
 
-# Confiar una tarea a la noche
+# Confiar una tarea a la nube
 gh issue edit N --add-label "auto-merge"     # que se mergee sola al quedar verde
 gh issue edit N --add-label "ready-for-dev"  # que la nube la procese ya
+gh workflow run claude-backlog.yml           # hasta 5 pending; lee antes sus comentarios
 
 # Cambiar los modelos de la fábrica
 # (editar factory-models.json y luego:)
